@@ -396,3 +396,21 @@ addAction('Demo','Seed demo shapes',()=>{
 addAction('Clear','Delete everything (tombstones)',()=>{
   if(confirm('Clear the whole board for everyone?')) crdt.clearBoard().forEach(emit);
 });
+
+/* Undo/redo via inverse field writes (still plain CRDT ops). */
+const undoStack=[], redoStack=[];
+function snapshotFields(id){ const s=crdt.snapshot().find(i=>i.id===id); return s?{...s}:null; }
+addAction('Undo','Undo last selection change',()=>{
+  const item=undoStack.pop(); if(!item) return;
+  redoStack.push({id:item.id,fields:snapshotFields(item.id)});
+  const {id,points,...props}=item.fields||{deleted:true};
+  emit(crdt.setProps(item.id,props));
+});
+addAction('Redo','Redo',()=>{
+  const item=redoStack.pop(); if(!item||!item.fields) return;
+  undoStack.push({id:item.id,fields:snapshotFields(item.id)});
+  const {id,points,...props}=item.fields;
+  emit(crdt.setProps(item.id,props));
+});
+svg.addEventListener('pointerdown',()=>{ if(selected)
+  undoStack.push({id:selected,fields:snapshotFields(selected)}); },true);

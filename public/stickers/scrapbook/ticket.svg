@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Keepsake ticket sticker">
+<title>Keepsake ticket sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><g transform="rotate(-6 128 128)"><path d="M34 82 h188 v34 a18 18 0 0 0 0 36 v34 H34 v-34 a18 18 0 0 0 0-36Z" fill="#fde68a" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M164 86 v96" fill="none" stroke="#b45309" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 8"/><polygon points="86.0,100.0 95.6,120.8 118.3,123.5 101.5,139.0 106.0,161.5 86.0,150.3 66.0,161.5 70.5,139.0 53.7,123.5 76.4,120.8" fill="#f97316" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><text x="128" y="112" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="900" fill="#92400e" >ADMIT</text><text x="128" y="176" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="900" fill="#92400e" >ONE DAY</text><text x="194" y="144" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="900" fill="#dc2626" >★</text></g></g>
+</svg>

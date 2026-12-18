@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Frog sticker">
+<title>Frog sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><circle cx="82" cy="76" r="34" fill="#22c55e" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="174" cy="76" r="34" fill="#22c55e" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="82" cy="76" r="20" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="174" cy="76" r="20" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="82" cy="76" r="9" fill="#25232d"  stroke="none"/><circle cx="174" cy="76" r="9" fill="#25232d"  stroke="none"/><ellipse cx="128" cy="156" rx="88" ry="70" fill="#4ade80" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M76 158 q52 42 104 0" fill="none" stroke="#14532d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="70" cy="168" rx="18" ry="11" fill="#f9a8d4"  stroke="none"/><ellipse cx="186" cy="168" rx="18" ry="11" fill="#f9a8d4"  stroke="none"/></g>
+</svg>

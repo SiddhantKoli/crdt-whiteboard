@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Chrome star sticker">
+<title>Chrome star sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><polygon points="128.0,32.0 156.2,89.2 219.3,98.3 173.7,142.8 184.4,205.7 128.0,176.0 71.6,205.7 82.3,142.8 36.7,98.3 99.8,89.2" fill="#c4b5fd" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><polygon points="128.0,58.0 148.6,99.7 194.6,106.4 161.3,138.8 169.1,184.6 128.0,163.0 86.9,184.6 94.7,138.8 61.4,106.4 107.4,99.7" fill="#f0abfc" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M82 52 Q85.84 72.16 106 76 Q85.84 79.84 82 100 Q78.16 79.84 58 76 Q78.16 72.16 82 52Z" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="106.4" cy="126" r="4.5" fill="#25232d"  stroke="none"/><circle cx="149.6" cy="126" r="4.5" fill="#25232d"  stroke="none"/><path d="M112.7 141.3 Q128 154.8 143.3 141.3" fill="none" stroke="#25232d" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="89.3" cy="142.2" rx="10.8" ry="6.3" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="166.7" cy="142.2" rx="10.8" ry="6.3" fill="#fda4af"  stroke="none" opacity=".75"/></g>
+</svg>

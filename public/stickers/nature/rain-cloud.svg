@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Rain cloud sticker">
+<title>Rain cloud sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M66 148 a42 42 0 0 1 8-83 a58 58 0 0 1 108 12 a40 40 0 0 1 8 71Z" fill="#e0f2fe" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="107.6" cy="116" r="4.25" fill="#25232d"  stroke="none"/><circle cx="148.4" cy="116" r="4.25" fill="#25232d"  stroke="none"/><path d="M113.55 130.45 Q128 143.2 142.45 130.45" fill="none" stroke="#25232d" stroke-width="5.1" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="91.45" cy="131.3" rx="10.2" ry="5.95" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="164.55" cy="131.3" rx="10.2" ry="5.95" fill="#fda4af"  stroke="none" opacity=".75"/><path d="M78 166 q-18 28 0 44 q18-16 0-44Z" fill="#38bdf8" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 166 q-18 28 0 44 q18-16 0-44Z" fill="#38bdf8" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M178 166 q-18 28 0 44 q18-16 0-44Z" fill="#38bdf8" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

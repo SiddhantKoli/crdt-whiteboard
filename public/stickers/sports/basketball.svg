@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Basketball sticker">
+<title>Basketball sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><circle cx="128" cy="128" r="92" fill="#f97316" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M36 128 h184 M128 36 v184 M62 62 q66 66 0 132 M194 62 q-66 66 0 132" fill="none" stroke="#7c2d12" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="88" cy="78" rx="24" ry="12" fill="#fff" opacity=".55" transform="rotate(-24 88 78)"/></g>
+</svg>

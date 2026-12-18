@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Calculator sticker">
+<title>Calculator sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><rect x="66" y="34" width="124" height="188" rx="20" fill="#374151" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="86" y="58" width="84" height="42" rx="10" fill="#bbf7d0" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><text x="128" y="90" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="900" fill="#166534" >42</text><circle cx="96" cy="132" r="12" fill="#f9a8d4" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="132" r="12" fill="#67e8f9" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="160" cy="132" r="12" fill="#fde68a" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="96" cy="162" r="12" fill="#67e8f9" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="162" r="12" fill="#fde68a" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="160" cy="162" r="12" fill="#f9a8d4" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="96" cy="192" r="12" fill="#fde68a" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="192" r="12" fill="#f9a8d4" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="160" cy="192" r="12" fill="#67e8f9" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

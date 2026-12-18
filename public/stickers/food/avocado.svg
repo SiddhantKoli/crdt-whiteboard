@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Avocado sticker">
+<title>Avocado sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M128 28 C150 28 164 58 178 92 C202 146 196 214 128 228 C60 214 54 146 78 92 C92 58 106 28 128 28Z" fill="#15803d" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 52 C144 52 154 76 166 104 C184 148 178 198 128 208 C78 198 72 148 90 104 C102 76 112 52 128 52Z" fill="#bbf7d0" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="164" r="34" fill="#92400e" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="109.28" cy="116" r="3.9000000000000004" fill="#25232d"  stroke="none"/><circle cx="146.72" cy="116" r="3.9000000000000004" fill="#25232d"  stroke="none"/><path d="M114.74 129.26 Q128 140.96 141.26 129.26" fill="none" stroke="#25232d" stroke-width="4.68" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="94.46000000000001" cy="130.04" rx="9.36" ry="5.46" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="161.54" cy="130.04" rx="9.36" ry="5.46" fill="#fda4af"  stroke="none" opacity=".75"/></g>
+</svg>

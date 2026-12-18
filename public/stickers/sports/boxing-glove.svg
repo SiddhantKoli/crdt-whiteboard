@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Boxing glove sticker">
+<title>Boxing glove sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M74 210 V104 a54 54 0 0 1 108 0 v28 c24 4 34 24 28 48 c-6 28-32 38-58 32 v18 a16 16 0 0 1-16 16 H90 a16 16 0 0 1-16-16Z" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M74 176 h78 v34 H74Z" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><ellipse cx="104" cy="92" rx="20" ry="34" fill="#fff" opacity=".55" transform="rotate(-24 104 92)"/><polygon points="128.0,108.0 134.8,122.7 150.8,124.6 139.0,135.6 142.1,151.4 128.0,143.5 113.9,151.4 117.0,135.6 105.2,124.6 121.2,122.7" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Bubble MP3 player sticker">
+<title>Bubble MP3 player sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><rect x="70" y="42" width="116" height="172" rx="34" fill="#67e8f9" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="90" y="66" width="76" height="54" rx="14" fill="#ecfeff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M133.9 60 V109.3 M133.9 60 C154.3 66.12 157.7 85.5 140.7 95.7" fill="none" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M133.9 60 V111 C152.6 63.4 157.7 87.2 139 96.72" fill="none" stroke="#ec4899" stroke-width="8.84" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="122" cy="113.72" rx="16.32" ry="12.24" fill="#ec4899" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 122 113.72)"/><circle cx="128" cy="164" r="34" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M118 148 l28 16-28 16Z" fill="#ec4899" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M202 36 Q204.88 51.12 220 54 Q204.88 56.88 202 72 Q199.12 56.88 184 54 Q199.12 51.12 202 36Z" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

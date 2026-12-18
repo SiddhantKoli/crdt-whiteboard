@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Gold medal sticker">
+<title>Gold medal sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M92 34 h28 l18 62-30 18Z M164 34 h-28 l-18 62 30 18Z" fill="#2563eb" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M120 34 h16 l8 62 h-32Z" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="158" r="66" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="158" r="48" fill="#fde047" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="128.0,124.0 137.6,144.8 160.3,147.5 143.5,163.0 148.0,185.5 128.0,174.3 108.0,185.5 112.5,163.0 95.7,147.5 118.4,144.8" fill="#f59e0b" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>

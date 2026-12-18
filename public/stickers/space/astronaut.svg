@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Astronaut helmet sticker">
+<title>Astronaut helmet sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><circle cx="128" cy="126" r="88" fill="#f8fafc" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M62 126 a66 66 0 0 1 132 0 a66 54 0 0 1-132 0Z" fill="#164e63" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="106.4" cy="126" r="4.5" fill="#25232d"  stroke="none"/><circle cx="149.6" cy="126" r="4.5" fill="#25232d"  stroke="none"/><path d="M112.7 141.3 Q128 154.8 143.3 141.3" fill="none" stroke="#25232d" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="89.3" cy="142.2" rx="10.8" ry="6.3" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="166.7" cy="142.2" rx="10.8" ry="6.3" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="92" cy="88" rx="24" ry="13" fill="#fff" opacity=".55" transform="rotate(-24 92 88)"/><rect x="88" y="202" width="80" height="28" rx="12" fill="#cbd5e1" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="52" cy="92" r="18" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="204" cy="92" r="18" fill="#38bdf8" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

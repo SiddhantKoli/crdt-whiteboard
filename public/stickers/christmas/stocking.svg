@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Stocking sticker">
+<title>Stocking sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M82 38 h82 v82 c0 28 48 34 48 68 c0 30-28 44-58 44 H96 c-24 0-38-16-38-38 V58 c0-12 10-20 24-20Z" fill="#dc2626" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="68" y="30" width="110" height="38" rx="16" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="116.0,88.0 122.8,102.7 138.8,104.6 127.0,115.6 130.1,131.4 116.0,123.5 101.9,131.4 105.0,115.6 93.2,104.6 109.2,102.7" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 188 q34 28 72 10 l8 34 H96 c-24 0-38-16-38-38Z" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

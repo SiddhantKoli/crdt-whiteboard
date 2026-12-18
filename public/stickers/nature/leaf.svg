@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Leaf sticker">
+<title>Leaf sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><g transform="rotate(18 128 122)"><path d="M128 30 C206.2 89.80000000000001 194.24 188.24 128 214 C61.760000000000005 188.24 49.8 89.80000000000001 128 30Z" fill="#22c55e" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 55.760000000000005 V197.44" fill="none" stroke="#14532d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g><circle cx="108.8" cy="122" r="4" fill="#25232d"  stroke="none"/><circle cx="147.2" cy="122" r="4" fill="#25232d"  stroke="none"/><path d="M114.4 135.6 Q128 147.6 141.6 135.6" fill="none" stroke="#25232d" stroke-width="4.800000000000001" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="93.6" cy="136.4" rx="9.600000000000001" ry="5.6000000000000005" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="162.4" cy="136.4" rx="9.600000000000001" ry="5.6000000000000005" fill="#fda4af"  stroke="none" opacity=".75"/><path d="M202 40 Q204.88 55.12 220 58 Q204.88 60.88 202 76 Q199.12 60.88 184 58 Q199.12 55.12 202 40Z" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

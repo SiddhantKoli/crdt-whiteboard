@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Tennis racket sticker">
+<title>Tennis racket sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><ellipse cx="112" cy="104" rx="72" ry="86" fill="#e0f2fe" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M76 44 v120 M112 24 v160 M148 44 v120 M48 76 h128 M42 112 h140 M52 148 h120" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="112" cy="104" rx="72" ry="86" fill="none"  stroke="#16a34a" stroke-width="14"/><path d="M150 176 L214 240" fill="none" stroke="#92400e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" /><circle cx="202" cy="66" r="34" fill="#a3e635" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M178 44 q28 22 0 44 M226 44 q-28 22 0 44" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></g>
+</svg>

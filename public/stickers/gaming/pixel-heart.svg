@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Pixel heart sticker">
+<title>Pixel heart sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M62 58 h44 v22 h44 V58 h44 v66 h-22 v22 h-22 v22 h-44 v-22 H84 v-22 H62Z" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="82" y="76" width="24" height="24" rx="3" fill="#fda4af"  stroke="none"/></g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Santa hat sticker">
+<title>Santa hat sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M54 176 C66 92 118 44 176 42 C150 72 158 96 184 112 C204 124 202 154 184 168 C150 194 88 196 54 176Z" fill="#dc2626" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="42" y="168" width="172" height="42" rx="21" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="188" cy="52" r="28" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><ellipse cx="96" cy="104" rx="24" ry="12" fill="#fff" opacity=".55" transform="rotate(-24 96 104)"/></g>
+</svg>

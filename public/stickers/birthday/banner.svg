@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Party banner sticker">
+<title>Party banner sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M28 58 Q128 104 228 58" fill="none" stroke="#25232d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><path d="M28 72 h40 l-20 58Z" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M68 84.72792206135786 h40 l-20 58Z" fill="#f59e0b" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M108 90 h40 l-20 58Z" fill="#22c55e" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M148 84.72792206135786 h40 l-20 58Z" fill="#38bdf8" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M188 72 h40 l-20 58Z" fill="#ec4899" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 172 Q131.84 192.16 152 196 Q131.84 199.84 128 220 Q124.16 199.84 104 196 Q124.16 192.16 128 172Z" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

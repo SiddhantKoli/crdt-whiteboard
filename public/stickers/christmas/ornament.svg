@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Bauble sticker">
+<title>Bauble sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><rect x="112" y="30" width="32" height="24" rx="6" fill="#f59e0b" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 30 V14" fill="none" stroke="#25232d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><circle cx="128" cy="140" r="82" fill="#dc2626" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M58 112 Q128 148 198 112 M58 168 Q128 202 198 168" fill="none" stroke="#fecaca" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><polygon points="128.0,112.0 135.9,129.1 154.6,131.3 140.8,144.2 144.5,162.7 128.0,153.4 111.5,162.7 115.2,144.2 101.4,131.3 120.1,129.1" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="94" cy="94" rx="20" ry="34" fill="#fff" opacity=".55" transform="rotate(-24 94 94)"/></g>
+</svg>

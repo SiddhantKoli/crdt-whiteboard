@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Satellite sticker">
+<title>Satellite sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><g transform="rotate(-14 128 128)"><rect x="102" y="88" width="52" height="80" rx="12" fill="#e2e8f0" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="28" y="96" width="64" height="64" rx="8" fill="#2563eb" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="164" y="96" width="64" height="64" rx="8" fill="#2563eb" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M60 96 v64 M196 96 v64 M28 128 h64 M164 128 h64" fill="none" stroke="#93c5fd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><circle cx="128" cy="122" r="18" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 168 v38 M104 222 q24-22 48 0" fill="none" stroke="#25232d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /></g></g>
+</svg>

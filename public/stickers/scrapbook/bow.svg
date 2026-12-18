@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Ribbon bow sticker">
+<title>Ribbon bow sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M128 128 C82 76 34 76 38 118 C42 158 88 158 128 128 C168 158 214 158 218 118 C222 76 174 76 128 128Z" fill="#f472b6" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M112 140 L82 218 l34-16 18 24 10-76 M144 140 l30 78-34-16-18 24-10-76" fill="#ec4899" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="128" r="24" fill="#be185d" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><ellipse cx="76" cy="104" rx="22" ry="10" fill="#fff" opacity=".55" transform="rotate(-24 76 104)"/></g>
+</svg>

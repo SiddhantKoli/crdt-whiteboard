@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Bee sticker">
+<title>Bee sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><ellipse cx="92" cy="76" rx="42" ry="28" fill="#e0f2fe" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-28 92 76)"/><ellipse cx="164" cy="76" rx="42" ry="28" fill="#e0f2fe" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(28 164 76)"/><ellipse cx="128" cy="146" rx="76" ry="64" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M96 88 q18 58 0 116 M142 84 q20 62 0 124" fill="none" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M98 90 q16 56 0 112 M144 86 q18 60 0 120" fill="none" stroke="#25232d" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" /><circle cx="67.12" cy="140" r="3.1" fill="#25232d"  stroke="none"/><circle cx="96.88" cy="140" r="3.1" fill="#25232d"  stroke="none"/><path d="M71.46000000000001 150.54 Q82 159.84 92.53999999999999 150.54" fill="none" stroke="#25232d" stroke-width="3.7199999999999998" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="55.34" cy="151.16" rx="7.4399999999999995" ry="4.34" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="108.66" cy="151.16" rx="7.4399999999999995" ry="4.34" fill="#fda4af"  stroke="none" opacity=".75"/><path d="M202 146 l34 12-34 14Z" fill="#374151" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

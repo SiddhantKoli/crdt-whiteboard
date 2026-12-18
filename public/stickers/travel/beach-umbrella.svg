@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Beach umbrella sticker">
+<title>Beach umbrella sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M28 126 a100 82 0 0 1 200 0 q-25-24-50 0 q-25-24-50 0 q-25-24-50 0 q-25-24-50 0Z" fill="#f472b6" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 44 a100 82 0 0 1 50 82 q-25-24-50 0Z M128 44 a100 82 0 0 0-50 82 q25-24 50 0Z" fill="#fde68a" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 126 v82 q0 24-28 24" fill="none" stroke="#92400e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><circle cx="128" cy="38" r="14" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

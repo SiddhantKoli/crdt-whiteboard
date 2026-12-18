@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Speech bubble star sticker">
+<title>Speech bubble star sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M48 52 h160 a24 24 0 0 1 24 24 v82 a24 24 0 0 1-24 24 h-82 l-42 42 v-42 H48 a24 24 0 0 1-24-24 V76 a24 24 0 0 1 24-24Z" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="104.0,74.0 115.8,99.7 143.9,103.0 123.2,122.2 128.7,150.0 104.0,136.2 79.3,150.0 84.8,122.2 64.1,103.0 92.2,99.7" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M158 92 h38 M158 122 h28" fill="none" stroke="#c4b5fd" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" /><circle cx="92" cy="114" r="2.5" fill="#25232d"  stroke="none"/><circle cx="116" cy="114" r="2.5" fill="#25232d"  stroke="none"/><path d="M95.5 122.5 Q104 130 112.5 122.5" fill="none" stroke="#25232d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="82.5" cy="123" rx="6" ry="3.5" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="125.5" cy="123" rx="6" ry="3.5" fill="#fda4af"  stroke="none" opacity=".75"/></g>
+</svg>

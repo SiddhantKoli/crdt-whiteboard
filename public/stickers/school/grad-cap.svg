@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Graduation cap sticker">
+<title>Graduation cap sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M128 62 L238 112 L128 162 L18 112Z" fill="#18181b" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M74 136 v52 c0 24 108 24 108 0 v-52 l-54 24Z" fill="#374151" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M238 112 v66" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><circle cx="238" cy="190" r="15" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="128.0,92.0 133.6,104.2 147.0,105.8 137.1,115.0 139.8,128.2 128.0,121.6 116.2,128.2 118.9,115.0 109.0,105.8 122.4,104.2" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>

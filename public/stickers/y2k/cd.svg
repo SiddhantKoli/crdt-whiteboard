@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Shiny CD sticker">
+<title>Shiny CD sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><circle cx="128" cy="128" r="92" fill="#e0f2fe" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="128" r="34" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="128" r="15" fill="#cbd5e1" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 36 A92 92 0 0 1 204 82 L158 112 A34 34 0 0 0 128 94Z" fill="#f9a8d4"  stroke="none" opacity=".75"/><path d="M52 174 A92 92 0 0 0 128 220 L128 162 A34 34 0 0 1 98 145Z" fill="#67e8f9"  stroke="none" opacity=".75"/><path d="M188 38 Q191.2 54.8 208 58 Q191.2 61.2 188 78 Q184.8 61.2 168 58 Q184.8 54.8 188 38Z" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

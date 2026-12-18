@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Sleepy moon sticker">
+<title>Sleepy moon sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M174 34 A96 96 0 1 0 222 174 A76 76 0 0 1 174 34Z" fill="#fde047" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M82 112 q14 12 28 0 M76 158 q18 14 36 0" fill="none" stroke="#25232d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="92" cy="140" rx="16" ry="10" fill="#f9a8d4"  stroke="none"/><polygon points="196.0,46.0 202.8,60.7 218.8,62.6 207.0,73.6 210.1,89.4 196.0,81.5 181.9,89.4 185.0,73.6 173.2,62.6 189.2,60.7" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M222 124 Q224.88 139.12 240 142 Q224.88 144.88 222 160 Q219.12 144.88 204 142 Q219.12 139.12 222 124Z" fill="#67e8f9" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

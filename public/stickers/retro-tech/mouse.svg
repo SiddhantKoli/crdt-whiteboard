@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Ball mouse sticker">
+<title>Ball mouse sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><ellipse cx="128" cy="140" rx="70" ry="88" fill="#f8fafc" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 52 v76 M58 128 h140" fill="none" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><rect x="114" y="76" width="28" height="44" rx="14" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 54 C128 22 176 28 196 8" fill="none" stroke="#25232d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><circle cx="110.72" cy="166" r="3.5999999999999996" fill="#25232d"  stroke="none"/><circle cx="145.28" cy="166" r="3.5999999999999996" fill="#25232d"  stroke="none"/><path d="M115.76 178.24 Q128 189.04 140.24 178.24" fill="none" stroke="#25232d" stroke-width="4.32" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="97.04" cy="178.96" rx="8.64" ry="5.04" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="158.96" cy="178.96" rx="8.64" ry="5.04" fill="#fda4af"  stroke="none" opacity=".75"/></g>
+</svg>

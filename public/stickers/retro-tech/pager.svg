@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Pager sticker">
+<title>Pager sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><rect x="52" y="72" width="152" height="112" rx="24" fill="#111827" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="76" y="96" width="104" height="42" rx="10" fill="#bbf7d0" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><text x="128" y="126" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="900" fill="#166534" >143</text><circle cx="88" cy="164" r="11" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="164" r="11" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="168" cy="164" r="11" fill="#38bdf8" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M178 72 l34-42" fill="none" stroke="#25232d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><path d="M216 18 Q218.56 31.44 232 34 Q218.56 36.56 216 50 Q213.44 36.56 200 34 Q213.44 31.44 216 18Z" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

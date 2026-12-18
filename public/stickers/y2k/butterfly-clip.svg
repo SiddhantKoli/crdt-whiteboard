@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Butterfly clip sticker">
+<title>Butterfly clip sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><ellipse cx="82" cy="92" rx="52" ry="38" fill="#f9a8d4" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-28 82 92)"/><ellipse cx="174" cy="92" rx="52" ry="38" fill="#67e8f9" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(28 174 92)"/><ellipse cx="88" cy="160" rx="44" ry="34" fill="#c4b5fd" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(24 88 160)"/><ellipse cx="168" cy="160" rx="44" ry="34" fill="#fde68a" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-24 168 160)"/><ellipse cx="128" cy="128" rx="18" ry="62" fill="#ec4899" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="62" r="20" fill="#ec4899" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M116 48 Q92 18 70 30 M140 48 Q164 18 186 30" fill="none" stroke="#25232d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><circle cx="117.92" cy="62" r="2.1" fill="#25232d"  stroke="none"/><circle cx="138.08" cy="62" r="2.1" fill="#25232d"  stroke="none"/><path d="M120.86 69.14 Q128 75.44 135.14 69.14" fill="none" stroke="#25232d" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="109.94" cy="69.56" rx="5.04" ry="2.94" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="146.06" cy="69.56" rx="5.04" ry="2.94" fill="#fda4af"  stroke="none" opacity=".75"/></g>
+</svg>

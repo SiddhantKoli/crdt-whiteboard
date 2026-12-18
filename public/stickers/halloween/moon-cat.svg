@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Moon cat sticker">
+<title>Moon cat sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M174 34 A96 96 0 1 0 222 174 A76 76 0 0 1 174 34Z" fill="#fde047" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M104 148 q-8-48 34-58 l8-24 20 18 q28 4 34 34 q4 34-24 50 q-42 20-72-20Z" fill="#18181b" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="142" cy="112" r="7" fill="#facc15"  stroke="none"/><circle cx="172" cy="112" r="7" fill="#facc15"  stroke="none"/><path d="M104 164 q-42 18-58-12" fill="none" stroke="#18181b" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /></g>
+</svg>

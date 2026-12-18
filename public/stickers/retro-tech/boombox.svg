@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Boombox sticker">
+<title>Boombox sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M70 74 q58-52 116 0" fill="none" stroke="#25232d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><rect x="34" y="74" width="188" height="128" rx="18" fill="#7c3aed" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="78" cy="146" r="36" fill="#312e81" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="78" cy="146" r="18" fill="#67e8f9" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="178" cy="146" r="36" fill="#312e81" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="178" cy="146" r="18" fill="#f472b6" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="104" y="96" width="48" height="28" rx="6" fill="#fde68a" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M138.7 118 V178.9 M138.7 118 C163.9 125.56 168.1 149.5 147.1 162.1" fill="none" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M138.7 118 V181 C161.8 122.19999999999999 168.1 151.6 145 163.36" fill="none" stroke="#fff" stroke-width="10.92" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="124" cy="184.36" rx="20.16" ry="15.12" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 124 184.36)"/></g>
+</svg>

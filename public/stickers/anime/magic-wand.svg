@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Magic wand sticker">
+<title>Magic wand sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M92 216 L164 92" fill="none" stroke="#ec4899" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" /><polygon points="172.0,18.0 187.2,51.0 223.4,55.3 196.7,80.0 203.7,115.7 172.0,97.9 140.3,115.7 147.3,80.0 120.6,55.3 156.8,51.0" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M172 90.72 C142 73.2 149.92 52.32 162.88 52.32 C169.12 52.32 172 57.120000000000005 172 61.92 C172 57.120000000000005 174.88 52.32 181.12 52.32 C194.08 52.32 202 73.2 172 90.72Z" fill="#f472b6" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M72 50 Q75.52 68.48 94 72 Q75.52 75.52 72 94 Q68.48 75.52 50 72 Q68.48 68.48 72 50Z" fill="#67e8f9" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M216 124 Q218.88 139.12 234 142 Q218.88 144.88 216 160 Q213.12 144.88 198 142 Q213.12 139.12 216 124Z" fill="#c4b5fd" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M104 184 l-34 28 40 2 8 34 18-42Z" fill="#67e8f9" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

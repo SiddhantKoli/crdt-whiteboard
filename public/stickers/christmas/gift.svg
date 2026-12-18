@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Holiday gift sticker">
+<title>Holiday gift sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><rect x="58" y="112" width="140" height="104" rx="12" fill="#dc2626" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="46" y="82" width="164" height="42" rx="12" fill="#b91c1c" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="116" y="82" width="24" height="134" rx="4" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 82 C92 82 78 48 98 38 C116 29 128 54 128 82 C128 54 140 29 158 38 C178 48 164 82 128 82Z" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><ellipse cx="82" cy="142" rx="18" ry="8" fill="#fff" opacity=".55" transform="rotate(-24 82 142)"/><path d="M48 40 Q50.88 55.12 66 58 Q50.88 60.88 48 76 Q45.12 60.88 30 58 Q45.12 55.12 48 40Z" fill="#fde68a" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M212 52 Q214.24 63.76 226 66 Q214.24 68.24 212 80 Q209.76 68.24 198 66 Q209.76 63.76 212 52Z" fill="#fde68a" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

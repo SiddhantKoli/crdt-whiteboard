@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Headphones sticker">
+<title>Headphones sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M54 158 v-36 a74 74 0 0 1 148 0 v36" fill="none" stroke="#111827" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" /><rect x="34" y="132" width="50" height="86" rx="22" fill="#ec4899" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="172" y="132" width="50" height="86" rx="22" fill="#38bdf8" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M68.7 134 V194.9 M68.7 134 C93.9 141.56 98.1 165.5 77.1 178.1" fill="none" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M68.7 134 V197 C91.80000000000001 138.2 98.1 167.6 75 179.36" fill="none" stroke="#fff" stroke-width="10.92" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="54" cy="200.36" rx="20.16" ry="15.12" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 54 200.36)"/><path d="M206.7 134 V194.9 M206.7 134 C231.9 141.56 236.1 165.5 215.1 178.1" fill="none" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M206.7 134 V197 C229.8 138.2 236.1 167.6 213 179.36" fill="none" stroke="#fff" stroke-width="10.92" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="192" cy="200.36" rx="20.16" ry="15.12" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 192 200.36)"/></g>
+</svg>

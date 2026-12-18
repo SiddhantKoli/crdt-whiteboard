@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Sushi roll sticker">
+<title>Sushi roll sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><circle cx="128" cy="128" r="88" fill="#14532d" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="128" r="68" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="128" r="38" fill="#fb7185" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="128" r="18" fill="#fda4af" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="182" cy="128" r="7" fill="#fde68a"  stroke="none"/><circle cx="155" cy="174.7653718043597" r="7" fill="#fde68a"  stroke="none"/><circle cx="101.00000000000001" cy="174.7653718043597" r="7" fill="#fde68a"  stroke="none"/><circle cx="74" cy="128" r="7" fill="#fde68a"  stroke="none"/><circle cx="100.99999999999997" cy="81.23462819564031" r="7" fill="#fde68a"  stroke="none"/><circle cx="155" cy="81.23462819564031" r="7" fill="#fde68a"  stroke="none"/><circle cx="114.8" cy="126" r="2.75" fill="#25232d"  stroke="none"/><circle cx="141.2" cy="126" r="2.75" fill="#25232d"  stroke="none"/><path d="M118.65 135.35 Q128 143.6 137.35 135.35" fill="none" stroke="#25232d" stroke-width="3.3000000000000003" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="104.35" cy="135.9" rx="6.6000000000000005" ry="3.8500000000000005" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="151.65" cy="135.9" rx="6.6000000000000005" ry="3.8500000000000005" fill="#fda4af"  stroke="none" opacity=".75"/></g>
+</svg>

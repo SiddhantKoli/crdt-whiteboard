@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Map pin sticker">
+<title>Map pin sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M128 232 C92 184 52 150 52 104 a76 76 0 1 1 152 0 c0 46-40 80-76 128Z" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="104" r="40" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="128.0,78.0 135.3,93.9 152.7,96.0 139.9,107.9 143.3,125.0 128.0,116.5 112.7,125.0 116.1,107.9 103.3,96.0 120.7,93.9" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="88" cy="70" rx="18" ry="30" fill="#fff" opacity=".55" transform="rotate(-24 88 70)"/></g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Party hat sticker">
+<title>Party hat sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M128 28 L196 198 a72 28 0 0 1-136 0Z" fill="#7c3aed" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M92 112 q36 24 72 0 M76 156 q52 30 104 0" fill="none" stroke="#facc15" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><circle cx="128" cy="28" r="24" fill="#f472b6" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="128.0,108.0 134.8,122.7 150.8,124.6 139.0,135.6 142.1,151.4 128.0,143.5 113.9,151.4 117.0,135.6 105.2,124.6 121.2,122.7" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>

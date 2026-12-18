@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Handwritten label sticker">
+<title>Handwritten label sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><g transform="rotate(-4 128 128)"><rect x="42" y="76" width="172" height="104" rx="18" fill="#fff7ed" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="66" cy="128" r="12" fill="#fed7aa" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M92 112 h86 M92 140 h64" fill="none" stroke="#9a3412" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><path d="M190 165.26 C168.75 152.85 174.36 138.06 183.54 138.06 C187.96 138.06 190 141.46 190 144.86 C190 141.46 192.04 138.06 196.46 138.06 C205.64 138.06 211.25 152.85 190 165.26Z" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g></g>
+</svg>

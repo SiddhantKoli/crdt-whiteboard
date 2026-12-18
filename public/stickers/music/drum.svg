@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Drum sticker">
+<title>Drum sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><ellipse cx="128" cy="82" rx="82" ry="34" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M46 82 v92 a82 34 0 0 0 164 0 V82 a82 34 0 0 1-164 0Z" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M52 112 l38 34 38-34 38 34 38-34" fill="none" stroke="#fde68a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" /><path d="M82 66 L42 24 M174 66 L214 24" fill="none" stroke="#92400e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><circle cx="38" cy="22" r="14" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="218" cy="22" r="14" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="110.72" cy="150" r="3.5999999999999996" fill="#25232d"  stroke="none"/><circle cx="145.28" cy="150" r="3.5999999999999996" fill="#25232d"  stroke="none"/><path d="M115.76 162.24 Q128 173.04 140.24 162.24" fill="none" stroke="#25232d" stroke-width="4.32" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="97.04" cy="162.96" rx="8.64" ry="5.04" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="158.96" cy="162.96" rx="8.64" ry="5.04" fill="#fda4af"  stroke="none" opacity=".75"/></g>
+</svg>

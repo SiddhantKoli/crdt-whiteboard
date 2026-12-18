@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Health potion sticker">
+<title>Health potion sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><rect x="108" y="34" width="40" height="34" rx="8" fill="#a16207" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M104 68 h48 v34 c34 18 50 44 50 76 a74 74 0 1 1-148 0 c0-32 16-58 50-76Z" fill="#bae6fd" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M66 154 q30-22 62 0 q32 22 62 0 a64 64 0 0 1-124 0Z" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 199.84 C93 179.4 102.24 155.04 117.36 155.04 C124.64 155.04 128 160.64 128 166.24 C128 160.64 131.36 155.04 138.64 155.04 C153.76 155.04 163 179.4 128 199.84Z" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><ellipse cx="92" cy="132" rx="14" ry="28" fill="#fff" opacity=".55" transform="rotate(-24 92 132)"/></g>
+</svg>

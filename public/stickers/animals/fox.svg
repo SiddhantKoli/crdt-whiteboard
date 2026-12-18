@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Fox sticker">
+<title>Fox sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M58 96 L42 32 L104 62 Q128 52 152 62 L214 32 L198 96 C214 154 176 218 128 232 C80 218 42 154 58 96Z" fill="#f97316" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M66 78 L58 52 L92 68 M190 78 L198 52 L164 68" fill="#431407" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M70 150 q58 34 116 0 q-12 62-58 82 q-46-20-58-82Z" fill="#fff7ed" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="106.4" cy="126" r="4.5" fill="#25232d"  stroke="none"/><circle cx="149.6" cy="126" r="4.5" fill="#25232d"  stroke="none"/><path d="M112.7 141.3 Q128 154.8 143.3 141.3" fill="none" stroke="#25232d" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="89.3" cy="142.2" rx="10.8" ry="6.3" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="166.7" cy="142.2" rx="10.8" ry="6.3" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="128" cy="178" rx="17" ry="12" fill="#374151" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

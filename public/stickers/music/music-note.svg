@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Music note sticker">
+<title>Music note sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M148.4 22 V172.8 M148.4 22 C210.8 40.72 221.2 100 169.2 131.2" fill="none" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M148.4 22 V178 C205.60000000000002 32.39999999999999 221.2 105.2 164 134.32" fill="none" stroke="#7c3aed" stroke-width="27.04" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="112" cy="186.32" rx="49.92" ry="37.44" fill="#7c3aed" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 112 186.32)"/><path d="M202 38 Q205.84 58.16 226 62 Q205.84 65.84 202 86 Q198.16 65.84 178 62 Q198.16 58.16 202 38Z" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M52 172 Q54.88 187.12 70 190 Q54.88 192.88 52 208 Q49.12 192.88 34 190 Q49.12 187.12 52 172Z" fill="#38bdf8" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

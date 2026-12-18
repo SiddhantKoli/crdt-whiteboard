@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Skateboard sticker">
+<title>Skateboard sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><g transform="rotate(-8 128 160)"><path d="M34 142 q94-28 188 0 q-6 34-42 34 H76 q-36 0-42-34Z" fill="#ec4899" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M54 146 q74-20 148 0" fill="none" stroke="#fbcfe8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="82" cy="196" r="20" fill="#374151" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="174" cy="196" r="20" fill="#374151" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="82" cy="196" r="8" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="174" cy="196" r="8" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="128.0,124.0 134.2,137.5 148.9,139.2 138.0,149.3 140.9,163.8 128.0,156.6 115.1,163.8 118.0,149.3 107.1,139.2 121.8,137.5" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></g>
+</svg>

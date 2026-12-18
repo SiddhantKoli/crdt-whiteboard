@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Dog face sticker">
+<title>Dog face sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><ellipse cx="62" cy="116" rx="34" ry="66" fill="#92400e" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(18 62 116)"/><ellipse cx="194" cy="116" rx="34" ry="66" fill="#92400e" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 194 116)"/><circle cx="128" cy="132" r="78" fill="#fbbf24" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><ellipse cx="128" cy="164" rx="42" ry="32" fill="#fff7ed" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="106.4" cy="116" r="4.5" fill="#25232d"  stroke="none"/><circle cx="149.6" cy="116" r="4.5" fill="#25232d"  stroke="none"/><path d="M112.7 131.3 Q128 144.8 143.3 131.3" fill="none" stroke="#25232d" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="89.3" cy="132.2" rx="10.8" ry="6.3" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="166.7" cy="132.2" rx="10.8" ry="6.3" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="128" cy="150" rx="18" ry="13" fill="#374151" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M112 178 q16 28 32 0 v24 a16 16 0 0 1-32 0Z" fill="#f472b6" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

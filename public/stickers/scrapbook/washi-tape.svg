@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Washi tape sticker">
+<title>Washi tape sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><g transform="rotate(-8 128 128)"><path d="M34 92 h188 l-14 18 14 18-14 18 14 18H34l14-18-14-18 14-18Z" fill="#f9a8d4" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M62 141.26 C40.75 128.85 46.36 114.06 55.54 114.06 C59.96 114.06 62 117.46000000000001 62 120.86 C62 117.46000000000001 64.04 114.06 68.46 114.06 C77.64 114.06 83.25 128.85 62 141.26Z" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M102 141.26 C80.75 128.85 86.36 114.06 95.54 114.06 C99.96 114.06 102 117.46000000000001 102 120.86 C102 117.46000000000001 104.04 114.06 108.46 114.06 C117.64 114.06 123.25 128.85 102 141.26Z" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M142 141.26 C120.75 128.85 126.36 114.06 135.54 114.06 C139.96 114.06 142 117.46000000000001 142 120.86 C142 117.46000000000001 144.04 114.06 148.46 114.06 C157.64 114.06 163.25 128.85 142 141.26Z" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M182 141.26 C160.75 128.85 166.36 114.06 175.54 114.06 C179.96 114.06 182 117.46000000000001 182 120.86 C182 117.46000000000001 184.04 114.06 188.46 114.06 C197.64 114.06 203.25 128.85 182 141.26Z" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g></g>
+</svg>

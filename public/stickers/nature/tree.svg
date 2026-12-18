@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Happy tree sticker">
+<title>Happy tree sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><rect x="112" y="158" width="32" height="66" rx="10" fill="#92400e" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="104" r="70" fill="#22c55e" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="76" cy="132" r="42" fill="#4ade80" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="180" cy="132" r="42" fill="#16a34a" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="107.6" cy="108" r="4.25" fill="#25232d"  stroke="none"/><circle cx="148.4" cy="108" r="4.25" fill="#25232d"  stroke="none"/><path d="M113.55 122.45 Q128 135.2 142.45 122.45" fill="none" stroke="#25232d" stroke-width="5.1" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="91.45" cy="123.3" rx="10.2" ry="5.95" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="164.55" cy="123.3" rx="10.2" ry="5.95" fill="#fda4af"  stroke="none" opacity=".75"/><circle cx="88" cy="82" r="10" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="170" cy="92" r="10" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="150" cy="148" r="10" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

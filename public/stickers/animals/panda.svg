@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Panda sticker">
+<title>Panda sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><circle cx="66" cy="66" r="38" fill="#18181b" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="190" cy="66" r="38" fill="#18181b" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="136" r="86" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><ellipse cx="94" cy="122" rx="24" ry="34" fill="#18181b" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-24 94 122)"/><ellipse cx="162" cy="122" rx="24" ry="34" fill="#18181b" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(24 162 122)"/><circle cx="98" cy="116" r="8" fill="#fff"  stroke="none"/><circle cx="158" cy="116" r="8" fill="#fff"  stroke="none"/><ellipse cx="128" cy="154" rx="16" ry="11" fill="#18181b" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M104 184 q24 18 48 0" fill="none" stroke="#25232d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="70" cy="164" rx="17" ry="10" fill="#f9a8d4"  stroke="none"/><ellipse cx="186" cy="164" rx="17" ry="10" fill="#f9a8d4"  stroke="none"/></g>
+</svg>

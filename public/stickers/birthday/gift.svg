@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Birthday gift sticker">
+<title>Birthday gift sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><rect x="58" y="112" width="140" height="104" rx="12" fill="#38bdf8" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="46" y="82" width="164" height="42" rx="12" fill="#0284c7" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="116" y="82" width="24" height="134" rx="4" fill="#f472b6" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 82 C92 82 78 48 98 38 C116 29 128 54 128 82 C128 54 140 29 158 38 C178 48 164 82 128 82Z" fill="#f472b6" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><ellipse cx="82" cy="142" rx="18" ry="8" fill="#fff" opacity=".55" transform="rotate(-24 82 142)"/><rect x="30" y="50" width="28" height="8" rx="4" fill="#ef4444"  stroke="none" transform="rotate(0 44 54)"/><rect x="198" y="44" width="28" height="8" rx="4" fill="#22c55e"  stroke="none" transform="rotate(41 212 48)"/><rect x="22" y="192" width="28" height="8" rx="4" fill="#facc15"  stroke="none" transform="rotate(82 36 196)"/><rect x="206" y="186" width="28" height="8" rx="4" fill="#7c3aed"  stroke="none" transform="rotate(123 220 190)"/></g>
+</svg>

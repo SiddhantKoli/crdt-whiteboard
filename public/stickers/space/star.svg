@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Happy star sticker">
+<title>Happy star sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><polygon points="128.0,30.0 155.6,89.9 221.2,97.7 172.7,142.5 185.6,207.3 128.0,175.0 70.4,207.3 83.3,142.5 34.8,97.7 100.4,89.9" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="104" cy="126" r="5" fill="#25232d"  stroke="none"/><circle cx="152" cy="126" r="5" fill="#25232d"  stroke="none"/><path d="M111 143 Q128 158 145 143" fill="none" stroke="#25232d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="85" cy="144" rx="12" ry="7" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="171" cy="144" rx="12" ry="7" fill="#fda4af"  stroke="none" opacity=".75"/><path d="M210 34 Q212.88 49.12 228 52 Q212.88 54.88 210 70 Q207.12 54.88 192 52 Q207.12 49.12 210 34Z" fill="#67e8f9" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

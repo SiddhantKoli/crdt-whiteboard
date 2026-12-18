@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Whale sticker">
+<title>Whale sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M42 154 C42 96 92 62 146 72 C196 82 222 116 214 154 L238 116 q10 58-28 86 C160 238 64 226 42 176Z" fill="#38bdf8" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M58 184 q70 34 142 0 q-24 42-78 42 q-46 0-64-42Z" fill="#e0f2fe" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="85.28" cy="140" r="3.9000000000000004" fill="#25232d"  stroke="none"/><circle cx="122.72" cy="140" r="3.9000000000000004" fill="#25232d"  stroke="none"/><path d="M90.74 153.26 Q104 164.96 117.26 153.26" fill="none" stroke="#25232d" stroke-width="4.68" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="70.46000000000001" cy="154.04" rx="9.36" ry="5.46" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="137.54" cy="154.04" rx="9.36" ry="5.46" fill="#fda4af"  stroke="none" opacity=".75"/><path d="M128 66 q-4-34-34-42 M140 66 q10-34 42-40" fill="none" stroke="#0284c7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" /><circle cx="88" cy="22" r="12" fill="#bae6fd" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="188" cy="24" r="14" fill="#bae6fd" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Backpack sticker">
+<title>Backpack sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M70 76 a58 58 0 0 1 116 0 v126 a24 24 0 0 1-24 24 H94 a24 24 0 0 1-24-24Z" fill="#38bdf8" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M70 104 a58 58 0 0 1 116 0Z" fill="#2563eb" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="94" y="146" width="68" height="58" rx="16" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M104 52 a24 24 0 0 1 48 0" fill="none" stroke="#25232d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><polygon points="128.0,156.0 133.6,168.2 147.0,169.8 137.1,179.0 139.8,192.2 128.0,185.6 116.2,192.2 118.9,179.0 109.0,169.8 122.4,168.2" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="113.12" cy="104" r="3.1" fill="#25232d"  stroke="none"/><circle cx="142.88" cy="104" r="3.1" fill="#25232d"  stroke="none"/><path d="M117.46000000000001 114.53999999999999 Q128 123.84 138.54 114.53999999999999" fill="none" stroke="#25232d" stroke-width="3.7199999999999998" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="101.34" cy="115.16" rx="7.4399999999999995" ry="4.34" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="154.66" cy="115.16" rx="7.4399999999999995" ry="4.34" fill="#fda4af"  stroke="none" opacity=".75"/></g>
+</svg>

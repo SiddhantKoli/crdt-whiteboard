@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Dumbbell sticker">
+<title>Dumbbell sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M62 128 h132" fill="none" stroke="#374151" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" /><rect x="38" y="82" width="34" height="92" rx="12" fill="#7c3aed" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="72" y="98" width="28" height="60" rx="10" fill="#a78bfa" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="184" y="82" width="34" height="92" rx="12" fill="#7c3aed" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="156" y="98" width="28" height="60" rx="10" fill="#a78bfa" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 40 Q131.52 58.48 150 62 Q131.52 65.52 128 84 Q124.48 65.52 106 62 Q124.48 58.48 128 40Z" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Airplane sticker">
+<title>Airplane sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M24 140 L232 52 L170 210 L138 158 L82 190 L92 132Z" fill="#e0f2fe" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M92 132 L232 52 L138 158Z" fill="#38bdf8" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M92 132 L170 210" fill="none" stroke="#25232d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><path d="M52 46 Q55.2 62.8 72 66 Q55.2 69.2 52 86 Q48.8 69.2 32 66 Q48.8 62.8 52 46Z" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M206 180 Q208.56 193.44 222 196 Q208.56 198.56 206 212 Q203.44 198.56 190 196 Q203.44 193.44 206 180Z" fill="#f9a8d4" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

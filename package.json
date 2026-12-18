@@ -9,7 +9,8 @@
     "test": "node --test test/*.test.js",
     "screenshot": "node scripts/screenshot.js",
     "bench": "node scripts/bench.js",
-    "fps": "node scripts/fps.js"
+    "fps": "node scripts/fps.js",
+    "stickers": "node scripts/generate-stickers.js"
   },
   "license": "MIT",
   "dependencies": {

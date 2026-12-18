@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Train sticker">
+<title>Train sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><rect x="58" y="42" width="140" height="150" rx="28" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="80" y="66" width="96" height="58" rx="14" fill="#bae6fd" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="92" cy="158" r="16" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="164" cy="158" r="16" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="104" y="146" width="48" height="24" rx="8" fill="#7f1d1d" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M76 222 L104 192 M180 222 L152 192 M58 232 h140" fill="none" stroke="#25232d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><circle cx="113.12" cy="96" r="3.1" fill="#25232d"  stroke="none"/><circle cx="142.88" cy="96" r="3.1" fill="#25232d"  stroke="none"/><path d="M117.46000000000001 106.53999999999999 Q128 115.84 138.54 106.53999999999999" fill="none" stroke="#25232d" stroke-width="3.7199999999999998" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="101.34" cy="107.16" rx="7.4399999999999995" ry="4.34" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="154.66" cy="107.16" rx="7.4399999999999995" ry="4.34" fill="#fda4af"  stroke="none" opacity=".75"/></g>
+</svg>

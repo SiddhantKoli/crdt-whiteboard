@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Burger sticker">
+<title>Burger sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M48 104 a80 58 0 0 1 160 0Z" fill="#f59e0b" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M42 112 q22 24 42 0 q22 24 44 0 q22 24 44 0 q22 24 42 0 l-8 28 H50Z" fill="#22c55e" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M52 140 h152 l-24 30 H76Z" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="52" y="166" width="152" height="28" rx="14" fill="#92400e" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M48 196 h160 a18 34 0 0 1-18 34 H66 a18 34 0 0 1-18-34Z" fill="#d97706" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><ellipse cx="88" cy="76" rx="10" ry="5" fill="#fff7ed"  stroke="none"/><ellipse cx="128" cy="76" rx="10" ry="5" fill="#fff7ed"  stroke="none"/><ellipse cx="168" cy="76" rx="10" ry="5" fill="#fff7ed"  stroke="none"/><circle cx="113.12" cy="86" r="3.1" fill="#25232d"  stroke="none"/><circle cx="142.88" cy="86" r="3.1" fill="#25232d"  stroke="none"/><path d="M117.46000000000001 96.53999999999999 Q128 105.84 138.54 96.53999999999999" fill="none" stroke="#25232d" stroke-width="3.7199999999999998" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="101.34" cy="97.16" rx="7.4399999999999995" ry="4.34" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="154.66" cy="97.16" rx="7.4399999999999995" ry="4.34" fill="#fda4af"  stroke="none" opacity=".75"/></g>
+</svg>

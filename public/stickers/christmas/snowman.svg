@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Snowman sticker">
+<title>Snowman sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><circle cx="128" cy="82" r="48" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="168" r="64" fill="#f8fafc" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="88" y="28" width="80" height="18" rx="8" fill="#25232d" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="98" y="28" width="60" height="42" rx="8" fill="#374151" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 88 L174 98 L128 108Z" fill="#f97316" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="110.72" cy="72" r="3.5999999999999996" fill="#25232d"  stroke="none"/><circle cx="145.28" cy="72" r="3.5999999999999996" fill="#25232d"  stroke="none"/><ellipse cx="128" cy="87.84" rx="7.199999999999999" ry="9.36" fill="#7f1d1d" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><ellipse cx="97.04" cy="84.96" rx="8.64" ry="5.04" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="158.96" cy="84.96" rx="8.64" ry="5.04" fill="#fda4af"  stroke="none" opacity=".75"/><path d="M72 150 L34 118 M184 150 L222 116" fill="none" stroke="#92400e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" /><circle cx="128" cy="150" r="7" fill="#25232d"  stroke="none"/><circle cx="128" cy="178" r="7" fill="#25232d"  stroke="none"/><path d="M82 116 Q128 140 174 116 L174 140 Q128 164 82 140Z" fill="#dc2626" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Cute spider sticker">
+<title>Cute spider sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M78 104 L34 66 M72 140 H28 M82 176 L42 216 M178 104 l44-38 M184 140 h44 M174 176 l40 40" fill="none" stroke="#25232d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><circle cx="128" cy="142" r="62" fill="#374151" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="82" r="42" fill="#4b5563" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="110.72" cy="82" r="3.5999999999999996" fill="#25232d"  stroke="none"/><circle cx="145.28" cy="82" r="3.5999999999999996" fill="#25232d"  stroke="none"/><path d="M115.76 94.24 Q128 105.03999999999999 140.24 94.24" fill="none" stroke="#25232d" stroke-width="4.32" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="97.04" cy="94.96" rx="8.64" ry="5.04" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="158.96" cy="94.96" rx="8.64" ry="5.04" fill="#fda4af"  stroke="none" opacity=".75"/><circle cx="102" cy="64" r="7" fill="#fff"  stroke="none"/><circle cx="154" cy="64" r="7" fill="#fff"  stroke="none"/><path d="M128 168.72 C98 151.2 105.92 130.32 118.88 130.32 C125.12 130.32 128 135.12 128 139.92 C128 135.12 130.88 130.32 137.12 130.32 C150.08 130.32 158 151.2 128 168.72Z" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

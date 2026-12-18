@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Friendly alien sticker">
+<title>Friendly alien sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M128 34 C182 34 208 78 196 128 C186 174 158 216 128 216 C98 216 70 174 60 128 C48 78 74 34 128 34Z" fill="#4ade80" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><ellipse cx="94" cy="116" rx="24" ry="34" fill="#14532d" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-24 94 116)"/><ellipse cx="162" cy="116" rx="24" ry="34" fill="#14532d" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="rotate(24 162 116)"/><circle cx="88" cy="104" r="7" fill="#fff"  stroke="none"/><circle cx="168" cy="104" r="7" fill="#fff"  stroke="none"/><path d="M108 178 q20 14 40 0" fill="none" stroke="#14532d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><path d="M104 42 q-18-26-42-24 M152 42 q18-26 42-24" fill="none" stroke="#16a34a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="58" cy="18" r="12" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="198" cy="18" r="12" fill="#facc15" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

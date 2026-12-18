@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Cat-ear hood sticker">
+<title>Cat-ear hood sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M62 92 L48 38 L104 62 Q128 50 152 62 L208 38 L194 92 C214 150 188 216 128 216 C68 216 42 150 62 92Z" fill="#f9a8d4" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M66 78 L58 52 L92 68 M190 78 L198 52 L164 68" fill="#fbcfe8" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="140" r="58" fill="#ffe4c7" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M72 126 Q84 78 128 76 Q172 78 184 126 Q158 96 128 112 Q98 96 72 126Z" fill="#7c3aed" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="106.4" cy="140" r="4.5" fill="#25232d"  stroke="none"/><circle cx="149.6" cy="140" r="4.5" fill="#25232d"  stroke="none"/><path d="M112.7 155.3 Q128 168.8 143.3 155.3" fill="none" stroke="#25232d" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="89.3" cy="156.2" rx="10.8" ry="6.3" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="166.7" cy="156.2" rx="10.8" ry="6.3" fill="#fda4af"  stroke="none" opacity=".75"/></g>
+</svg>

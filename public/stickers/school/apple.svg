@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Teacher apple sticker">
+<title>Teacher apple sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M128 92 C104 62 52 76 46 126 C40 178 82 228 112 218 C122 214 134 214 144 218 C174 228 216 178 210 126 C204 76 152 62 128 92Z" fill="#ef4444" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M128 88 q4-34 34-48" fill="none" stroke="#92400e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><g transform="rotate(42 176 52)"><path d="M176 18 C204.9 40.1 200.48 76.48 176 86 C151.52 76.48 147.1 40.1 176 18Z" fill="#22c55e" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M176 27.52 V79.88" fill="none" stroke="#14532d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g><circle cx="106.4" cy="146" r="4.5" fill="#25232d"  stroke="none"/><circle cx="149.6" cy="146" r="4.5" fill="#25232d"  stroke="none"/><path d="M112.7 161.3 Q128 174.8 143.3 161.3" fill="none" stroke="#25232d" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="89.3" cy="162.2" rx="10.8" ry="6.3" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="166.7" cy="162.2" rx="10.8" ry="6.3" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="82" cy="112" rx="18" ry="30" fill="#fff" opacity=".55" transform="rotate(-24 82 112)"/></g>
+</svg>

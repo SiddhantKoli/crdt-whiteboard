@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Bat sticker">
+<title>Bat sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><path d="M128 104 C96 62 54 54 28 78 C44 96 42 116 30 132 C58 132 72 148 82 168 C96 146 112 140 128 146 C144 140 160 146 174 168 C184 148 198 132 226 132 C214 116 212 96 228 78 C202 54 160 62 128 104Z" fill="#4c1d95" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="128" cy="128" r="42" fill="#6d28d9" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M98 96 L88 58 l34 24 M158 96 l10-38-34 24" fill="#6d28d9" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="110.72" cy="126" r="3.5999999999999996" fill="#25232d"  stroke="none"/><circle cx="145.28" cy="126" r="3.5999999999999996" fill="#25232d"  stroke="none"/><path d="M115.76 138.24 Q128 149.04 140.24 138.24" fill="none" stroke="#25232d" stroke-width="4.32" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="97.04" cy="138.96" rx="8.64" ry="5.04" fill="#fda4af"  stroke="none" opacity=".75"/><ellipse cx="158.96" cy="138.96" rx="8.64" ry="5.04" fill="#fda4af"  stroke="none" opacity=".75"/><path d="M116 154 l8 18 8-18 M132 154 l8 18 8-18" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

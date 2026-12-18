@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Suitcase sticker">
+<title>Suitcase sticker</title>
+<defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>
+<feFlood flood-color="#ffffff" result="white"/>
+<feComposite in="white" in2="halo" operator="in" result="outline"/>
+<feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>
+<g filter="url(#diecut)"><rect x="52" y="76" width="152" height="142" rx="24" fill="#f59e0b" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M96 76 V52 a32 32 0 0 1 64 0 v24" fill="none" stroke="#25232d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /><path d="M88 76 v142 M168 76 v142" fill="none" stroke="#b45309" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" /><polygon points="128.0,112.0 136.5,130.4 156.5,132.7 141.7,146.4 145.6,166.3 128.0,156.4 110.4,166.3 114.3,146.4 99.5,132.7 119.5,130.4" fill="#fff" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="76" cy="226" r="14" fill="#374151" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="180" cy="226" r="14" fill="#374151" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="156" y="104" width="34" height="24" rx="6" fill="#38bdf8" stroke="#25232d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g>
+</svg>

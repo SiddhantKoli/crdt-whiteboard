@@ -16,6 +16,10 @@ const PUBLIC = path.join(__dirname, 'public');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 
 const server = http.createServer((req, res) => {
+  if (req.url === '/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ ok: true, rooms: rooms.size }));
+  }
   let file = new URL(req.url, 'http://x').pathname;
   if (file === '/') file = '/index.html';
   if (file === '/crdt.js') file = '/../src/crdt.js';

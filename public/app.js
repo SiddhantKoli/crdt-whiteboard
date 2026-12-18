@@ -279,3 +279,9 @@ addAction('Fade','Toggle opacity',()=>{ const s=crdt.snapshot().find(i=>i.id===s
   if(s) emit(crdt.setProps(selected,{opacity:s.opacity<1?1:0.45})); });
 addAction('Thick','Cycle stroke width',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
   if(s) emit(crdt.setProps(selected,{strokeWidth:s.strokeWidth>=7?2:s.strokeWidth+2})); });
+
+function download(name, text, type='application/json') {
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click();
+}
+addAction('Export JSON','Download CRDT state',()=>download('board.crdt.json',crdt.serialize()));

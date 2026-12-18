@@ -67,7 +67,18 @@ function connect() {
     else if (msg.type === 'presence-join') { peers.set(msg.peer.id, msg.peer); renderPeers(); }
     else if (msg.type === 'presence-leave') { peers.delete(msg.peer.id); renderPeers(); renderCursors(); }
     else if (msg.type === 'presence') {
-      peers.set(msg.peer.id, { ...msg.peer, cursor: msg.cursor, selection: msg.selection, seenAt: Date.now() });
+      const prev = peers.get(msg.peer.id) || {};
+      const now = performance.now();
+      let vx = prev.vx || 0, vy = prev.vy || 0;
+      if (msg.cursor && prev.cursor && prev.recvAt) {
+        const dt = Math.max(1, now - prev.recvAt);
+        // Clamp velocity so a teleport (tab refocus) doesn't fling the cursor.
+        vx = Math.max(-3, Math.min(3, (msg.cursor.x - prev.cursor.x) / dt));
+        vy = Math.max(-3, Math.min(3, (msg.cursor.y - prev.cursor.y) / dt));
+      }
+      peers.set(msg.peer.id, { ...prev, ...msg.peer, cursor: msg.cursor,
+        selection: msg.selection, seenAt: Date.now(), recvAt: now, vx, vy,
+        display: prev.display || (msg.cursor ? { ...msg.cursor } : null) });
       renderPeers(); renderCursors();
     }
   };
@@ -243,26 +254,88 @@ function renderBoard() {
   }
   if (typeof handle !== 'undefined') updateHandle();
 }
+/* Remote cursors: presence arrives ~60x/sec but network jitter makes
+   raw positions steppy. Each cursor node is built once; per frame we
+   only update its transform, easing the displayed position toward a
+   velocity-predicted target. No DOM rebuilds, no layout. */
+const cursorNodes = new Map(); // peerId -> { g, sel }
+let cursorLoopRunning = false, lastCursorTick = 0;
+function ensureCursorNode(p) {
+  let entry = cursorNodes.get(p.id);
+  if (entry) return entry;
+  const g = el('g', { class: 'remote-cursor' });
+  g.appendChild(el('path', { d: 'M0,0 L0,18 L5,13 L8,20 L11,18 L8,12 L14,12 Z',
+    fill: safeColor(p.color), stroke: '#fff', 'stroke-width': 1.5 }));
+  const labelW = (p.name || '').length * 7.5 + 14;
+  g.appendChild(el('rect', { x: 14, y: 14, width: labelW, height: 20, rx: 10, fill: safeColor(p.color) }));
+  const t = el('text', { x: 21, y: 28, class: 'cursor-label' });
+  t.textContent = p.name || '';
+  g.appendChild(t);
+  const sel = el('rect', { rx: 16, fill: 'none', stroke: safeColor(p.color),
+    'stroke-width': 2, 'stroke-dasharray': '7 6', display: 'none' });
+  cursorsG.append(sel, g);
+  entry = { g, sel };
+  cursorNodes.set(p.id, entry);
+  return entry;
+}
 function renderCursors() {
-  cursorsG.innerHTML = '';
-  for (const p of peers.values()) {
-    if (p.selection) {
-      const s = getEl(p.selection);
-      if (s) cursorsG.appendChild(el('rect', { x: s.x - 6, y: s.y - 6,
-        width: Math.abs(s.w) + 12, height: Math.abs(s.h) + 12, rx: 16,
-        fill: 'none', stroke: safeColor(p.color), 'stroke-width': 2, 'stroke-dasharray': '7 6' }));
-    }
-    if (!p.cursor || (p.seenAt && Date.now() - p.seenAt > 8000)) continue;
-    const g = el('g', { transform: `translate(${p.cursor.x},${p.cursor.y})` });
-    g.appendChild(el('path', { d: 'M0,0 L0,18 L5,13 L8,20 L11,18 L8,12 L14,12 Z',
-      fill: safeColor(p.color), stroke: '#fff', 'stroke-width': 1.5 }));
-    const labelW = p.name.length * 7.5 + 14;
-    g.appendChild(el('rect', { x: 14, y: 14, width: labelW, height: 20, rx: 10, fill: safeColor(p.color) }));
-    const t = el('text', { x: 21, y: 28, class: 'cursor-label' });
-    t.textContent = p.name;
-    g.appendChild(t);
-    cursorsG.appendChild(g);
+  for (const [id, entry] of cursorNodes) {
+    if (!peers.has(id)) { entry.g.remove(); entry.sel.remove(); cursorNodes.delete(id); }
   }
+  for (const p of peers.values()) {
+    const entry = ensureCursorNode(p);
+    const target = p.selection ? getEl(p.selection) : null;
+    if (target) {
+      entry.sel.removeAttribute('display');
+      entry.sel.setAttribute('x', target.x - 6);
+      entry.sel.setAttribute('y', target.y - 6);
+      entry.sel.setAttribute('width', Math.abs(target.w) + 12);
+      entry.sel.setAttribute('height', Math.abs(target.h) + 12);
+    } else entry.sel.setAttribute('display', 'none');
+    if (!p.cursor) entry.g.setAttribute('display', 'none');
+    else entry.g.removeAttribute('display');
+  }
+  startCursorLoop();
+}
+function startCursorLoop() {
+  if (cursorLoopRunning) return;
+  cursorLoopRunning = true;
+  lastCursorTick = performance.now();
+  requestAnimationFrame(cursorTick);
+}
+function cursorTick(now) {
+  const dt = Math.min(50, now - lastCursorTick);
+  lastCursorTick = now;
+  let active = false;
+  for (const p of peers.values()) {
+    if (!p.cursor || !p.display) continue;
+    if (Date.now() - p.seenAt > 8000) {
+      const entry = cursorNodes.get(p.id);
+      if (entry) entry.g.setAttribute('display', 'none');
+      continue;
+    }
+    // Predict ahead by the sample age (capped), then ease toward it:
+    // hides network jitter without overshooting when the peer stops.
+    const rawAge = now - (p.recvAt || now);
+    // Predict only while samples are fresh; decay the horizon to zero
+    // after ~130ms of silence so the cursor settles on the real target
+    // instead of hovering past it when the peer stops moving.
+    const horizon = rawAge < 80 ? Math.min(rawAge, 50)
+      : Math.max(0, 50 - (rawAge - 80));
+    const tx = p.cursor.x + (p.vx || 0) * horizon;
+    const ty = p.cursor.y + (p.vy || 0) * horizon;
+    const k = 1 - Math.exp(-dt / 28);
+    p.display.x += (tx - p.display.x) * k;
+    p.display.y += (ty - p.display.y) * k;
+    if (Math.hypot(tx - p.display.x, ty - p.display.y) > 0.15) active = true;
+    else { p.display.x = tx; p.display.y = ty; }
+    const entry = cursorNodes.get(p.id);
+    if (entry) entry.g.style.transform =
+      `translate3d(${p.display.x.toFixed(1)}px, ${p.display.y.toFixed(1)}px, 0)`;
+  }
+  if (active || [...peers.values()].some((p) => p.cursor && Date.now() - p.seenAt < 8000)) {
+    requestAnimationFrame(cursorTick);
+  } else cursorLoopRunning = false;
 }
 
 /* ---------- tools & input ---------- */
@@ -299,9 +372,9 @@ let lastPresence = 0;
 svg.addEventListener('pointermove', (e) => {
   const p = pos(e);
   const now = Date.now();
-  if (online && now - lastPresence > 50) {
+  if (online && now - lastPresence > 16) {
     lastPresence = now;
-    ws.send(JSON.stringify({ type: 'presence', cursor: p, selection: selected }));
+    ws.send(JSON.stringify({ type: 'presence', cursor: p, selection: selected, sentAt: Date.now() }));
   }
   if (!drag) return;
   if (drag.mode === 'create') {
@@ -384,7 +457,9 @@ svg.addEventListener('dblclick', (e) => {
 
 /* Exposed for the two-client verification script. */
 window.__board = { crdt, me, emit, connect,
-  get online() { return online; }, get queueLength() { return queue.length; } };
+  get online() { return online; }, get queueLength() { return queue.length; },
+  cursorState() { return [...peers.values()].map((p) => ({
+    id: p.id, target: p.cursor, display: p.display, seenAt: p.seenAt })); } };
 
 renderPeers(); renderStatus(); connect();
 
@@ -687,7 +762,7 @@ addAction('History','Recent local ops',()=>{
 setInterval(()=>{ if(online) $('#status').textContent=
   'live · '+crdt.snapshot().length+' elements · '+(peers.size+1)+' here'; },1000);
 
-setInterval(()=>{ renderCursors(); },4000);
+setInterval(()=>{ if (peers.size) renderCursors(); },4000);
 
 let panX=0,panY=0;
 svg.addEventListener('wheel',(e)=>{

@@ -157,6 +157,8 @@ header {
 .shape { cursor: move; }
 .shape.selected { filter: drop-shadow(0 0 5px rgba(124, 58, 237, .45)); }
 .cursor-label { font-size: 12px; font-weight: 600; fill: #fff; }
+.remote-cursor { will-change: transform; pointer-events: none; }
+#shapes, #cursors { will-change: transform; }
 
 #hint {
   position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);

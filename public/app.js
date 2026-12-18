@@ -93,6 +93,29 @@ function render() {
       node = el('text', { ...common, x: s.x, y: s.y, fill: s.color,
         'font-size': s.fontSize, 'font-weight': 700 });
       node.textContent = s.text || 'Text';
+    } else if (s.kind === 'sticky') {
+      const g = el('g', common);
+      g.appendChild(el('rect', { x: s.x, y: s.y, width: Math.abs(s.w), height: Math.abs(s.h),
+        rx: 6, fill: '#fde68a', stroke: '#f59e0b', 'stroke-width': 2 }));
+      const t = el('text', { x: s.x + 14, y: s.y + 34, fill: '#78350f',
+        'font-size': 18, 'font-weight': 700 });
+      t.textContent = s.text || 'Note'; g.appendChild(t); node = g;
+    } else if (s.kind === 'arrow') {
+      const g = el('g', common);
+      g.appendChild(el('line', { x1: s.x, y1: s.y, x2: s.x2, y2: s.y2,
+        stroke: s.color, 'stroke-width': s.strokeWidth, 'stroke-linecap': 'round' }));
+      const ang = Math.atan2(s.y2 - s.y, s.x2 - s.x);
+      const hx = s.x2 - 14 * Math.cos(ang - 0.42), hy = s.y2 - 14 * Math.sin(ang - 0.42);
+      const hx2 = s.x2 - 14 * Math.cos(ang + 0.42), hy2 = s.y2 - 14 * Math.sin(ang + 0.42);
+      g.appendChild(el('path', { d: `M${s.x2},${s.y2} L${hx},${hy} L${hx2},${hy2} Z`, fill: s.color }));
+      node = g;
+    } else if (s.kind === 'comment') {
+      const g = el('g', common);
+      g.appendChild(el('circle', { cx: s.x, cy: s.y, r: 15, fill: s.color, stroke: '#fff', 'stroke-width': 2.5 }));
+      const t = el('text', { x: s.x - 6, y: s.y + 6, fill: '#fff', 'font-size': 15, 'font-weight': 800 });
+      t.textContent = '!'; g.appendChild(t);
+      const label = el('text', { x: s.x + 20, y: s.y + 5, fill: '#14161f', 'font-size': 15, 'font-weight': 600 });
+      label.textContent = s.text || ''; g.appendChild(label); node = g;
     } else if (s.kind === 'stroke') {
       node = el('polyline', { ...common, fill: 'none', stroke: s.color, 'stroke-width': 3.5,
         'stroke-linecap': 'round', 'stroke-linejoin': 'round',
@@ -160,7 +183,7 @@ svg.addEventListener('pointermove', (e) => {
   if (!drag) return;
   if (drag.mode === 'create') {
     const w = p.x - drag.start.x, h = p.y - drag.start.y;
-    if (drag.kind === 'line') emit(crdt.setProps(drag.id, { x2: p.x, y2: p.y }));
+    if (drag.kind === 'line' || drag.kind === 'arrow') emit(crdt.setProps(drag.id, { x2: p.x, y2: p.y }));
     else emit(crdt.setProps(drag.id, {
       x: Math.min(drag.start.x, p.x), y: Math.min(drag.start.y, p.y),
       w: Math.abs(w), h: Math.abs(h) }));
@@ -188,6 +211,11 @@ svg.addEventListener('pointerdown', (e) => {
       drag = { mode: 'move', id: hitId, start: p, orig: { ...s } };
     }
     return;
+  }
+  if (tool === 'sticky' || tool === 'comment') {
+    const text = prompt(tool === 'sticky' ? 'Sticky note:' : 'Comment:', '');
+    if (text) emit(crdt.addElement(tool, { x: p.x, y: p.y, w: 180, h: 130, text, color: ink, z: Date.now() % 100000 }));
+    setTool('select'); return;
   }
   if (tool === 'text') {
     const text = prompt('Text:', 'Hello');

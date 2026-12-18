@@ -166,3 +166,25 @@ test('lamport clock advances past remote stamps', () => {
   const mine = a.addElement('rect', {});
   assert.ok(mine.stamp.clock > op.stamp.clock);
 });
+
+test('sticker catalog fields converge through move, resize and rotate', () => {
+  const a = new WhiteboardCRDT('alice'), b = new WhiteboardCRDT('bob');
+  const add = a.addElement('sticker', {
+    x: 10, y: 20, w: 160, h: 160, rotation: 0,
+    stickerId: 'christmas-tree', packId: 'christmas', alt: 'Christmas tree sticker',
+  });
+  b.apply(add);
+  const move = a.move(add.id, 80, 90);
+  const resize = b.resize(add.id, 220, 220);
+  const rotate = b.setProps(add.id, { rotation: 24 });
+  a.apply(resize); a.apply(rotate); b.apply(move);
+  assert.equal(a.canonical(), b.canonical());
+  assert.deepEqual(
+    (({ kind, stickerId, packId, x, w, rotation }) =>
+      ({ kind, stickerId, packId, x, w, rotation }))(a.snapshot()[0]),
+    { kind: 'sticker', stickerId: 'christmas-tree', packId: 'christmas',
+      x: 80, w: 220, rotation: 24 });
+  const dup = a.duplicateElement(add.id, 12, 12);
+  assert.equal(dup.length, 1);
+  assert.equal(a.snapshot().filter((s) => s.stickerId === 'christmas-tree').length, 2);
+});

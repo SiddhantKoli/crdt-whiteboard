@@ -5,7 +5,8 @@
  *
  * Model
  * -----
- * The board is a set of elements (rect / ellipse / line / text / stroke).
+ * The board is a set of elements (rect / ellipse / line / text / stroke /
+ * sticker). Stickers store only catalog ids; artwork stays in static assets.
  * Every element field (x, y, w, h, text, color, deleted, ...) is an
  * independent last-writer-wins (LWW) register stamped with
  * (lamportClock, actorId). Stamps form a total order, so concurrent
@@ -162,6 +163,8 @@ class WhiteboardCRDT {
         rotation: get('rotation', 0), opacity: get('opacity', 1),
         strokeWidth: get('strokeWidth', 3), fontSize: get('fontSize', 26),
         locked: get('locked', false),
+        stickerId: get('stickerId', ''), packId: get('packId', ''),
+        alt: get('alt', ''),
       };
       if (el.kind === 'stroke') {
         item.points = [...el.points.values()]

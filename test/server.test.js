@@ -97,3 +97,17 @@ test('websocket: op relay, sync replay, presence sanitised', async () => {
   assert.equal(sync.ops.length, 1);
   alice.ws.close(); bob.ws.close(); carol.ws.close();
 });
+
+test('sticker ops accept catalog ids and reject artwork URLs', () => {
+  const sticker = { ...good, kind: 'sticker', props: {
+    x: 1, y: 2, w: 160, h: 160, rotation: 12,
+    stickerId: 'space-rocket', packId: 'space', alt: 'Rocket sticker',
+  } };
+  assert.equal(isValidOp(sticker, 300), true);
+  assert.equal(isValidOp({ ...sticker, props: {
+    ...sticker.props, stickerId: 'https://example.com/tracker.svg',
+  } }, 300), false);
+  assert.equal(isValidOp({ ...sticker, props: {
+    ...sticker.props, packId: '../space',
+  } }, 300), false);
+});

@@ -13,7 +13,8 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 4173;
 const PUBLIC = path.join(__dirname, 'public');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
+  '.svg': 'image/svg+xml' };
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -74,7 +75,9 @@ function room(name) {
 }
 
 const PROP_KEYS = new Set(['x', 'y', 'w', 'h', 'x2', 'y2', 'text', 'color', 'fill',
-  'z', 'rotation', 'opacity', 'strokeWidth', 'fontSize', 'locked', 'deleted']);
+  'z', 'rotation', 'opacity', 'strokeWidth', 'fontSize', 'locked', 'deleted',
+  'stickerId', 'packId', 'alt']);
+const CATALOG_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function isValidProps(props) {
   if (!props || typeof props !== 'object' || Array.isArray(props)) return false;
   for (const [k, v] of Object.entries(props)) {
@@ -82,6 +85,12 @@ function isValidProps(props) {
     if (typeof v === 'number' && !Number.isFinite(v)) return false;
     if (typeof v === 'string' && v.length > 2000) return false;
     if (!['number', 'string', 'boolean'].includes(typeof v)) return false;
+    // Stickers reference the bundled catalog by id only. Rejecting URLs and
+    // paths here prevents a peer from making other clients fetch arbitrary
+    // remote artwork through a sticker op.
+    if ((k === 'stickerId' || k === 'packId') &&
+        (typeof v !== 'string' || v.length > 80 || !CATALOG_ID.test(v))) return false;
+    if (k === 'alt' && (typeof v !== 'string' || v.length > 120)) return false;
   }
   return true;
 }
@@ -97,7 +106,7 @@ function isValidOp(op, rawLength) {
       op.points.every((pt) => pt && typeof pt.pid === 'string' &&
         Number.isFinite(pt.x) && Number.isFinite(pt.y));
   }
-  if (op.kind && !['rect', 'ellipse', 'line', 'arrow', 'text', 'sticky', 'comment', 'stroke']
+  if (op.kind && !['rect', 'ellipse', 'line', 'arrow', 'text', 'sticky', 'comment', 'stroke', 'sticker']
     .includes(op.kind)) return false;
   return isValidProps(op.props);
 }

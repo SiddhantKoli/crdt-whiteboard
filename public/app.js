@@ -498,8 +498,14 @@ minimap.className='minimap'; minimap.setAttribute('aria-hidden','true');
 document.querySelector('#stage').appendChild(minimap);
 setInterval(()=>{
   const ctx=minimap.getContext('2d'); ctx.clearRect(0,0,180,110);
-  for(const s of crdt.snapshot()){ ctx.fillStyle=s.color;
-    ctx.fillRect(s.x/8,s.y/8,Math.max(3,Math.abs(s.w)/8),Math.max(3,Math.abs(s.h)/8)); }
+  for(const s of crdt.snapshot()){
+    if(s.kind==='text'||s.kind==='comment') continue;
+    ctx.globalAlpha=0.75; ctx.fillStyle=s.color;
+    const x=Math.max(2,Math.min(172,s.x/8)), y=Math.max(2,Math.min(102,s.y/8));
+    const w=Math.max(4,Math.min(176-x,Math.abs(s.w||40)/8));
+    const h=Math.max(4,Math.min(106-y,Math.abs(s.h||24)/8));
+    ctx.beginPath(); ctx.roundRect(x,y,w,h,2); ctx.fill(); }
+  ctx.globalAlpha=1;
 },500);
 
 const multiSel=new Set();

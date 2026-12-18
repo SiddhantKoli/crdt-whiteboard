@@ -6,11 +6,13 @@
 
 const params = new URLSearchParams(location.search);
 const NAMES = ['Aarav', 'Meera', 'Kabir', 'Zoya', 'Dev', 'Ira'];
-const COLORS = ['#7c3aed', '#e11d48', '#0891b2', '#16a34a', '#ea580c', '#2563eb'];
 const me = {
   id: params.get('id') || Math.random().toString(36).slice(2, 9),
   name: params.get('name') || NAMES[Math.floor(Math.random() * NAMES.length)],
-  color: params.get('color') || COLORS[Math.floor(Math.random() * COLORS.length)],
+  // Cursor colour is assigned by the server per room in join order:
+  // first person hot pink, second electric blue, then a distinct
+  // palette. Pink is only the placeholder until 'presence-self' lands.
+  color: '#ff0fa3',
 };
 const room = params.get('room') || 'main';
 const crdt = new WhiteboardCRDT(me.id);
@@ -31,7 +33,7 @@ const $ = (s) => document.querySelector(s);
    interpolate them into innerHTML unescaped. */
 const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#7c3aed');
+const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#ff0fa3');
 const svg = $('#board'), shapesG = $('#shapes'), cursorsG = $('#cursors');
 const SVGNS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}) => {
@@ -48,7 +50,7 @@ function connect() {
   // mixed content, which would silently kill sync in production.
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   ws = new WebSocket(`${proto}//${location.host}/?room=${encodeURIComponent(room)}&id=${encodeURIComponent(me.id)}` +
-    `&name=${encodeURIComponent(me.name)}&color=${encodeURIComponent(me.color)}`);
+    `&name=${encodeURIComponent(me.name)}`);
   ws.onopen = () => {
     online = true; reconnectAttempt = 0; renderStatus();
     const pending = queue; queue = [];
@@ -80,9 +82,27 @@ function connect() {
       toast('A reported sticker was removed from this room');
       render();
     }
-    else if (msg.type === 'presence-join') { peers.set(msg.peer.id, msg.peer); renderPeers(); }
+    else if (msg.type === 'presence-self') {
+      // Server-assigned identity for this room (colour by join order).
+      me.color = safeColor(msg.peer.color);
+      renderPeers();
+    }
+    else if (msg.type === 'presence-roster') {
+      for (const peer of msg.peers || []) {
+        if (peer.id === me.id) continue;
+        peers.set(peer.id, { ...(peers.get(peer.id) || {}), ...peer });
+      }
+      renderPeers(); renderCursors();
+    }
+    else if (msg.type === 'presence-join') {
+      if (msg.peer.id !== me.id) {
+        peers.set(msg.peer.id, { ...(peers.get(msg.peer.id) || {}), ...msg.peer });
+        renderPeers(); renderCursors();
+      }
+    }
     else if (msg.type === 'presence-leave') { peers.delete(msg.peer.id); renderPeers(); renderCursors(); }
     else if (msg.type === 'presence') {
+      if (msg.peer.id === me.id) return;
       const prev = peers.get(msg.peer.id) || {};
       const now = performance.now();
       let vx = prev.vx || 0, vy = prev.vy || 0;
@@ -304,20 +324,36 @@ function renderBoard() {
 const cursorNodes = new Map(); // peerId -> { g, sel }
 let cursorLoopRunning = false, lastCursorTick = 0;
 function ensureCursorNode(p) {
+  const color = safeColor(p.color);
   let entry = cursorNodes.get(p.id);
-  if (entry) return entry;
+  if (entry) {
+    // Nodes are built once for 60fps transforms, but repaint if the
+    // peer's assigned colour/name ever updates (e.g. roster arriving
+    // after a presence frame created the node).
+    if (entry.color !== color || entry.name !== (p.name || '')) {
+      entry.color = color; entry.name = p.name || '';
+      entry.arrow.setAttribute('fill', color);
+      entry.labelBg.setAttribute('fill', color);
+      entry.labelBg.setAttribute('width', entry.name.length * 7.5 + 14);
+      entry.label.textContent = entry.name;
+      entry.sel.setAttribute('stroke', color);
+    }
+    return entry;
+  }
   const g = el('g', { class: 'remote-cursor' });
-  g.appendChild(el('path', { d: 'M0,0 L0,18 L5,13 L8,20 L11,18 L8,12 L14,12 Z',
-    fill: safeColor(p.color), stroke: '#fff', 'stroke-width': 1.5 }));
+  const arrow = el('path', { d: 'M0,0 L0,18 L5,13 L8,20 L11,18 L8,12 L14,12 Z',
+    fill: color, stroke: '#fff', 'stroke-width': 1.5 });
+  g.appendChild(arrow);
   const labelW = (p.name || '').length * 7.5 + 14;
-  g.appendChild(el('rect', { x: 14, y: 14, width: labelW, height: 20, rx: 10, fill: safeColor(p.color) }));
-  const t = el('text', { x: 21, y: 28, class: 'cursor-label' });
-  t.textContent = p.name || '';
-  g.appendChild(t);
-  const sel = el('rect', { rx: 16, fill: 'none', stroke: safeColor(p.color),
+  const labelBg = el('rect', { x: 14, y: 14, width: labelW, height: 20, rx: 10, fill: color });
+  g.appendChild(labelBg);
+  const label = el('text', { x: 21, y: 28, class: 'cursor-label' });
+  label.textContent = p.name || '';
+  g.appendChild(label);
+  const sel = el('rect', { rx: 16, fill: 'none', stroke: color,
     'stroke-width': 2, 'stroke-dasharray': '7 6', display: 'none' });
   cursorsG.append(sel, g);
-  entry = { g, sel };
+  entry = { g, sel, arrow, labelBg, label, color, name: p.name || '' };
   cursorNodes.set(p.id, entry);
   return entry;
 }
@@ -540,7 +576,8 @@ svg.addEventListener('dblclick', (e) => {
 window.__board = { crdt, me, emit, connect, placeSticker, toggleStickerPanel, get customPacks() { return customPacks; },
   get online() { return online; }, get queueLength() { return queue.length; },
   cursorState() { return [...peers.values()].map((p) => ({
-    id: p.id, target: p.cursor, display: p.display, seenAt: p.seenAt })); } };
+    id: p.id, name: p.name, color: p.color,
+    target: p.cursor, display: p.display, seenAt: p.seenAt })); } };
 
 
 /* ---------- sticker packs ---------- */

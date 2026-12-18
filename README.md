@@ -1,3 +1,5 @@
+<p align="center"><img src="public/logo.png" alt="CRDT Whiteboard logo — pink and blue cursors forming a heart" width="180"></p>
+
 # CRDT Whiteboard
 
 A collaborative whiteboard built on a **from-scratch CRDT** — no Yjs, no

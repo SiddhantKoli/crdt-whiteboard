@@ -106,6 +106,7 @@ header {
   animation: menu-in .12s ease;
 }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-3px) scale(.985); } }
+.menu-section { display: flex; flex-direction: column; }
 .menu-label {
   padding: 8px 9px 4px; font-size: 11px; font-weight: 600;
   letter-spacing: .06em; text-transform: uppercase; color: var(--muted-foreground);

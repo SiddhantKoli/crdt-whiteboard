@@ -280,7 +280,7 @@ const menuSections = {};
 for (const [name] of MENU_GROUPS) {
   const label = document.createElement('div');
   label.className = 'menu-label'; label.textContent = name;
-  const section = document.createElement('div');
+  const section = document.createElement('div'); section.className = 'menu-section';
   menuEl.append(label, section);
   const sep = document.createElement('div'); sep.className = 'menu-sep';
   menuEl.appendChild(sep);
@@ -303,7 +303,8 @@ function addAction(label, title, fn) {
   b.className = 'menu-item'; b.setAttribute('role', 'menuitem');
   b.textContent = label; b.title = title;
   b.onclick = () => { setMenu(false); fn.call(b); };
-  const group = (MENU_GROUPS.find(([, items]) => items.includes(label)) || ['Board'])[0];
+  const [group, items] = MENU_GROUPS.find(([, list]) => list.includes(label)) || ['Board', []];
+  b.style.order = items.indexOf(label);
   menuSections[group].appendChild(b);
   return b;
 }

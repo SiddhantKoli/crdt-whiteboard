@@ -300,3 +300,9 @@ addAction('Import','Import CRDT JSON',()=>{
       if(points&&points.length) emit(crdt.addPoints(op.id,points.map((p,i)=>({...p,seq:i})))); } };
   input.click();
 });
+
+const LS_KEY='crdt-whiteboard:'+room;
+try{ const saved=localStorage.getItem(LS_KEY);
+  if(saved){ const doc=WhiteboardCRDT.deserialize(me.id,saved);
+    crdt.elements=doc.elements; crdt.clock=doc.clock; render(); } }catch(e){}
+setInterval(()=>{ try{localStorage.setItem(LS_KEY,crdt.serialize());}catch(e){} },2000);

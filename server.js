@@ -53,7 +53,9 @@ wss.on('connection', (ws, req) => {
 
   ws.on('message', (raw) => {
     let msg; try { msg = JSON.parse(raw); } catch { return; }
-    if (msg.type === 'op' && msg.op && msg.op.opId) {
+    if (msg.type === 'op' && msg.op && msg.op.opId &&
+        ['add','set','points'].includes(msg.op.type) &&
+        typeof msg.op.id === 'string' && raw.length < 65536) {
       if (!r.ops.some((o) => o.opId === msg.op.opId)) r.ops.push(msg.op);
       broadcast(r, ws, { type: 'op', op: msg.op });
     } else if (msg.type === 'presence') {

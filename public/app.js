@@ -321,3 +321,5 @@ addAction('Rename','Change display name',()=>{
 let gridOn=true;
 addAction('Grid','Toggle dot grid',()=>{ gridOn=!gridOn;
   svg.querySelector('rect').setAttribute('fill',gridOn?'url(#dots)':'transparent'); });
+
+addAction('Dark','Toggle dark mode',()=>document.body.classList.toggle('dark'));

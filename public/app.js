@@ -132,6 +132,12 @@ function render() {
 function renderCursors() {
   cursorsG.innerHTML = '';
   for (const p of peers.values()) {
+    if (p.selection) {
+      const s = crdt.snapshot().find((i) => i.id === p.selection);
+      if (s) cursorsG.appendChild(el('rect', { x: s.x - 6, y: s.y - 6,
+        width: Math.abs(s.w) + 12, height: Math.abs(s.h) + 12, rx: 16,
+        fill: 'none', stroke: p.color, 'stroke-width': 2, 'stroke-dasharray': '7 6' }));
+    }
     if (!p.cursor) continue;
     const g = el('g', { transform: `translate(${p.cursor.x},${p.cursor.y})` });
     g.appendChild(el('path', { d: 'M0,0 L0,18 L5,13 L8,20 L11,18 L8,12 L14,12 Z',

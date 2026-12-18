@@ -355,3 +355,10 @@ addAction('Layers','List elements',()=>{
   document.querySelectorAll('[data-layer]').forEach(li=>li.onclick=()=>{
     selected=li.dataset.layer; render(); });
 });
+
+addAction('Search','Find text',()=>{
+  const q=(prompt('Search text:','')||'').toLowerCase(); if(!q) return;
+  const hits=crdt.snapshot().filter(s=>(s.text||'').toLowerCase().includes(q));
+  showPanel('<h3>'+hits.length+' match(es)</h3><ul>'+hits.map(s=>`<li>${s.kind}: ${s.text}</li>`).join('')+'</ul>');
+  if(hits[0]){ selected=hits[0].id; render(); }
+});

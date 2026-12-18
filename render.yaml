@@ -1,0 +1,17 @@
+# Render blueprint: one Node web service serves the static client and
+# the WebSocket relay on the same origin (wss:// in production).
+# Free plan sleeps when idle; first visit after sleep takes ~30-60s.
+# Note: free-plan disk is ephemeral, so room op logs in .data reset on
+# redeploy/restart — clients also persist locally and resync.
+services:
+  - type: web
+    name: crdt-whiteboard
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production

@@ -122,3 +122,13 @@ test('z-order: bringForward/sendBackward reorder deterministically', () => {
   a.sendBackward(o1.id);
   assert.equal(a.snapshot()[0].id, o1.id);
 });
+
+test('duplicate copies fields and stroke points with offset', () => {
+  const a = new WhiteboardCRDT('alice');
+  const s = a.addElement('stroke', { color: '#f00' });
+  a.addPoints(s.id, [{ x: 0, y: 0, seq: 0 }]);
+  const ops = a.duplicateElement(s.id, 10, 10);
+  assert.equal(ops.length, 2);
+  assert.equal(a.snapshot().length, 2);
+  assert.equal(a.snapshot()[1].points[0].x, 10);
+});

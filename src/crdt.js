@@ -93,6 +93,18 @@ class WhiteboardCRDT {
   resize(id, w, h) { return this.setProps(id, { w, h }); }
   setText(id, text) { return this.setProps(id, { text }); }
   setColor(id, color) { return this.setProps(id, { color }); }
+  duplicateElement(id, dx = 24, dy = 24) {
+    const src = this.snapshot().find((e) => e.id === id);
+    if (!src) return null;
+    const { id: _drop, points, ...props } = src;
+    const op = this.addElement(src.kind, { ...props, x: src.x + dx, y: src.y + dy,
+      x2: src.x2 + dx, y2: src.y2 + dy, z: src.z + 1 });
+    if (points && points.length) {
+      const ptsOp = this.addPoints(op.id, points.map((p, i) => ({ x: p.x + dx, y: p.y + dy, seq: i })));
+      return [op, ptsOp];
+    }
+    return [op];
+  }
   bringForward(id) {
     const max = Math.max(0, ...this.snapshot().map((e) => e.z));
     return this.setProps(id, { z: max + 1 });

@@ -8,9 +8,14 @@
     "start": "node server.js",
     "test": "node --test test/*.test.js",
     "screenshot": "node scripts/screenshot.js",
-    "bench": "node scripts/bench.js"
+    "bench": "node scripts/bench.js",
+    "fps": "node scripts/fps.js"
   },
   "license": "MIT",
-  "dependencies": { "ws": "^8.18.0" },
-  "devDependencies": { "playwright-core": "^1.49.0" }
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  }
 }

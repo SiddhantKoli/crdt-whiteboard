@@ -148,10 +148,7 @@ function render() {
   renderQueued = true;
   requestAnimationFrame(() => { renderQueued = false; renderBoard(); });
 }
-function renderBoard() {
-  minimapDirty = true;
-  shapesG.innerHTML = '';
-  for (const s of snapshot()) {
+function buildNode(s) {
     let node;
     const common = { class: 'shape' + (s.id === selected ? ' selected' : ''), 'data-id': s.id };
     if (s.kind === 'rect') {
@@ -199,9 +196,52 @@ function renderBoard() {
       node.setAttribute('opacity', s.opacity);
       if (s.rotation) node.setAttribute('transform',
         `rotate(${s.rotation} ${s.x + s.w / 2} ${s.y + s.h / 2})`);
-      shapesG.appendChild(node);
     }
+    return node;
+}
+
+/* Keyed rendering: rebuilding 600 SVG nodes per pointermove is what
+   dropped frames while drawing. Unchanged shapes keep their node;
+   only changed/new shapes are rebuilt and stale ones removed. */
+const nodeCache = new Map(); // id -> { node, sig }
+let renderedOrder = [];
+function shapeSig(s) {
+  if (s.kind === 'stroke') {
+    const pts = s.points || [];
+    const last = pts[pts.length - 1];
+    return `stroke|${pts.length}|${last ? last.x + ',' + last.y : ''}|${s.color}|${s.opacity}|${s.id === selected}`;
   }
+  return JSON.stringify(s) + '|' + (s.id === selected);
+}
+function renderBoard() {
+  minimapDirty = true;
+  const items = snapshot();
+  const seen = new Set();
+  const order = [];
+  for (const s of items) {
+    seen.add(s.id); order.push(s.id);
+    const sig = shapeSig(s);
+    const cached = nodeCache.get(s.id);
+    if (cached && cached.sig === sig) continue;
+    const node = buildNode(s);
+    if (!node) continue;
+    if (cached) cached.node.replaceWith(node);
+    else shapesG.appendChild(node);
+    nodeCache.set(s.id, { node, sig });
+  }
+  for (const [id, entry] of nodeCache) {
+    if (!seen.has(id)) { entry.node.remove(); nodeCache.delete(id); }
+  }
+  const orderChanged = order.length !== renderedOrder.length ||
+    order.some((id, i) => id !== renderedOrder[i]);
+  if (orderChanged) {
+    for (const id of order) {
+      const entry = nodeCache.get(id);
+      if (entry) shapesG.appendChild(entry.node); // moves node to end, in z order
+    }
+    renderedOrder = order;
+  }
+  if (typeof handle !== 'undefined') updateHandle();
 }
 function renderCursors() {
   cursorsG.innerHTML = '';
@@ -556,12 +596,15 @@ svg.addEventListener('pointerdown',()=>{ if(selected)
 /* SE resize handle for the selected element. */
 const handle=el('rect',{width:14,height:14,rx:3,fill:'#7c3aed',stroke:'#fff','stroke-width':2,style:'cursor:nwse-resize'});
 svg.appendChild(handle);
-setInterval(()=>{
-  const s=getEl(selected);
-  if(!s||s.kind==='stroke'||s.kind==='text'){ handle.setAttribute('display','none'); return; }
+function updateHandle() {
+  const s = getEl(selected);
+  if (!s || s.kind === 'stroke' || s.kind === 'text') {
+    handle.setAttribute('display', 'none'); return;
+  }
   handle.removeAttribute('display');
-  handle.setAttribute('x',s.x+Math.abs(s.w)-7); handle.setAttribute('y',s.y+Math.abs(s.h)-7);
-},120);
+  handle.setAttribute('x', s.x + Math.abs(s.w) - 7);
+  handle.setAttribute('y', s.y + Math.abs(s.h) - 7);
+}
 handle.addEventListener('pointerdown',(e)=>{ e.stopPropagation();
   const s=getEl(selected); if(!s) return;
   drag={mode:'resize',id:selected,start:pos(e),orig:{...s}}; });

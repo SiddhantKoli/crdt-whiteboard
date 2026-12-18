@@ -20,6 +20,11 @@ let reconnectAttempt = 0, reconnectTimer = null;
 let selected = null, drag = null, peers = new Map();
 
 const $ = (s) => document.querySelector(s);
+/* Peer names/colours and element text come from other clients — never
+   interpolate them into innerHTML unescaped. */
+const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g,
+  (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#7c3aed');
 const svg = $('#board'), shapesG = $('#shapes'), cursorsG = $('#cursors');
 const SVGNS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}) => {
@@ -124,7 +129,7 @@ function renderStatus(state) {
 function renderPeers() {
   const all = [{ ...me, self: true }, ...peers.values()];
   $('#peers').innerHTML = all.map((p) =>
-    `<div class="avatar" style="background:${p.color}" title="${p.name}${p.self ? ' (you)' : ''}">${p.name[0]}</div>`).join('');
+    `<div class="avatar" style="background:${safeColor(p.color)}" title="${escapeHtml(p.name)}${p.self ? ' (you)' : ''}">${escapeHtml((p.name || '?')[0])}</div>`).join('');
 }
 
 /* ---------- rendering ---------- */
@@ -205,14 +210,14 @@ function renderCursors() {
       const s = getEl(p.selection);
       if (s) cursorsG.appendChild(el('rect', { x: s.x - 6, y: s.y - 6,
         width: Math.abs(s.w) + 12, height: Math.abs(s.h) + 12, rx: 16,
-        fill: 'none', stroke: p.color, 'stroke-width': 2, 'stroke-dasharray': '7 6' }));
+        fill: 'none', stroke: safeColor(p.color), 'stroke-width': 2, 'stroke-dasharray': '7 6' }));
     }
     if (!p.cursor || (p.seenAt && Date.now() - p.seenAt > 8000)) continue;
     const g = el('g', { transform: `translate(${p.cursor.x},${p.cursor.y})` });
     g.appendChild(el('path', { d: 'M0,0 L0,18 L5,13 L8,20 L11,18 L8,12 L14,12 Z',
-      fill: p.color, stroke: '#fff', 'stroke-width': 1.5 }));
+      fill: safeColor(p.color), stroke: '#fff', 'stroke-width': 1.5 }));
     const labelW = p.name.length * 7.5 + 14;
-    g.appendChild(el('rect', { x: 14, y: 14, width: labelW, height: 20, rx: 10, fill: p.color }));
+    g.appendChild(el('rect', { x: 14, y: 14, width: labelW, height: 20, rx: 10, fill: safeColor(p.color) }));
     const t = el('text', { x: 21, y: 28, class: 'cursor-label' });
     t.textContent = p.name;
     g.appendChild(t);
@@ -484,7 +489,7 @@ addEventListener('keydown',(e)=>{
 addAction('Layers','List elements',()=>{
   const items=crdt.snapshot().slice().reverse();
   showPanel('<h3>Layers ('+items.length+')</h3><ul>'+items.map(s=>
-    `<li data-layer="${s.id}">${s.kind}${s.text?' — '+s.text:''}${s.locked?' · locked':''}</li>`).join('')+'</ul>');
+    `<li data-layer="${escapeHtml(s.id)}">${escapeHtml(s.kind)}${s.text?' — '+escapeHtml(s.text):''}${s.locked?' · locked':''}</li>`).join('')+'</ul>');
   document.querySelectorAll('[data-layer]').forEach(li=>li.onclick=()=>{
     selected=li.dataset.layer; render(); });
 });
@@ -492,7 +497,7 @@ addAction('Layers','List elements',()=>{
 addAction('Search','Find text',()=>{
   const q=(prompt('Search text:','')||'').toLowerCase(); if(!q) return;
   const hits=crdt.snapshot().filter(s=>(s.text||'').toLowerCase().includes(q));
-  showPanel('<h3>'+hits.length+' match(es)</h3><ul>'+hits.map(s=>`<li>${s.kind}: ${s.text}</li>`).join('')+'</ul>');
+  showPanel('<h3>'+hits.length+' match(es)</h3><ul>'+hits.map(s=>`<li>${escapeHtml(s.kind)}: ${escapeHtml(s.text)}</li>`).join('')+'</ul>');
   if(hits[0]){ selected=hits[0].id; render(); }
 });
 
@@ -501,7 +506,7 @@ addAction('Stats','Board statistics',()=>{
   items.forEach(s=>byKind[s.kind]=(byKind[s.kind]||0)+1);
   showPanel('<h3>Board stats</h3><p>'+items.length+' elements · clock '+crdt.clock+
     ' · '+crdt.seenOps.size+' ops seen · '+queue.length+' queued</p><ul>'+
-    Object.entries(byKind).map(([k,v])=>`<li>${k}: ${v}</li>`).join('')+'</ul>');
+    Object.entries(byKind).map(([k,v])=>`<li>${escapeHtml(k)}: ${v}</li>`).join('')+'</ul>');
 });
 
 addAction('Flowchart template','Insert flowchart template',()=>{
@@ -633,7 +638,7 @@ const _emit=emit;
 emit=function(op){ opHistory.unshift(op.type+' '+(op.kind||'')+' '+op.id.split(':').slice(0,2).join(':'));
   if(opHistory.length>30) opHistory.pop(); _emit(op); };
 addAction('History','Recent local ops',()=>{
-  showPanel('<h3>Recent ops</h3><ul>'+(opHistory.map(h=>`<li>${h}</li>`).join('')||'<li>none yet</li>')+'</ul>');
+  showPanel('<h3>Recent ops</h3><ul>'+(opHistory.map(h=>`<li>${escapeHtml(h)}</li>`).join('')||'<li>none yet</li>')+'</ul>');
 });
 
 setInterval(()=>{ if(online) $('#status').textContent=

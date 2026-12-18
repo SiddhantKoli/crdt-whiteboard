@@ -2,7 +2,8 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const WebSocket = require('ws');
-const { isValidOp, sanitizePeer, server } = require('../server');
+const { isValidOp, sanitizePeer, server,
+  PRESENCE_COLORS, choosePresenceColor } = require('../server');
 
 const good = {
   opId: 'op:a:1', id: 'el:a:1', type: 'add', kind: 'rect',
@@ -26,14 +27,29 @@ test('isValidOp accepts well-formed ops, rejects junk', () => {
     points: [{ pid: 'pt:a:1', x: NaN, y: 2 }], stamp: { clock: 2, actor: 'a' } }, 100), false);
 });
 
-test('sanitizePeer strips markup and validates colour', () => {
+test('sanitizePeer strips markup; colour is server-assigned, not client-picked', () => {
   const peer = sanitizePeer(new URLSearchParams(
     'id=a1&name=%3Cscript%3EEvil&color=red'));
   assert.equal(peer.name, 'scriptEvil');
-  assert.equal(peer.color, '#7c3aed');
+  assert.equal(peer.color, '#ff0fa3');
   const ok = sanitizePeer(new URLSearchParams('name=Alice&color=%23e11d48'));
   assert.equal(ok.name, 'Alice');
-  assert.equal(ok.color, '#e11d48');
+  assert.equal(ok.color, '#ff0fa3'); // supplied colour ignored
+});
+
+test('presence palette: pink first, blue second, then distinct colours', () => {
+  assert.equal(PRESENCE_COLORS[0], '#ff0fa3');
+  assert.equal(PRESENCE_COLORS[1], '#007dff');
+  assert.equal(choosePresenceColor([]), '#ff0fa3');
+  assert.equal(choosePresenceColor(['#ff0fa3']), '#007dff');
+  assert.equal(choosePresenceColor(['#007dff']), '#ff0fa3'); // lowest free slot
+  const used = new Set();
+  for (let i = 0; i < 40; i += 1) {
+    const color = choosePresenceColor(used);
+    assert.match(color, /^#[0-9a-f]{6}$/);
+    assert.equal(used.has(color), false, `duplicate colour ${color}`);
+    used.add(color);
+  }
 });
 
 let base;
@@ -96,6 +112,62 @@ test('websocket: op relay, sync replay, presence sanitised', async () => {
   const sync = await waitFor(carol.inbox, (m) => m.type === 'sync');
   assert.equal(sync.ops.length, 1);
   alice.ws.close(); bob.ws.close(); carol.ws.close();
+});
+
+test('websocket: cursor colours by join order, stable per room', async () => {
+  const room = 'colors-' + Date.now();
+  const connect = (id, extra = '') => new Promise((resolve, reject) => {
+    const ws = new WebSocket(base.replace('http', 'ws') +
+      `/?room=${room}&id=${id}&name=${id}${extra}`);
+    const inbox = [];
+    ws.on('message', (raw) => inbox.push(JSON.parse(raw)));
+    ws.on('open', () => resolve({ ws, inbox }));
+    ws.on('error', reject);
+  });
+  const waitFor = async (inbox, pred) => {
+    for (let i = 0; i < 100; i++) {
+      const hit = inbox.find(pred);
+      if (hit) return hit;
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    throw new Error('timed out waiting for message');
+  };
+  const selfColor = async (client) =>
+    (await waitFor(client.inbox, (m) => m.type === 'presence-self')).peer.color;
+
+  // First person hot pink, second electric blue — even if the second
+  // tries to supply their own colour.
+  const alice = await connect('alice');
+  assert.equal(await selfColor(alice), '#ff0fa3');
+  const bob = await connect('bob', '&color=%23ff0fa3');
+  assert.equal(await selfColor(bob), '#007dff');
+  // Bob's roster shows Alice already there, in pink; Alice sees Bob join blue.
+  const roster = await waitFor(bob.inbox, (m) => m.type === 'presence-roster');
+  assert.deepEqual(roster.peers.map((p) => [p.id, p.color]),
+    [['alice', '#ff0fa3']]);
+  const join = await waitFor(alice.inbox,
+    (m) => m.type === 'presence-join' && m.peer.id === 'bob');
+  assert.equal(join.peer.color, '#007dff');
+  // Third person gets the next distinct palette colour.
+  const carol = await connect('carol');
+  assert.equal(await selfColor(carol), PRESENCE_COLORS[2]);
+  // A second tab for Bob keeps blue and does not consume a slot.
+  const bobTab = await connect('bob');
+  assert.equal(await selfColor(bobTab), '#007dff');
+  bobTab.ws.close();
+  await new Promise((r) => setTimeout(r, 100));
+  assert.equal(alice.inbox.some(
+    (m) => m.type === 'presence-leave' && m.peer.id === 'bob'), false);
+  // Alice leaves: Bob stays blue (stable), next joiner takes freed pink.
+  alice.ws.close();
+  await waitFor(bob.inbox, (m) => m.type === 'presence-leave' && m.peer.id === 'alice');
+  const dave = await connect('dave');
+  assert.equal(await selfColor(dave), '#ff0fa3');
+  bob.ws.send(JSON.stringify({ type: 'presence', cursor: { x: 1, y: 2 }, selection: null }));
+  const presence = await waitFor(dave.inbox,
+    (m) => m.type === 'presence' && m.peer.id === 'bob');
+  assert.equal(presence.peer.color, '#007dff');
+  bob.ws.close(); carol.ws.close(); dave.ws.close();
 });
 
 test('sticker ops accept catalog ids and reject artwork URLs', () => {

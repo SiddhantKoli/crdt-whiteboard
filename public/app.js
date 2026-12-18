@@ -290,3 +290,13 @@ addAction('Export SVG','Download SVG',()=>{
   const clone=svg.cloneNode(true); clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
   download('board.svg',new XMLSerializer().serializeToString(clone),'image/svg+xml');
 });
+
+addAction('Import','Import CRDT JSON',()=>{
+  const input=document.createElement('input'); input.type='file'; input.accept='.json';
+  input.onchange=async()=>{ const text=await input.files[0].text();
+    const doc=WhiteboardCRDT.deserialize(me.id,text);
+    for(const s of doc.snapshot()){ const {id,points,...props}=s;
+      const op=crdt.addElement(s.kind,props); emit(op);
+      if(points&&points.length) emit(crdt.addPoints(op.id,points.map((p,i)=>({...p,seq:i})))); } };
+  input.click();
+});

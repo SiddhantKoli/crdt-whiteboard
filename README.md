@@ -66,3 +66,11 @@ and merge.
 - `server.js` — static host + WebSocket op relay + presence
 - `public/` — SVG board UI, tools, offline queue
 - `test/` — convergence tests · `scripts/screenshot.js` — two-client proof
+
+## Features
+
+Shapes, sticky notes, arrows, comment pins, freehand strokes, text;
+move/resize/rotate/duplicate/lock/z-order; multi-select align; layers,
+search, stats, op history; templates; export JSON/SVG/PNG and import;
+dark mode, grid/snap, zoom/pan, minimap; localStorage persistence;
+room share links; server-side op-log persistence and validation.

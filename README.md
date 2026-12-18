@@ -41,7 +41,10 @@ and merge.
   duplicates, yields the same state. That single property is what makes
   offline editing safe.
 - Presence (cursors, names, colours) is ephemeral and never enters the
-  CRDT — the same split Figma/Canva use.
+  CRDT — the same split Figma/Canva use. Cursor colours are assigned by
+  the server per room in join order: first person hot pink `#ff0fa3`,
+  second electric blue `#007dff` (the logo cursors), then a distinct
+  palette. Your colour stays yours while you're in the room.
 
 ## Deploy (Render)
 

@@ -16,7 +16,7 @@ const { LIMITS: CUSTOM_LIMITS, isValidAssetData } = require('./public/custom-sti
 const PORT = process.env.PORT || 4173;
 const PUBLIC = path.join(__dirname, 'public');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-  '.svg': 'image/svg+xml' };
+  '.svg': 'image/svg+xml', '.png': 'image/png' };
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',

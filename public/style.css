@@ -59,9 +59,10 @@ header {
 }
 .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .logo {
-  width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
-  background: var(--primary); color: var(--primary-foreground); flex: 0 0 auto;
+  width: 48px; height: 36px; display: grid; place-items: center;
+  background: transparent; flex: 0 0 auto; overflow: hidden;
 }
+.logo img { display: block; width: 48px; height: 36px; object-fit: cover; object-position: center; }
 .brand-name { font-weight: 600; font-size: 14px; letter-spacing: -.01em; white-space: nowrap; }
 .tag {
   font-size: 11px; font-weight: 500; color: var(--muted-foreground);

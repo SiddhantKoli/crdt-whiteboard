@@ -507,3 +507,10 @@ setInterval(()=>{ if(online) $('#status').textContent=
   '● live · '+crdt.snapshot().length+' elements · '+(peers.size+1)+' here'; },1000);
 
 setInterval(()=>{ renderCursors(); },4000);
+
+let panX=0,panY=0;
+svg.addEventListener('wheel',(e)=>{
+  if(!e.shiftKey) return;
+  e.preventDefault(); panX-=e.deltaX; panY-=e.deltaY;
+  shapesG.setAttribute('transform',`translate(${panX},${panY}) scale(${zoom})`);
+},{passive:false});

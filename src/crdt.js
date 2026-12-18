@@ -93,6 +93,14 @@ class WhiteboardCRDT {
   resize(id, w, h) { return this.setProps(id, { w, h }); }
   setText(id, text) { return this.setProps(id, { text }); }
   setColor(id, color) { return this.setProps(id, { color }); }
+  bringForward(id) {
+    const max = Math.max(0, ...this.snapshot().map((e) => e.z));
+    return this.setProps(id, { z: max + 1 });
+  }
+  sendBackward(id) {
+    const min = Math.min(0, ...this.snapshot().map((e) => e.z));
+    return this.setProps(id, { z: min - 1 });
+  }
   deleteElement(id) { return this.setProps(id, { deleted: true }); }
   restoreElement(id) { return this.setProps(id, { deleted: false }); }
 

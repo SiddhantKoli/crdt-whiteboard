@@ -113,3 +113,12 @@ test('offline queue replay: edits made apart merge on reconnect', () => {
   assert.equal(a.canonical(), b.canonical());
   assert.equal(a.snapshot().length, 3);
 });
+
+test('z-order: bringForward/sendBackward reorder deterministically', () => {
+  const a = new WhiteboardCRDT('alice');
+  const o1 = a.addElement('rect', { z: 1 }); const o2 = a.addElement('rect', { z: 2 });
+  a.bringForward(o1.id);
+  assert.equal(a.snapshot().at(-1).id, o1.id);
+  a.sendBackward(o1.id);
+  assert.equal(a.snapshot()[0].id, o1.id);
+});

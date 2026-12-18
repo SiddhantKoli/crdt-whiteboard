@@ -342,3 +342,8 @@ addEventListener('keydown',(e)=>{
   const d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
   if(d){ e.preventDefault(); emit(crdt.move(selected,s.x+d[0],s.y+d[1])); }
 });
+
+addEventListener('keydown',(e)=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='d'&&selected){
+    e.preventDefault(); crdt.duplicateElement(selected).forEach(emit); }
+});

@@ -1,0 +1,69 @@
+'use strict';
+/**
+ * Sync server: deliberately dumb. It keeps an op log per room and relays
+ * ops + presence between clients. All merge logic lives in the CRDT on
+ * each client, so the server never resolves conflicts — convergence is
+ * a property of the data type, not of the server. New/reconnecting
+ * clients receive the full op log and replay it (idempotent apply).
+ */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { WebSocketServer } = require('ws');
+
+const PORT = process.env.PORT || 4173;
+const PUBLIC = path.join(__dirname, 'public');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+
+const server = http.createServer((req, res) => {
+  let file = req.url === '/' ? '/index.html' : req.url.split('?')[0];
+  if (file === '/crdt.js') file = '/../src/crdt.js';
+  const full = path.normalize(path.join(PUBLIC, file));
+  if (!full.startsWith(__dirname) || !fs.existsSync(full)) {
+    res.writeHead(404); return res.end('not found');
+  }
+  res.writeHead(200, { 'Content-Type': MIME[path.extname(full)] || 'text/plain' });
+  fs.createReadStream(full).pipe(res);
+});
+
+/** room -> { ops: [], clients: Set<ws> } */
+const rooms = new Map();
+function room(name) {
+  if (!rooms.has(name)) rooms.set(name, { ops: [], clients: new Set() });
+  return rooms.get(name);
+}
+
+const wss = new WebSocketServer({ server });
+wss.on('connection', (ws, req) => {
+  const params = new URL(req.url, 'http://x').searchParams;
+  const r = room(params.get('room') || 'main');
+  ws.peer = {
+    id: params.get('id') || Math.random().toString(36).slice(2),
+    name: params.get('name') || 'Guest',
+    color: params.get('color') || '#7c3aed',
+  };
+  r.clients.add(ws);
+  ws.send(JSON.stringify({ type: 'sync', ops: r.ops }));
+  broadcast(r, ws, { type: 'presence-join', peer: ws.peer });
+
+  ws.on('message', (raw) => {
+    let msg; try { msg = JSON.parse(raw); } catch { return; }
+    if (msg.type === 'op' && msg.op && msg.op.opId) {
+      if (!r.ops.some((o) => o.opId === msg.op.opId)) r.ops.push(msg.op);
+      broadcast(r, ws, { type: 'op', op: msg.op });
+    } else if (msg.type === 'presence') {
+      broadcast(r, ws, { type: 'presence', peer: ws.peer, cursor: msg.cursor, selection: msg.selection });
+    }
+  });
+  ws.on('close', () => {
+    r.clients.delete(ws);
+    broadcast(r, ws, { type: 'presence-leave', peer: ws.peer });
+  });
+});
+
+function broadcast(r, except, msg) {
+  const data = JSON.stringify(msg);
+  for (const c of r.clients) if (c !== except && c.readyState === 1) c.send(data);
+}
+
+server.listen(PORT, () => console.log(`crdt-whiteboard http://localhost:${PORT}`));

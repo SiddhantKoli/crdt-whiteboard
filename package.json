@@ -6,7 +6,7 @@
   "main": "src/crdt.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/",
+    "test": "node --test test/*.test.js",
     "screenshot": "node scripts/screenshot.js"
   },
   "license": "MIT",

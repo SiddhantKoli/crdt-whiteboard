@@ -252,6 +252,7 @@ function renderBoard() {
     }
     renderedOrder = order;
   }
+  $('#empty').classList.toggle('hidden', items.length > 0);
   if (typeof handle !== 'undefined') updateHandle();
 }
 /* Remote cursors: presence arrives ~60x/sec but network jitter makes
@@ -338,14 +339,42 @@ function cursorTick(now) {
   } else cursorLoopRunning = false;
 }
 
+/* ---------- inline editor (replaces blocking prompt()) ---------- */
+let editorResolve = null;
+function editText(label, initial = '') {
+  const dlg = $('#editor'), input = $('#editorInput');
+  $('#editorLabel').textContent = label;
+  input.value = initial;
+  dlg.showModal();
+  input.focus(); input.select();
+  return new Promise((resolve) => { editorResolve = resolve; });
+}
+document.addEventListener('DOMContentLoaded', () => {});
+$('#editor').addEventListener('close', () => {
+  const ok = $('#editor').returnValue === 'ok';
+  if (editorResolve) editorResolve(ok ? $('#editorInput').value : null);
+  editorResolve = null;
+});
+function toast(message) {
+  const t = $('#toast');
+  t.textContent = message;
+  t.classList.remove('hidden');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+
 /* ---------- tools & input ---------- */
-const palette = ['#7c3aed', '#e11d48', '#0891b2', '#16a34a', '#ea580c', '#14161f'];
-$('#palette').innerHTML = palette.map((c) =>
-  `<button class="swatch${c === ink ? ' active' : ''}" data-color="${c}" style="background:${c}" title="Colour ${c}" aria-label="Colour ${c}"></button>`).join('');
+const palette = [['#7c3aed', 'Purple'], ['#e11d48', 'Rose'], ['#0891b2', 'Cyan'],
+  ['#16a34a', 'Green'], ['#ea580c', 'Orange'], ['#14161f', 'Black']];
+$('#palette').innerHTML = palette.map(([c, name]) =>
+  `<button class="swatch${c === ink ? ' active' : ''}" data-color="${c}" style="background:${c}" title="${name}" aria-label="${name}" aria-pressed="${c === ink}"></button>`).join('');
 $('#palette').onclick = (e) => {
   const c = e.target.dataset.color; if (!c) return;
   ink = c;
-  document.querySelectorAll('.swatch').forEach((s) => s.classList.toggle('active', s.dataset.color === c));
+  document.querySelectorAll('.swatch').forEach((s) => {
+    s.classList.toggle('active', s.dataset.color === c);
+    s.setAttribute('aria-pressed', String(s.dataset.color === c));
+  });
   if (selected) emit(crdt.setColor(selected, c));
 };
 document.querySelectorAll('[data-tool]').forEach((b) => {
@@ -353,8 +382,10 @@ document.querySelectorAll('[data-tool]').forEach((b) => {
 });
 function setTool(t) {
   tool = t;
-  document.querySelectorAll('[data-tool]').forEach((b) =>
-    b.classList.toggle('active', b.dataset.tool === t));
+  document.querySelectorAll('[data-tool]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.tool === t);
+    b.setAttribute('aria-pressed', String(b.dataset.tool === t));
+  });
   svg.classList.toggle('selecting', t === 'select');
 }
 $('#deleteBtn').onclick = () => {
@@ -362,12 +393,19 @@ $('#deleteBtn').onclick = () => {
   if (selected && !(s && s.locked)) { emit(crdt.deleteElement(selected)); selected = null; }
 };
 addEventListener('keydown', (e) => {
+  if (e.target.matches('input, textarea, [contenteditable]')) return;
   if (e.key === 'Delete' || e.key === 'Backspace') $('#deleteBtn').click();
   const map = { v: 'select', r: 'rect', o: 'ellipse', l: 'line', t: 'text', p: 'pen', s: 'sticky', a: 'arrow', c: 'comment' };
   if (map[e.key.toLowerCase()]) setTool(map[e.key.toLowerCase()]);
 });
 
-const pos = (e) => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+const pos = (e) => {
+  const r = svg.getBoundingClientRect();
+  const z = typeof zoom !== 'undefined' ? zoom : 1;
+  const px = typeof panX !== 'undefined' ? panX : 0;
+  const py = typeof panY !== 'undefined' ? panY : 0;
+  return { x: (e.clientX - r.left - px) / z, y: (e.clientY - r.top - py) / z };
+};
 let lastPresence = 0;
 svg.addEventListener('pointermove', (e) => {
   const p = pos(e);
@@ -416,14 +454,13 @@ svg.addEventListener('pointerdown', (e) => {
     }
     return;
   }
-  if (tool === 'sticky' || tool === 'comment') {
-    const text = prompt(tool === 'sticky' ? 'Sticky note:' : 'Comment:', '');
-    if (text) emit(crdt.addElement(tool, { x: p.x, y: p.y, w: 180, h: 130, text, color: ink, z: Date.now() % 100000 }));
-    setTool('select'); return;
-  }
-  if (tool === 'text') {
-    const text = prompt('Text:', 'Hello');
-    if (text) emit(crdt.addElement('text', { x: p.x, y: p.y, text, color: ink, z: Date.now() % 100000 }));
+  if (tool === 'sticky' || tool === 'comment' || tool === 'text') {
+    const kind = tool;
+    editText(kind === 'sticky' ? 'Sticky note' : kind === 'comment' ? 'Comment' : 'Text',
+      kind === 'text' ? 'Hello' : '').then((text) => {
+      if (text) emit(crdt.addElement(kind, { x: p.x, y: p.y, w: 180, h: 130,
+        text, color: ink, z: Date.now() % 100000 }));
+    });
     setTool('select'); return;
   }
   if (tool === 'pen') {
@@ -451,8 +488,9 @@ svg.addEventListener('dblclick', (e) => {
   const id = e.target.dataset && e.target.dataset.id;
   if (!id) return;
   const s = getEl(id);
-  const text = prompt('Edit text:', s.text || '');
-  if (text != null) emit(crdt.setText(id, text));
+  editText('Edit text', s.text || '').then((text) => {
+    if (text != null) emit(crdt.setText(id, text));
+  });
 });
 
 /* Exposed for the two-client verification script. */
@@ -461,6 +499,18 @@ window.__board = { crdt, me, emit, connect,
   cursorState() { return [...peers.values()].map((p) => ({
     id: p.id, target: p.cursor, display: p.display, seenAt: p.seenAt })); } };
 
+$('#shareBtn').onclick = async () => {
+  const url = location.origin + location.pathname + '?room=' + encodeURIComponent(room);
+  if (navigator.share) { try { await navigator.share({ title: 'CRDT Whiteboard', url }); return; } catch (e) {} }
+  try { await navigator.clipboard.writeText(url); toast('Room link copied — send it to a friend'); }
+  catch (e) { await editText('Room link', url); }
+};
+$('#emptyDraw').onclick = () => setTool('pen');
+$('#emptyDemo').onclick = () => {
+  document.querySelectorAll('.menu-item').forEach((b) => {
+    if (b.textContent === 'Seed demo shapes') b.click();
+  });
+};
 renderPeers(); renderStatus(); connect();
 
 /* ---------- header actions helper ---------- */
@@ -497,7 +547,22 @@ document.querySelector('#menuBtn').onclick = (e) => {
 document.addEventListener('click', (e) => {
   if (!menuEl.contains(e.target)) setMenu(false);
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !menuEl.classList.contains('hidden')) {
+    setMenu(false); document.querySelector('#menuBtn').focus(); return;
+  }
+  if (menuEl.classList.contains('hidden')) return;
+  const items = [...menuEl.querySelectorAll('.menu-item')];
+  const idx = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const next = e.key === 'ArrowDown'
+      ? items[(idx + 1) % items.length]
+      : items[(idx - 1 + items.length) % items.length];
+    next.focus();
+  } else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+  else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+});
 function addAction(label, title, fn) {
   const b = document.createElement('button');
   b.className = 'menu-item'; b.setAttribute('role', 'menuitem');
@@ -516,7 +581,11 @@ function showPanel(html) {
   close.title = 'Close panel'; close.setAttribute('aria-label', 'Close panel');
   close.onclick = () => p.classList.add('hidden');
   p.appendChild(close);
+  close.focus();
 }
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') document.querySelector('#panel').classList.add('hidden');
+});
 
 addAction('Duplicate','Duplicate selected',()=>{ if(selected) crdt.duplicateElement(selected).forEach(emit); });
 addAction('Bring to front','Bring to front',()=>{ if(selected) emit(crdt.bringForward(selected)); });
@@ -562,13 +631,14 @@ addEventListener('beforeunload',()=>{ try{localStorage.setItem(LS_KEY,crdt.seria
 
 addAction('Share room link','Copy room link',async()=>{
   const url=location.origin+location.pathname+'?room='+encodeURIComponent(room);
-  try{ await navigator.clipboard.writeText(url); }catch(e){ prompt('Room link:',url); }
+  try{ await navigator.clipboard.writeText(url); toast('Room link copied'); }catch(e){ await editText('Room link',url); }
 });
 
-addAction('Rename me','Change display name',()=>{
-  const name=prompt('Your name:',me.name); if(!name) return;
+addAction('Rename me','Change display name',async()=>{
+  const name=await editText('Your name',me.name); if(!name) return;
   me.name=name; renderPeers();
   if(online) ws.send(JSON.stringify({type:'presence',cursor:null,selection:selected}));
+  toast('You are now ' + name);
 });
 
 let gridOn=true;
@@ -577,11 +647,19 @@ addAction('Grid','Toggle dot grid',()=>{ gridOn=!gridOn;
 
 addAction('Dark mode','Toggle dark mode',()=>document.body.classList.toggle('dark'));
 
-let zoom=1;
-function applyZoom(){ shapesG.setAttribute('transform',`scale(${zoom})`);
-  cursorsG.setAttribute('transform',`scale(${zoom})`); }
-addAction('Zoom +','Zoom in',()=>{ zoom=Math.min(2.5,zoom*1.2); applyZoom(); });
-addAction('Zoom -','Zoom out',()=>{ zoom=Math.max(0.4,zoom/1.2); applyZoom(); });
+let zoom=1, panX=0, panY=0;
+function applyZoom(){
+  const t=`translate(${panX},${panY}) scale(${zoom})`;
+  shapesG.setAttribute('transform',t);
+  cursorsG.setAttribute('transform',t);
+  $('#zoomLevel').textContent=Math.round(zoom*100)+'%';
+}
+function setZoom(z){ zoom=Math.max(0.4,Math.min(2.5,z)); applyZoom(); }
+addAction('Zoom +','Zoom in',()=>setZoom(zoom*1.2));
+addAction('Zoom -','Zoom out',()=>setZoom(zoom/1.2));
+$('#zoomIn').onclick=()=>setZoom(zoom*1.2);
+$('#zoomOut').onclick=()=>setZoom(zoom/1.2);
+$('#zoomLevel').onclick=()=>{ panX=0; panY=0; setZoom(1); };
 
 let snap=false;
 addAction('Snap to grid','Toggle snap to 28px grid',function(){ snap=!snap;
@@ -589,6 +667,7 @@ addAction('Snap to grid','Toggle snap to 28px grid',function(){ snap=!snap;
 const _pos=pos;
 
 addEventListener('keydown',(e)=>{
+  if(e.target.matches('input, textarea, [contenteditable]')) return;
   if(e.key==='Escape'){ selected=null; render(); }
   const step=e.shiftKey?10:1; const s=getEl(selected);
   if(!s) return;
@@ -597,6 +676,15 @@ addEventListener('keydown',(e)=>{
 });
 
 addEventListener('keydown',(e)=>{
+  if(e.target.matches('input, textarea, [contenteditable]')) return;
+  if((e.metaKey||e.ctrlKey)&&(e.key==='='||e.key==='+')){ e.preventDefault(); setZoom(zoom*1.2); return; }
+  if((e.metaKey||e.ctrlKey)&&e.key==='-'){ e.preventDefault(); setZoom(zoom/1.2); return; }
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){
+    e.preventDefault();
+    const label=e.shiftKey?'Redo':'Undo';
+    document.querySelectorAll('.menu-item').forEach((b)=>{ if(b.textContent===label) b.click(); });
+    return;
+  }
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='d'&&selected){
     e.preventDefault(); crdt.duplicateElement(selected).forEach(emit); }
 });
@@ -609,8 +697,8 @@ addAction('Layers','List elements',()=>{
     selected=li.dataset.layer; render(); });
 });
 
-addAction('Search','Find text',()=>{
-  const q=(prompt('Search text:','')||'').toLowerCase(); if(!q) return;
+addAction('Search','Find text',async()=>{
+  const q=((await editText('Search text',''))||'').toLowerCase(); if(!q) return;
   const hits=crdt.snapshot().filter(s=>(s.text||'').toLowerCase().includes(q));
   showPanel('<h3>'+hits.length+' match(es)</h3><ul>'+hits.map(s=>`<li>${escapeHtml(s.kind)}: ${escapeHtml(s.text)}</li>`).join('')+'</ul>');
   if(hits[0]){ selected=hits[0].id; render(); }
@@ -764,9 +852,8 @@ setInterval(()=>{ if(online) $('#status').textContent=
 
 setInterval(()=>{ if (peers.size) renderCursors(); },4000);
 
-let panX=0,panY=0;
+
 svg.addEventListener('wheel',(e)=>{
   if(!e.shiftKey) return;
-  e.preventDefault(); panX-=e.deltaX; panY-=e.deltaY;
-  shapesG.setAttribute('transform',`translate(${panX},${panY}) scale(${zoom})`);
+  e.preventDefault(); panX-=e.deltaX; panY-=e.deltaY; applyZoom();
 },{passive:false});

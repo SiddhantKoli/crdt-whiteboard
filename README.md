@@ -15,6 +15,7 @@ npm install
 npm start          # http://localhost:4173
 npm test           # convergence property tests + server integration
 npm run screenshot # two-browser offline-merge verification
+npm run screenshot:stickers # packs + custom upload + report/remove proof
 npm run fps        # frame times on a 600-element board
 node scripts/cursor-fps.js  # two-client remote-cursor smoothness
 ```
@@ -63,7 +64,7 @@ flush, and pen points are batched.
 
 ## Keyboard
 
-`V` select · `R` rectangle · `O` ellipse · `L` line · `A` arrow ·
+`V` select · `R` rectangle · `O` ellipse · `L` line · `A` arrow · `K` stickers ·
 `P` pen · `T` text · `S` sticky · `C` comment · `Del` delete ·
 arrows nudge (Shift = ×10) · `Ctrl/Cmd+D` duplicate ·
 `Ctrl/Cmd+Z` / `Shift+Ctrl/Cmd+Z` undo/redo · `Ctrl/Cmd +/-` zoom ·
@@ -101,7 +102,32 @@ Shift+wheel pan · `Esc` deselect/close.
 ## Features
 
 Shapes, sticky notes, arrows, comment pins, freehand strokes, text;
-move/resize/rotate/duplicate/lock/z-order; multi-select align; layers,
+16 built-in sticker packs (128 original transparent die-cut stickers:
+Christmas, 2000s/Y2K, Scrapbook, Anime-inspired, Gaming, Retro Tech,
+Space, Food, Nature, Music, School, Birthday, Halloween, Animals,
+Travel, Sports) with search, drag/drop or tap-to-place, aspect-locked
+resize and rotate handles; private custom packs from multiple
+PNG/WebP/SVG uploads, persisted in IndexedDB and shared only when a
+sticker is placed in a room; move/resize/rotate/duplicate/lock/z-order;
+multi-select align; layers,
 search, stats, op history; templates; export JSON/SVG/PNG and import;
 dark mode, grid/snap, zoom/pan, minimap; localStorage persistence;
 room share links; server-side op-log persistence and validation.
+
+## Custom sticker safeguards
+
+Custom packs are **private by default** and stored only in the browser
+(IndexedDB). There is no public gallery or public share link for
+unreviewed uploads. Uploads are limited to 24 files per batch, 64 stickers
+per pack, 20 packs, 8 MB per file, 4096px per side and 16 megapixels;
+the picker shows an accept/reject report for every file. PNG/WebP/SVG
+content is sniffed, active/external SVG content is rejected, and every
+accepted image is rasterized locally to a bounded transparent WebP/PNG
+(full image contained, never cropped) before storage or CRDT sharing.
+Placed custom stickers carry a SHA-256 asset hash; the server validates
+the raster type, size and hash.
+
+Anyone in a room can report a custom sticker. Reporting removes it from
+the room, blocks that image hash for future ops, stores a moderation
+report, and optionally POSTs metadata (never image bytes) to
+`MODERATION_WEBHOOK_URL` if that environment variable is set.

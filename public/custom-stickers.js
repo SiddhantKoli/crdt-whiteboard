@@ -165,7 +165,15 @@
       if (svgErrors.length) throw new Error(svgErrors.join('; '));
     }
     const mime = sniffed === 'svg' ? 'image/svg+xml' : `image/${sniffed}`;
-    const img = await loadImage(new Blob([buffer], { type: mime }));
+    let imageBuffer = buffer;
+    if (sniffed === 'svg') {
+      let text = new TextDecoder().decode(bytes);
+      if (!/<svg[^>]+\bwidth\s*=/.test(text)) {
+        text = text.replace(/<svg\b/i, '<svg width="512" height="512"');
+        imageBuffer = new TextEncoder().encode(text);
+      }
+    }
+    const img = await loadImage(new Blob([imageBuffer], { type: mime }));
     const width = img.naturalWidth || img.width;
     const height = img.naturalHeight || img.height;
     const dimErrors = validateDimensions(width, height);

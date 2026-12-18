@@ -654,7 +654,7 @@ pack('sports', 'Sports', 'Balls, medals and game-day energy', [
 
 function svgFor(packDef, sticker) {
   const title = `${sticker.name} sticker`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="${title}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256" role="img" aria-label="${title}">
 <title>${title}</title>
 <defs><filter id="diecut" x="-12%" y="-12%" width="124%" height="124%">
 <feMorphology in="SourceAlpha" operator="dilate" radius="5" result="halo"/>

@@ -28,6 +28,15 @@ A placed built-in sticker is a normal CRDT element. Its op stores only
 artwork from the bundled catalog. The server rejects URL/path sticker ids,
 so a peer cannot make other clients fetch arbitrary remote artwork.
 
-Custom user packs are private to the browser by default. Uploaded artwork
-is validated and rasterized before it can be placed; see the custom-pack
-safeguards in the README.
+Custom user packs are private to the browser by default (IndexedDB).
+Users can name a pack and upload multiple PNG/WebP/SVG files; the picker
+reports accepted and rejected files with reasons. Limits: 20 packs, 64
+stickers per pack, 24 files per batch, 8 MB per file, 4096px per side,
+16 megapixels, and a bounded 512px transparent raster for sharing.
+Active/external SVG content is rejected and raw SVG is never shared.
+
+There is no public sharing path for unreviewed custom packs. A custom
+sticker is shared through CRDT only when placed in a room. Reporting it
+removes it from the room, blocklists its SHA-256 hash, records a
+moderation report, and can notify `MODERATION_WEBHOOK_URL` with metadata
+only.

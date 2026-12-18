@@ -15,7 +15,7 @@ const me = {
 const room = params.get('room') || 'main';
 const crdt = new WhiteboardCRDT(me.id);
 
-let ws = null, online = false, queue = [], tool = 'select', ink = '#7c3aed';
+let ws = null, online = false, queue = [], tool = 'select', ink = '#7c3aed', manualOffline = false;
 let selected = null, drag = null, peers = new Map();
 
 const $ = (s) => document.querySelector(s);
@@ -37,7 +37,8 @@ function connect() {
     pending.forEach((op) => ws.send(JSON.stringify({ type: 'op', op })));
     renderStatus();
   };
-  ws.onclose = () => { online = false; renderStatus(); };
+  ws.onclose = () => { online = false; renderStatus();
+    if (!manualOffline) setTimeout(connect, 1500); };
   ws.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.type === 'sync') { msg.ops.forEach((op) => crdt.apply(op)); render(); }
@@ -57,8 +58,8 @@ function sendOp(op) {
 function emit(op) { render(); sendOp(op); }
 
 $('#offlineBtn').onclick = () => {
-  if (online) { ws.close(); $('#offlineBtn').textContent = 'Reconnect'; }
-  else { connect(); $('#offlineBtn').textContent = 'Go offline'; }
+  if (online) { manualOffline = true; ws.close(); $('#offlineBtn').textContent = 'Reconnect'; }
+  else { manualOffline = false; connect(); $('#offlineBtn').textContent = 'Go offline'; }
 };
 function renderStatus() {
   const pill = $('#status');

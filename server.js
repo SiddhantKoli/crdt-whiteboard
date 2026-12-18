@@ -50,6 +50,11 @@ function room(name) {
   return rooms.get(name);
 }
 
+function isValidOp(op, rawLength) {
+  return !!op && typeof op.opId === 'string' && typeof op.id === 'string' &&
+    ['add', 'set', 'points'].includes(op.type) && rawLength < 65536 &&
+    !!op.stamp && typeof op.stamp.clock === 'number';
+}
 const wss = new WebSocketServer({ server });
 wss.on('connection', (ws, req) => {
   const params = new URL(req.url, 'http://x').searchParams;
@@ -65,9 +70,7 @@ wss.on('connection', (ws, req) => {
 
   ws.on('message', (raw) => {
     let msg; try { msg = JSON.parse(raw); } catch { return; }
-    if (msg.type === 'op' && msg.op && msg.op.opId &&
-        ['add','set','points'].includes(msg.op.type) &&
-        typeof msg.op.id === 'string' && raw.length < 65536) {
+    if (msg.type === 'op' && isValidOp(msg.op, raw.length)) {
       if (!r.ops.some((o) => o.opId === msg.op.opId)) {
         r.ops.push(msg.op); persist(params.get('room') || 'main', r);
       }
@@ -91,10 +94,12 @@ function broadcast(r, except, msg) {
   for (const c of r.clients) if (c !== except && c.readyState === 1) c.send(data);
 }
 
-server.listen(PORT, () => console.log(`crdt-whiteboard http://localhost:${PORT}`));
+if (require.main === module) server.listen(PORT, () => console.log(`crdt-whiteboard http://localhost:${PORT}`));
 
 setInterval(() => {
   for (const r of rooms.values()) for (const c of r.clients) {
     if (c.readyState === 1) c.ping();
   }
 }, 30000);
+
+module.exports = { isValidOp };

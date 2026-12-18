@@ -38,6 +38,11 @@ test('shared custom sticker asset must be bounded raster with matching hash', ()
   assert.equal(C.isValidAssetData(PNG_1X1), true);
   assert.equal(C.isValidAssetData('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='), false);
   assert.equal(isValidOp(op, JSON.stringify(op).length), true);
+  const longBytes = Buffer.concat([bytes, Buffer.alloc(3000)]);
+  const longData = 'data:image/png;base64,' + longBytes.toString('base64');
+  const longHash = crypto.createHash('sha256').update(longBytes).digest('hex');
+  assert.equal(isValidOp({ ...op, props: { ...op.props,
+    assetData: longData, assetHash: longHash } }, longData.length + 500), true);
   assert.equal(isValidOp({ ...op, props: { ...op.props, assetHash: '0'.repeat(64) } }, 1000), false);
   assert.equal(isValidOp({ ...op, props: { ...op.props,
     assetData: 'data:image/png;base64,' + 'A'.repeat(C.LIMITS.maxAssetDataChars) } }, 400000), false);

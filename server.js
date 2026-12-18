@@ -112,7 +112,7 @@ function isValidProps(props) {
   for (const [k, v] of Object.entries(props)) {
     if (!PROP_KEYS.has(k)) return false;
     if (typeof v === 'number' && !Number.isFinite(v)) return false;
-    if (typeof v === 'string' && v.length > 2000) return false;
+    if (k !== 'assetData' && typeof v === 'string' && v.length > 2000) return false;
     if (!['number', 'string', 'boolean'].includes(typeof v)) return false;
     // Stickers reference the bundled catalog by id only. Rejecting URLs and
     // paths here prevents a peer from making other clients fetch arbitrary

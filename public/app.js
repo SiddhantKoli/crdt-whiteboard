@@ -329,3 +329,8 @@ function applyZoom(){ shapesG.setAttribute('transform',`scale(${zoom})`);
   cursorsG.setAttribute('transform',`scale(${zoom})`); }
 addAction('Zoom +','Zoom in',()=>{ zoom=Math.min(2.5,zoom*1.2); applyZoom(); });
 addAction('Zoom -','Zoom out',()=>{ zoom=Math.max(0.4,zoom/1.2); applyZoom(); });
+
+let snap=false;
+addAction('Snap','Toggle snap to 28px grid',function(){ snap=!snap;
+  this.textContent=snap?'Snap on':'Snap'; });
+const _pos=pos;

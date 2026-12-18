@@ -481,3 +481,16 @@ addAction('A+','Bigger text',()=>{ const s=crdt.snapshot().find(i=>i.id===select
   if(s) emit(crdt.setProps(selected,{fontSize:Math.min(72,s.fontSize+4)})); });
 addAction('A-','Smaller text',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
   if(s) emit(crdt.setProps(selected,{fontSize:Math.max(10,s.fontSize-4)})); });
+
+addAction('Export PNG','Download PNG',()=>{
+  const clone=svg.cloneNode(true); clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  const img=new Image();
+  img.onload=()=>{ const c=document.createElement('canvas');
+    c.width=svg.clientWidth; c.height=svg.clientHeight;
+    const ctx=c.getContext('2d'); ctx.fillStyle='#f6f7fb'; ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(img,0,0);
+    const a=document.createElement('a'); a.href=c.toDataURL('image/png');
+    a.download='board.png'; a.click(); };
+  img.src='data:image/svg+xml;charset=utf-8,'+
+    encodeURIComponent(new XMLSerializer().serializeToString(clone));
+});

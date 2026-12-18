@@ -414,3 +414,21 @@ addAction('Redo','Redo',()=>{
 });
 svg.addEventListener('pointerdown',()=>{ if(selected)
   undoStack.push({id:selected,fields:snapshotFields(selected)}); },true);
+
+/* SE resize handle for the selected element. */
+const handle=el('rect',{width:14,height:14,rx:3,fill:'#7c3aed',stroke:'#fff','stroke-width':2,style:'cursor:nwse-resize'});
+svg.appendChild(handle);
+setInterval(()=>{
+  const s=crdt.snapshot().find(i=>i.id===selected);
+  if(!s||s.kind==='stroke'||s.kind==='text'){ handle.setAttribute('display','none'); return; }
+  handle.removeAttribute('display');
+  handle.setAttribute('x',s.x+Math.abs(s.w)-7); handle.setAttribute('y',s.y+Math.abs(s.h)-7);
+},120);
+handle.addEventListener('pointerdown',(e)=>{ e.stopPropagation();
+  const s=crdt.snapshot().find(i=>i.id===selected); if(!s) return;
+  drag={mode:'resize',id:selected,start:pos(e),orig:{...s}}; });
+svg.addEventListener('pointermove',(e)=>{
+  if(drag&&drag.mode==='resize'){ const p=pos(e);
+    emit(crdt.resize(drag.id,Math.max(20,drag.orig.w+p.x-drag.start.x),
+      Math.max(20,drag.orig.h+p.y-drag.start.y))); }
+});

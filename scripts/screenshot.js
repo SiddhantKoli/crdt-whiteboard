@@ -10,12 +10,14 @@ const path = require('path');
   const exe = fs.readdirSync(path.join(process.env.HOME, '.cache/ms-playwright'))
     .filter((d) => d.startsWith('chromium-')).sort().pop();
   const browser = await chromium.launch({
-    executablePath: path.join(process.env.HOME, '.cache/ms-playwright', exe, 'chrome-linux/chrome'),
+    executablePath: path.join(process.env.HOME, '.cache/ms-playwright', exe, 'chrome-linux64/chrome'),
     args: ['--no-sandbox'],
   });
   const room = 'verify-' + Date.now();
   const mk = async (name, color) => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    page.on('pageerror', (e) => console.error('PAGEERROR', name, e.message));
+    page.on('console', (m) => { if (m.type() === 'error') console.error('CONSOLE', name, m.text()); });
     await page.goto(`http://localhost:4173/?room=${room}&name=${name}&color=${encodeURIComponent(color)}`);
     await page.waitForFunction(() => window.__board && window.__board.online);
     return page;

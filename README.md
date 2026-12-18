@@ -1,0 +1,68 @@
+# CRDT Whiteboard
+
+A collaborative whiteboard built on a **from-scratch CRDT** — no Yjs, no
+Automerge. Two people draw in the same room, see each other's cursors live,
+go offline, keep editing, reconnect, and every replica converges to
+identical state. The server is a dumb op relay; all merge logic is in the
+data type.
+
+![Two-client offline merge, verified](screenshot.png)
+
+## Run it
+
+```bash
+npm install
+npm start          # http://localhost:4173
+npm test           # convergence property tests
+npm run screenshot # two-browser offline-merge verification
+```
+
+Open the page in two windows (add `?room=demo&name=Alice` to share a room).
+Hit **Go offline**, edit on both sides, reconnect — the queued ops replay
+and merge.
+
+## How the CRDT works
+
+- Each element (rect / ellipse / line / text / stroke) has fields
+  (`x`, `y`, `text`, `color`, `deleted`, …), and **each field is an
+  independent last-writer-wins register** stamped `(lamportClock, actorId)`.
+  Stamps are totally ordered, so concurrent writes resolve identically
+  everywhere — while concurrent edits to *different* fields both survive.
+- **Deletes are tombstones**: `deleted` is just another register, so a
+  delete racing a move converges instead of flip-flopping.
+- **Stroke points are a grow-only set** keyed by point id; two authors
+  extending one stroke offline merge by union.
+- `apply(op)` is **idempotent and commutative**: any delivery order, with
+  duplicates, yields the same state. That single property is what makes
+  offline editing safe.
+- Presence (cursors, names, colours) is ephemeral and never enters the
+  CRDT — the same split Figma/Canva use.
+
+## Verified, not claimed
+
+- Property test: 3 actors × 120 random concurrent ops × 25 seeds,
+  delivered to fresh replicas in different shuffled orders with
+  duplicates — canonical state identical every time.
+- Two real browser clients: Alice draws, Bob goes offline and moves her
+  rectangle while she recolours it, Bob reconnects — both replicas'
+  canonical serialisations are byte-identical (screenshot above is that
+  exact moment, Bob's cursor included).
+
+## Resume bullets
+
+- Built a collaborative whiteboard on a from-scratch operation-based CRDT
+  (per-field LWW registers, tombstone deletes, grow-only stroke sets) —
+  no Yjs/Automerge; offline edits merge deterministically on reconnect.
+- Proved convergence with randomized property tests (shuffled, duplicated
+  op delivery across replicas) and a two-browser offline/reconnect
+  end-to-end check asserting byte-identical replica state.
+- Implemented live presence (cursors/selections) over WebSocket with a
+  deliberately stateless relay server; merge correctness lives entirely
+  in the data type.
+
+## Layout
+
+- `src/crdt.js` — the CRDT (~170 lines, runs in Node and browser)
+- `server.js` — static host + WebSocket op relay + presence
+- `public/` — SVG board UI, tools, offline queue
+- `test/` — convergence tests · `scripts/screenshot.js` — two-client proof

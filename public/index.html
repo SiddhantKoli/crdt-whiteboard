@@ -49,6 +49,8 @@
     <svg viewBox="0 0 24 24"><path d="M5 4h14v10l-6 6H5z"/><path d="M13 20v-6h6"/></svg></button>
   <button data-tool="comment" aria-pressed="false" class="tool" title="Comment pin (C)" aria-label="Comment pin">
     <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/></svg></button>
+  <button id="stickerBtn" class="tool" title="Sticker packs (K)" aria-label="Sticker packs" aria-expanded="false" aria-controls="stickerPanel">
+    <svg viewBox="0 0 24 24"><path d="M12 3l2.2 4.8L19.5 9l-3.8 3.6.9 5.2L12 15.3l-4.6 2.5.9-5.2L4.5 9l5.3-1.2z"/><path d="M5 21h14"/></svg></button>
   <div class="sep" role="separator"></div>
   <div id="palette" aria-label="Colour"></div>
   <div class="sep" role="separator"></div>
@@ -66,6 +68,7 @@
     <rect width="100%" height="100%" fill="url(#dots)"/>
     <g id="shapes"></g>
     <g id="cursors"></g>
+    <g id="handles"></g>
   </svg>
   <div id="hint">Draw · second window = live cursors ·
     <b>Go offline</b>, edit, reconnect — everything merges.</div>
@@ -97,9 +100,41 @@
     </form>
   </dialog>
   <aside id="panel" class="hidden" aria-label="Board panel"></aside>
+  <aside id="stickerPanel" class="hidden" aria-label="Sticker packs">
+    <div class="sticker-head">
+      <div>
+        <h2>Sticker packs</h2>
+        <p>Drag onto the board, or tap to place. Resize and rotate after placing.</p>
+      </div>
+      <button id="stickerClose" class="panel-close" aria-label="Close sticker packs">×</button>
+    </div>
+    <label class="sticker-search">
+      <span class="sr-only">Search stickers</span>
+      <input id="stickerSearch" type="search" placeholder="Search 128 stickers…" autocomplete="off">
+    </label>
+    <div id="stickerTabs" role="tablist" aria-label="Sticker pack categories"></div>
+    <div id="stickerContent"></div>
+    <div id="stickerReport" class="hidden">
+      <label for="reportReason">Report selected custom sticker</label>
+      <div class="report-row">
+        <select id="reportReason">
+          <option value="copyright">Copyright</option>
+          <option value="abuse">Abuse</option>
+          <option value="sexual-content">Sexual content</option>
+          <option value="violence">Violence</option>
+          <option value="spam">Spam</option>
+          <option value="other">Other</option>
+        </select>
+        <button id="reportStickerBtn" class="btn btn-outline">Report &amp; remove</button>
+      </div>
+      <p>Reporting removes it from this room and blocks the same image hash.</p>
+    </div>
+  </aside>
 </main>
 
 <script src="/crdt.js"></script>
+<script src="/stickers/catalog.js"></script>
+<script src="/custom-stickers.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

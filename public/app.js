@@ -18,6 +18,13 @@ const crdt = new WhiteboardCRDT(me.id);
 let ws = null, online = false, queue = [], tool = 'select', ink = '#7c3aed', manualOffline = false;
 let reconnectAttempt = 0, reconnectTimer = null;
 let selected = null, drag = null, peers = new Map();
+const BUILTIN_STICKERS = new Map((window.STICKER_PACKS || [])
+  .flatMap((pack) => pack.stickers.map((sticker) => [sticker.id, sticker])));
+let customPacks = [];
+let activeStickerPack = 'christmas';
+const stickerChoices = new Map();
+const blockedAssetHashes = new Set(JSON.parse(
+  localStorage.getItem('crdt-whiteboard:blocked-stickers') || '[]'));
 
 const $ = (s) => document.querySelector(s);
 /* Peer names/colours and element text come from other clients — never
@@ -64,6 +71,15 @@ function connect() {
     const msg = JSON.parse(ev.data);
     if (msg.type === 'sync') { msg.ops.forEach((op) => crdt.apply(op)); render(); }
     else if (msg.type === 'op') { crdt.apply(msg.op); render(); }
+    else if (msg.type === 'moderation-remove') {
+      blockedAssetHashes.add(msg.assetHash);
+      localStorage.setItem('crdt-whiteboard:blocked-stickers',
+        JSON.stringify([...blockedAssetHashes]));
+      snapshot().filter((item) => item.assetHash === msg.assetHash)
+        .forEach((item) => emit(crdt.deleteElement(item.id)));
+      toast('A reported sticker was removed from this room');
+      render();
+    }
     else if (msg.type === 'presence-join') { peers.set(msg.peer.id, msg.peer); renderPeers(); }
     else if (msg.type === 'presence-leave') { peers.delete(msg.peer.id); renderPeers(); renderCursors(); }
     else if (msg.type === 'presence') {
@@ -111,6 +127,11 @@ function flushDrag() {
   if (pendingDragOp) { sendOp(pendingDragOp); pendingDragOp = null; }
 }
 
+function sendPresence(cursor = null) {
+  if (online && ws && ws.readyState === 1) {
+    ws.send(JSON.stringify({ type: 'presence', cursor, selection: selected }));
+  }
+}
 $('#offlineBtn').onclick = () => {
   if (!manualOffline) {
     manualOffline = true; clearTimeout(reconnectTimer);
@@ -198,6 +219,24 @@ function buildNode(s) {
       t.textContent = '!'; g.appendChild(t);
       const label = el('text', { x: s.x + 20, y: s.y + 5, fill: '#14161f', 'font-size': 15, 'font-weight': 600 });
       label.textContent = s.text || ''; g.appendChild(label); node = g;
+    } else if (s.kind === 'sticker') {
+      const builtin = BUILTIN_STICKERS.get(s.stickerId);
+      const src = s.assetData || (builtin && builtin.src);
+      if (src && !blockedAssetHashes.has(s.assetHash)) {
+        node = el('image', { ...common, class: 'shape sticker-shape' + (s.id === selected ? ' selected' : ''),
+          x: s.x, y: s.y, width: Math.abs(s.w), height: Math.abs(s.h),
+          href: src, preserveAspectRatio: 'xMidYMid meet', draggable: 'false' });
+        const title = el('title'); title.textContent = s.alt || s.text || 'Sticker';
+        node.appendChild(title);
+      } else {
+        const g = el('g', common);
+        g.appendChild(el('rect', { x: s.x, y: s.y, width: Math.abs(s.w), height: Math.abs(s.h),
+          rx: 16, fill: '#fef2f2', stroke: '#dc2626', 'stroke-width': 2, 'stroke-dasharray': '7 7' }));
+        const t = el('text', { x: s.x + Math.abs(s.w)/2, y: s.y + Math.abs(s.h)/2,
+          'text-anchor': 'middle', fill: '#991b1b', 'font-size': 15, 'font-weight': 700 });
+        t.textContent = blockedAssetHashes.has(s.assetHash) ? 'Removed' : 'Missing sticker';
+        g.appendChild(t); node = g;
+      }
     } else if (s.kind === 'stroke') {
       node = el('polyline', { ...common, fill: 'none', stroke: s.color, 'stroke-width': 3.5,
         'stroke-linecap': 'round', 'stroke-linejoin': 'round',
@@ -253,6 +292,9 @@ function renderBoard() {
     renderedOrder = order;
   }
   $('#empty').classList.toggle('hidden', items.length > 0);
+  const selectedItem = items.find((item) => item.id === selected);
+  $('#stickerReport').classList.toggle('hidden',
+    !(selectedItem && selectedItem.kind === 'sticker' && selectedItem.assetHash));
   if (typeof handle !== 'undefined') updateHandle();
 }
 /* Remote cursors: presence arrives ~60x/sec but network jitter makes
@@ -396,6 +438,7 @@ addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea, [contenteditable]')) return;
   if (e.key === 'Delete' || e.key === 'Backspace') $('#deleteBtn').click();
   const map = { v: 'select', r: 'rect', o: 'ellipse', l: 'line', t: 'text', p: 'pen', s: 'sticky', a: 'arrow', c: 'comment' };
+  if (e.key.toLowerCase() === 'k') toggleStickerPanel();
   if (map[e.key.toLowerCase()]) setTool(map[e.key.toLowerCase()]);
 });
 
@@ -446,7 +489,7 @@ svg.addEventListener('pointerdown', (e) => {
   const p = pos(e);
   const hitId = e.target.dataset && e.target.dataset.id;
   if (tool === 'select') {
-    selected = hitId || null; render();
+    selected = hitId || null; render(); sendPresence(p);
     if (hitId) {
       const s = getEl(hitId);
       if (s && s.locked) return;
@@ -494,10 +537,345 @@ svg.addEventListener('dblclick', (e) => {
 });
 
 /* Exposed for the two-client verification script. */
-window.__board = { crdt, me, emit, connect,
+window.__board = { crdt, me, emit, connect, placeSticker, toggleStickerPanel, get customPacks() { return customPacks; },
   get online() { return online; }, get queueLength() { return queue.length; },
   cursorState() { return [...peers.values()].map((p) => ({
     id: p.id, target: p.cursor, display: p.display, seenAt: p.seenAt })); } };
+
+
+/* ---------- sticker packs ---------- */
+function stickerChoiceKey(choice) {
+  return `${choice.packId}:${choice.id}:${choice.assetHash || ''}`;
+}
+function registerStickerChoice(choice) {
+  const key = stickerChoiceKey(choice);
+  stickerChoices.set(key, choice);
+  return key;
+}
+function placeSticker(choice, point) {
+  const aspect = Math.max(.25, Math.min(4, choice.aspect || 1));
+  let w = 168, h = w / aspect;
+  if (h > 220) { h = 220; w = h * aspect; }
+  if (h < 72) { h = 72; w = h * aspect; }
+  let center = point;
+  if (!center) {
+    const r = svg.getBoundingClientRect();
+    const cascade = (snapshot().filter((item) => item.kind === 'sticker').length % 5) * 20;
+    center = pos({ clientX: r.left + r.width / 2 + cascade,
+      clientY: r.top + r.height / 2 + cascade });
+  }
+  const props = {
+    x: center.x - w / 2, y: center.y - h / 2, w, h, rotation: 0,
+    stickerId: choice.id, packId: choice.packId,
+    alt: choice.alt || `${choice.name} sticker`, text: choice.name,
+    color: ink, z: Date.now() % 100000,
+  };
+  if (choice.assetData) {
+    props.assetData = choice.assetData;
+    props.assetHash = choice.assetHash;
+  }
+  const op = crdt.addElement('sticker', props);
+  selected = op.id;
+  emit(op);
+  sendPresence(center);
+  return op;
+}
+function stickerButton(choice, customPackId = null) {
+  const key = registerStickerChoice(choice);
+  const wrap = document.createElement('div');
+  wrap.className = 'sticker-item';
+  wrap.draggable = true;
+  wrap.tabIndex = 0;
+  wrap.setAttribute('role', 'button');
+  wrap.setAttribute('aria-label', `Place ${choice.name} sticker`);
+  wrap.title = `${choice.name} — drag or tap to place`;
+  const img = document.createElement('img');
+  img.src = choice.assetData || choice.src;
+  img.alt = '';
+  img.draggable = false;
+  const label = document.createElement('span');
+  label.textContent = choice.name;
+  wrap.append(img, label);
+  wrap.addEventListener('click', () => placeSticker(choice));
+  wrap.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); placeSticker(choice); }
+  });
+  wrap.addEventListener('dragstart', (e) => {
+    e.dataTransfer.effectAllowed = 'copy';
+    e.dataTransfer.setData('application/x-crdt-sticker', key);
+    e.dataTransfer.setData('text/plain', choice.name);
+  });
+  if (customPackId) {
+    const del = document.createElement('button');
+    del.className = 'sticker-delete';
+    del.textContent = '×';
+    del.title = `Remove ${choice.name} from this private pack`;
+    del.setAttribute('aria-label', del.title);
+    del.onclick = async (e) => {
+      e.stopPropagation();
+      const pack = customPacks.find((item) => item.id === customPackId);
+      if (!pack) return;
+      pack.stickers = pack.stickers.filter((item) => item.id !== choice.id);
+      await CustomStickers.saveCustomPack(pack);
+      customPacks = await CustomStickers.listCustomPacks();
+      renderStickerContent();
+      toast('Sticker removed from your private pack');
+    };
+    wrap.appendChild(del);
+  }
+  return wrap;
+}
+function stickerGrid(choices, customPackId = null) {
+  const grid = document.createElement('div');
+  grid.className = 'sticker-grid';
+  choices.forEach((choice) => grid.appendChild(stickerButton(choice, customPackId)));
+  return grid;
+}
+let uploadReportHtml = '';
+function uploadReport(items) {
+  if (!items.length) return '';
+  return '<div class="upload-report" role="status">' + items.map((item) =>
+    `<div class="${item.ok ? 'ok' : 'bad'}">${item.ok ? '✓' : '✕'} ` +
+    `${escapeHtml(item.name)} — ${escapeHtml(item.message)}</div>`).join('') + '</div>';
+}
+async function processUploadBatch(files, existingCount) {
+  const list = [...files];
+  const report = [];
+  const accepted = [];
+  if (list.length > CustomStickers.LIMITS.maxFilesPerBatch) {
+    report.push({ ok: false, name: 'Batch',
+      message: `Only the first ${CustomStickers.LIMITS.maxFilesPerBatch} files were checked` });
+  }
+  for (const file of list.slice(0, CustomStickers.LIMITS.maxFilesPerBatch)) {
+    if (existingCount + accepted.length >= CustomStickers.LIMITS.maxStickersPerPack) {
+      report.push({ ok: false, name: file.name,
+        message: `Pack limit is ${CustomStickers.LIMITS.maxStickersPerPack} stickers` });
+      continue;
+    }
+    try {
+      const sticker = await CustomStickers.processImageFile(file);
+      if (blockedAssetHashes.has(sticker.assetHash)) {
+        report.push({ ok: false, name: file.name, message: 'This image was reported and is blocked' });
+        continue;
+      }
+      accepted.push(sticker);
+      report.push({ ok: true, name: file.name,
+        message: `${sticker.width}×${sticker.height}, ${(sticker.bytes / 1024).toFixed(0)} KB, transparent` });
+    } catch (err) {
+      report.push({ ok: false, name: file.name, message: err.message || 'Rejected' });
+    }
+  }
+  return { accepted, report };
+}
+function renderCustomPacks(content) {
+  const intro = document.createElement('p');
+  intro.className = 'pack-blurb';
+  intro.textContent = 'Private by default. Packs stay in this browser; only a sticker you place is shared with this room. No public sharing for unreviewed uploads.';
+  content.appendChild(intro);
+
+  const form = document.createElement('form');
+  form.className = 'custom-create';
+  form.innerHTML = `
+    <label>New pack name
+      <input type="text" name="packName" maxlength="48" placeholder="My stickers" autocomplete="off">
+    </label>
+    <label class="dropzone" tabindex="0">
+      <strong>Drop PNG, WebP or SVG stickers</strong><br>
+      or tap to choose multiple files<br>
+      <small>Max 24 files · 8 MB each · full image kept, never cropped</small>
+      <input type="file" name="files" accept="image/png,image/webp,image/svg+xml,.png,.webp,.svg" multiple>
+    </label>
+    <div class="upload-slot">${uploadReportHtml}</div>
+    <button class="btn btn-primary" type="submit">Create private pack</button>`;
+  const dropzone = form.querySelector('.dropzone');
+  const fileInput = form.querySelector('input[type="file"]');
+  let droppedFiles = [];
+  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragging'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragging'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault(); dropzone.classList.remove('dragging');
+    droppedFiles = [...e.dataTransfer.files];
+    dropzone.querySelector('strong').textContent = `${droppedFiles.length} file(s) ready`;
+  });
+  fileInput.addEventListener('change', () => {
+    droppedFiles = [...fileInput.files];
+    if (droppedFiles.length) {
+      dropzone.querySelector('strong').textContent = `${droppedFiles.length} file(s) ready`;
+    }
+  });
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const files = droppedFiles.length ? droppedFiles : [...fileInput.files];
+    if (!files.length) { toast('Choose at least one sticker image'); return; }
+    if (customPacks.length >= CustomStickers.LIMITS.maxPacks) {
+      toast(`Private pack limit is ${CustomStickers.LIMITS.maxPacks}`); return;
+    }
+    const { accepted, report } = await processUploadBatch(files, 0);
+    uploadReportHtml = uploadReport(report);
+    if (!accepted.length) { renderStickerContent(); return; }
+    const name = CustomStickers.packName(form.packName.value) || 'My stickers';
+    const pack = {
+      id: `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      name, createdAt: Date.now(), visibility: 'private',
+      stickers: accepted.map((sticker) => ({ ...sticker, packId: null })),
+    };
+    pack.stickers.forEach((sticker) => { sticker.packId = pack.id; });
+    await CustomStickers.saveCustomPack(pack);
+    customPacks = await CustomStickers.listCustomPacks();
+    toast(`Private pack “${name}” saved in this browser`);
+    renderStickerContent();
+  };
+  content.appendChild(form);
+
+  if (!customPacks.length) {
+    const empty = document.createElement('p');
+    empty.className = 'pack-blurb';
+    empty.style.marginTop = '16px';
+    empty.textContent = 'No custom packs yet.';
+    content.appendChild(empty);
+    return;
+  }
+  for (const pack of customPacks) {
+    const section = document.createElement('section');
+    section.className = 'custom-pack';
+    const head = document.createElement('div');
+    head.className = 'custom-pack-head';
+    head.innerHTML = `<h3>${escapeHtml(pack.name)}</h3><span class="private-badge">Private</span>`;
+    section.appendChild(head);
+    section.appendChild(stickerGrid(pack.stickers.map((sticker) => ({
+      ...sticker, packId: pack.id, alt: `${sticker.name} sticker`,
+    })), pack.id));
+    const actions = document.createElement('div');
+    actions.className = 'report-row';
+    const addLabel = document.createElement('label');
+    addLabel.className = 'btn btn-outline';
+    addLabel.textContent = 'Add stickers';
+    const addInput = document.createElement('input');
+    addInput.type = 'file';
+    addInput.multiple = true;
+    addInput.accept = 'image/png,image/webp,image/svg+xml,.png,.webp,.svg';
+    addInput.hidden = true;
+    addInput.onchange = async () => {
+      const { accepted, report } = await processUploadBatch(addInput.files, pack.stickers.length);
+      uploadReportHtml = uploadReport(report);
+      accepted.forEach((sticker) => pack.stickers.push({ ...sticker, packId: pack.id }));
+      if (accepted.length) await CustomStickers.saveCustomPack(pack);
+      customPacks = await CustomStickers.listCustomPacks();
+      renderStickerContent();
+    };
+    addLabel.appendChild(addInput);
+    const deletePack = document.createElement('button');
+    deletePack.className = 'btn btn-outline';
+    deletePack.textContent = 'Delete pack';
+    deletePack.onclick = async () => {
+      if (!confirm(`Delete private pack “${pack.name}” from this browser?`)) return;
+      await CustomStickers.deleteCustomPack(pack.id);
+      customPacks = await CustomStickers.listCustomPacks();
+      renderStickerContent();
+    };
+    actions.append(addLabel, deletePack);
+    section.appendChild(actions);
+    content.appendChild(section);
+  }
+}
+function renderStickerTabs() {
+  const tabs = $('#stickerTabs');
+  tabs.innerHTML = '';
+  const all = [{ id: 'custom', name: 'My packs' },
+    ...(window.STICKER_PACKS || []).map((pack) => ({ id: pack.id, name: pack.name }))];
+  for (const pack of all) {
+    const tab = document.createElement('button');
+    tab.className = 'sticker-tab' + (pack.id === activeStickerPack ? ' active' : '');
+    tab.textContent = pack.name;
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-selected', String(pack.id === activeStickerPack));
+    tab.onclick = () => {
+      activeStickerPack = pack.id;
+      $('#stickerSearch').value = '';
+      renderStickerTabs(); renderStickerContent();
+    };
+    tabs.appendChild(tab);
+  }
+}
+function renderStickerContent() {
+  const content = $('#stickerContent');
+  content.innerHTML = '';
+  const query = $('#stickerSearch').value.trim().toLowerCase();
+  if (query) {
+    const builtin = (window.STICKER_PACKS || []).flatMap((pack) => pack.stickers)
+      .filter((sticker) => `${sticker.name} ${sticker.keywords} ${sticker.packId}`
+        .toLowerCase().includes(query));
+    const custom = customPacks.flatMap((pack) => pack.stickers.map((sticker) => ({
+      ...sticker, packId: pack.id, alt: `${sticker.name} sticker`,
+    }))).filter((sticker) => sticker.name.toLowerCase().includes(query));
+    const blurb = document.createElement('p');
+    blurb.className = 'pack-blurb';
+    blurb.textContent = `${builtin.length + custom.length} sticker(s) found`;
+    content.append(blurb, stickerGrid([...custom, ...builtin]));
+    return;
+  }
+  if (activeStickerPack === 'custom') { renderCustomPacks(content); return; }
+  const pack = (window.STICKER_PACKS || []).find((item) => item.id === activeStickerPack);
+  if (!pack) return;
+  const blurb = document.createElement('p');
+  blurb.className = 'pack-blurb';
+  blurb.textContent = pack.blurb;
+  content.append(blurb, stickerGrid(pack.stickers));
+}
+function toggleStickerPanel(force) {
+  const panel = $('#stickerPanel');
+  const open = force != null ? force : panel.classList.contains('hidden');
+  panel.classList.toggle('hidden', !open);
+  $('#stickerBtn').setAttribute('aria-expanded', String(open));
+  $('#stickerBtn').classList.toggle('active', open);
+  if (open) { renderStickerTabs(); renderStickerContent(); }
+}
+$('#stickerBtn').onclick = () => toggleStickerPanel();
+$('#stickerClose').onclick = () => toggleStickerPanel(false);
+$('#stickerSearch').addEventListener('input', renderStickerContent);
+svg.addEventListener('dragover', (e) => {
+  if ([...e.dataTransfer.types].includes('application/x-crdt-sticker')) {
+    e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+  }
+});
+svg.addEventListener('drop', (e) => {
+  const key = e.dataTransfer.getData('application/x-crdt-sticker');
+  const choice = stickerChoices.get(key);
+  if (!choice) return;
+  e.preventDefault();
+  placeSticker(choice, pos(e));
+});
+$('#reportStickerBtn').onclick = async () => {
+  const item = getEl(selected);
+  if (!item || !item.assetHash) return;
+  const reason = $('#reportReason').value;
+  blockedAssetHashes.add(item.assetHash);
+  localStorage.setItem('crdt-whiteboard:blocked-stickers',
+    JSON.stringify([...blockedAssetHashes]));
+  emit(crdt.deleteElement(item.id));
+  selected = null;
+  for (const pack of customPacks) {
+    const before = pack.stickers.length;
+    pack.stickers = pack.stickers.filter((sticker) => sticker.assetHash !== item.assetHash);
+    if (pack.stickers.length !== before) await CustomStickers.saveCustomPack(pack);
+  }
+  customPacks = await CustomStickers.listCustomPacks();
+  try {
+    const res = await fetch('/moderation/report', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ assetHash: item.assetHash, reason, room, elementId: item.id }),
+    });
+    toast(res.ok ? 'Reported, removed and blocked pending review'
+      : 'Removed locally; moderation report could not be sent');
+  } catch {
+    toast('Removed locally; moderation report could not be sent');
+  }
+  render(); renderStickerContent();
+};
+CustomStickers.listCustomPacks().then((packs) => {
+  customPacks = packs;
+  if (!$('#stickerPanel').classList.contains('hidden')) renderStickerContent();
+}).catch(() => {});
 
 $('#shareBtn').onclick = async () => {
   const url = location.origin + location.pathname + '?room=' + encodeURIComponent(room);
@@ -521,7 +899,7 @@ const MENU_GROUPS = [
   ['Arrange', ['Bring to front', 'Send to back', 'Rotate', 'Fade', 'Stroke width',
     'Align left', 'Align top', 'Text larger', 'Text smaller']],
   ['Board', ['Share room link', 'Rename me', 'Layers', 'Search', 'Stats', 'History',
-    'Flowchart template', 'Retro template', 'Seed demo shapes', 'Send reaction']],
+    'Flowchart template', 'Retro template', 'Seed demo shapes', 'Send reaction', 'Save sticker to my pack', 'Report sticker']],
   ['View', ['Grid', 'Dark mode', 'Zoom +', 'Zoom -', 'Snap to grid']],
   ['Export', ['Export JSON', 'Export SVG', 'Export PNG', 'Import']],
 ];
@@ -606,8 +984,25 @@ function download(name, text, type='application/json') {
 }
 addAction('Export JSON','Download CRDT state',()=>download('board.crdt.json',crdt.serialize()));
 
-addAction('Export SVG','Download SVG',()=>{
+async function exportSvgClone(){
   const clone=svg.cloneNode(true); clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  clone.querySelector('#handles')?.remove();
+  clone.querySelector('#cursors')?.remove();
+  // Built-in stickers are external SVG files; embed them so exported
+  // SVG/PNG files are self-contained and stickers do not disappear.
+  for(const image of clone.querySelectorAll('image')){
+    const href=image.getAttribute('href');
+    if(href && !href.startsWith('data:')){
+      try{
+        const text=await (await fetch(href)).text();
+        image.setAttribute('href','data:image/svg+xml;charset=utf-8,'+encodeURIComponent(text));
+      }catch(e){}
+    }
+  }
+  return clone;
+}
+addAction('Export SVG','Download SVG',async()=>{
+  const clone=await exportSvgClone();
   download('board.svg',new XMLSerializer().serializeToString(clone),'image/svg+xml');
 });
 
@@ -652,6 +1047,7 @@ function applyZoom(){
   const t=`translate(${panX},${panY}) scale(${zoom})`;
   shapesG.setAttribute('transform',t);
   cursorsG.setAttribute('transform',t);
+  document.querySelector('#handles').setAttribute('transform',t);
   $('#zoomLevel').textContent=Math.round(zoom*100)+'%';
 }
 function setZoom(z){ zoom=Math.max(0.4,Math.min(2.5,z)); applyZoom(); }
@@ -699,8 +1095,8 @@ addAction('Layers','List elements',()=>{
 
 addAction('Search','Find text',async()=>{
   const q=((await editText('Search text',''))||'').toLowerCase(); if(!q) return;
-  const hits=crdt.snapshot().filter(s=>(s.text||'').toLowerCase().includes(q));
-  showPanel('<h3>'+hits.length+' match(es)</h3><ul>'+hits.map(s=>`<li>${escapeHtml(s.kind)}: ${escapeHtml(s.text)}</li>`).join('')+'</ul>');
+  const hits=crdt.snapshot().filter(s=>((s.alt||'')+' '+(s.text||'')).toLowerCase().includes(q));
+  showPanel('<h3>'+hits.length+' match(es)</h3><ul>'+hits.map(s=>`<li>${escapeHtml(s.kind)}: ${escapeHtml(s.alt||s.text)}</li>`).join('')+'</ul>');
   if(hits[0]){ selected=hits[0].id; render(); }
 });
 
@@ -757,25 +1153,58 @@ addAction('Redo','Redo',()=>{
 svg.addEventListener('pointerdown',()=>{ if(selected)
   undoStack.push({id:selected,fields:snapshotFields(selected)}); },true);
 
-/* SE resize handle for the selected element. */
-const handle=el('rect',{width:14,height:14,rx:3,fill:'#7c3aed',stroke:'#fff','stroke-width':2,style:'cursor:nwse-resize'});
-svg.appendChild(handle);
+/* Resize + rotate handles for the selected element. Stickers keep their
+   aspect ratio while resizing so artwork is never stretched or cropped. */
+const handlesG=document.querySelector('#handles');
+const rotateLine=el('line',{stroke:'#7c3aed','stroke-width':2,'stroke-dasharray':'4 4'});
+const handle=el('rect',{width:16,height:16,rx:4,fill:'#7c3aed',stroke:'#fff','stroke-width':2,style:'cursor:nwse-resize'});
+const rotateHandle=el('circle',{r:10,fill:'#fff',stroke:'#7c3aed','stroke-width':3,class:'rotate-handle'});
+const rotateIcon=el('text',{'text-anchor':'middle',fill:'#7c3aed','font-size':13,'font-weight':800,class:'rotate-handle'});
+rotateIcon.textContent='↻';
+handlesG.append(rotateLine,handle,rotateHandle,rotateIcon);
 function updateHandle() {
   const s = getEl(selected);
-  if (!s || s.kind === 'stroke' || s.kind === 'text') {
-    handle.setAttribute('display', 'none'); return;
+  const hidden = !s || s.kind === 'stroke' || s.kind === 'text';
+  for (const node of [handle,rotateHandle,rotateIcon,rotateLine]) {
+    if (hidden) node.setAttribute('display', 'none');
+    else node.removeAttribute('display');
   }
-  handle.removeAttribute('display');
-  handle.setAttribute('x', s.x + Math.abs(s.w) - 7);
-  handle.setAttribute('y', s.y + Math.abs(s.h) - 7);
+  if (hidden) return;
+  const cx=s.x+Math.abs(s.w)/2, top=s.y;
+  handle.setAttribute('x', s.x + Math.abs(s.w) - 8);
+  handle.setAttribute('y', s.y + Math.abs(s.h) - 8);
+  rotateLine.setAttribute('x1',cx); rotateLine.setAttribute('y1',top);
+  rotateLine.setAttribute('x2',cx); rotateLine.setAttribute('y2',top-34);
+  rotateHandle.setAttribute('cx',cx); rotateHandle.setAttribute('cy',top-42);
+  rotateIcon.setAttribute('x',cx); rotateIcon.setAttribute('y',top-37);
 }
 handle.addEventListener('pointerdown',(e)=>{ e.stopPropagation();
   const s=getEl(selected); if(!s) return;
   drag={mode:'resize',id:selected,start:pos(e),orig:{...s}}; });
+const startRotate=(e)=>{ e.stopPropagation();
+  const s=getEl(selected); if(!s) return;
+  drag={mode:'rotate',id:selected,orig:{...s},
+    center:{x:s.x+Math.abs(s.w)/2,y:s.y+Math.abs(s.h)/2}}; };
+rotateHandle.addEventListener('pointerdown',startRotate);
+rotateIcon.addEventListener('pointerdown',startRotate);
 svg.addEventListener('pointermove',(e)=>{
-  if(drag&&drag.mode==='resize'){ const p=pos(e);
-    emitDrag(crdt.resize(drag.id,Math.max(20,drag.orig.w+p.x-drag.start.x),
-      Math.max(20,drag.orig.h+p.y-drag.start.y))); }
+  if(!drag) return;
+  const p=pos(e);
+  if(drag.mode==='resize'){
+    if(drag.orig.kind==='sticker'){
+      const aspect=Math.max(.1,Math.abs(drag.orig.w)/Math.max(1,Math.abs(drag.orig.h)));
+      const w=Math.max(36,drag.orig.w+p.x-drag.start.x);
+      emitDrag(crdt.resize(drag.id,w,w/aspect));
+    } else {
+      emitDrag(crdt.resize(drag.id,Math.max(20,drag.orig.w+p.x-drag.start.x),
+        Math.max(20,drag.orig.h+p.y-drag.start.y)));
+    }
+  } else if(drag.mode==='rotate'){
+    let angle=Math.atan2(p.y-drag.center.y,p.x-drag.center.x)*180/Math.PI+90;
+    if(e.shiftKey) angle=Math.round(angle/15)*15;
+    angle=((angle%360)+360)%360;
+    emitDrag(crdt.setProps(drag.id,{rotation:Math.round(angle*10)/10}));
+  }
 });
 
 addAction('Send reaction','Send a reaction',()=>{
@@ -785,6 +1214,31 @@ addAction('Send reaction','Send a reaction',()=>{
   requestAnimationFrame(()=>{ burst.style.transform='translateY(-90px) scale(1.5)'; burst.style.opacity='0'; });
   setTimeout(()=>burst.remove(),1300);
   if(online) ws.send(JSON.stringify({type:'presence',cursor:null,selection:selected,reaction:'👏'}));
+});
+
+addAction('Save sticker to my pack','Save selected custom sticker privately',async()=>{
+  const s=getEl(selected);
+  if(!s||s.kind!=='sticker'||!s.assetData){ toast('Select a custom sticker first'); return; }
+  let pack=customPacks.find((item)=>item.name==='Saved stickers');
+  if(!pack){
+    if(customPacks.length>=CustomStickers.LIMITS.maxPacks){ toast('Private pack limit reached'); return; }
+    pack={id:`custom-${Date.now().toString(36)}-saved`,name:'Saved stickers',createdAt:Date.now(),visibility:'private',stickers:[]};
+  }
+  if(pack.stickers.some((item)=>item.assetHash===s.assetHash)){ toast('Already in Saved stickers'); return; }
+  if(pack.stickers.length>=CustomStickers.LIMITS.maxStickersPerPack){ toast('Saved stickers pack is full'); return; }
+  pack.stickers.push({id:s.stickerId,name:s.text||'Saved sticker',assetData:s.assetData,
+    assetHash:s.assetHash,width:Math.round(Math.abs(s.w)),height:Math.round(Math.abs(s.h)),
+    aspect:Math.abs(s.w)/Math.max(1,Math.abs(s.h)),packId:pack.id});
+  await CustomStickers.saveCustomPack(pack);
+  customPacks=await CustomStickers.listCustomPacks();
+  toast('Saved privately in this browser');
+});
+addAction('Report sticker','Report and remove selected custom sticker',()=>{
+  const s=getEl(selected);
+  if(!s||!s.assetHash){ toast('Select a custom sticker first'); return; }
+  toggleStickerPanel(true);
+  $('#stickerReport').classList.remove('hidden');
+  $('#reportReason').focus();
 });
 
 const minimap=document.createElement('canvas');
@@ -827,8 +1281,8 @@ addAction('Text larger','Bigger text',()=>{ const s=getEl(selected);
 addAction('Text smaller','Smaller text',()=>{ const s=getEl(selected);
   if(s) emit(crdt.setProps(selected,{fontSize:Math.max(10,s.fontSize-4)})); });
 
-addAction('Export PNG','Download PNG',()=>{
-  const clone=svg.cloneNode(true); clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+addAction('Export PNG','Download PNG',async()=>{
+  const clone=await exportSvgClone();
   const img=new Image();
   img.onload=()=>{ const c=document.createElement('canvas');
     c.width=svg.clientWidth; c.height=svg.clientHeight;

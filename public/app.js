@@ -347,3 +347,11 @@ addEventListener('keydown',(e)=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='d'&&selected){
     e.preventDefault(); crdt.duplicateElement(selected).forEach(emit); }
 });
+
+addAction('Layers','List elements',()=>{
+  const items=crdt.snapshot().slice().reverse();
+  showPanel('<h3>Layers ('+items.length+')</h3><ul>'+items.map(s=>
+    `<li data-layer="${s.id}">${s.kind}${s.text?' — '+s.text:''}${s.locked?' 🔒':''}</li>`).join('')+'</ul>');
+  document.querySelectorAll('[data-layer]').forEach(li=>li.onclick=()=>{
+    selected=li.dataset.layer; render(); });
+});

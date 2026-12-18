@@ -33,8 +33,20 @@ const server = http.createServer((req, res) => {
 
 /** room -> { ops: [], clients: Set<ws> } */
 const rooms = new Map();
+const DATA_DIR = path.join(__dirname, '.data');
+fs.mkdirSync(DATA_DIR, { recursive: true });
+function persist(name, r) {
+  const file = path.join(DATA_DIR, encodeURIComponent(name) + '.json');
+  fs.writeFile(file, JSON.stringify(r.ops), () => {});
+}
+function loadRoom(name) {
+  try {
+    const file = path.join(DATA_DIR, encodeURIComponent(name) + '.json');
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch { return []; }
+}
 function room(name) {
-  if (!rooms.has(name)) rooms.set(name, { ops: [], clients: new Set() });
+  if (!rooms.has(name)) rooms.set(name, { ops: loadRoom(name), clients: new Set() });
   return rooms.get(name);
 }
 
@@ -56,7 +68,9 @@ wss.on('connection', (ws, req) => {
     if (msg.type === 'op' && msg.op && msg.op.opId &&
         ['add','set','points'].includes(msg.op.type) &&
         typeof msg.op.id === 'string' && raw.length < 65536) {
-      if (!r.ops.some((o) => o.opId === msg.op.opId)) r.ops.push(msg.op);
+      if (!r.ops.some((o) => o.opId === msg.op.opId)) {
+        r.ops.push(msg.op); persist(params.get('room') || 'main', r);
+      }
       broadcast(r, ws, { type: 'op', op: msg.op });
     } else if (msg.type === 'presence') {
       broadcast(r, ws, { type: 'presence', peer: ws.peer, cursor: msg.cursor, selection: msg.selection });

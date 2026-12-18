@@ -159,6 +159,9 @@ class WhiteboardCRDT {
         x2: get('x2', 0), y2: get('y2', 0),
         text: get('text', ''), color: get('color', '#111111'),
         fill: get('fill', 'transparent'), z: get('z', 0),
+        rotation: get('rotation', 0), opacity: get('opacity', 1),
+        strokeWidth: get('strokeWidth', 3), fontSize: get('fontSize', 26),
+        locked: get('locked', false),
       };
       if (el.kind === 'stroke') {
         item.points = [...el.points.values()]

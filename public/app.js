@@ -362,3 +362,11 @@ addAction('Search','Find text',()=>{
   showPanel('<h3>'+hits.length+' match(es)</h3><ul>'+hits.map(s=>`<li>${s.kind}: ${s.text}</li>`).join('')+'</ul>');
   if(hits[0]){ selected=hits[0].id; render(); }
 });
+
+addAction('Stats','Board statistics',()=>{
+  const items=crdt.snapshot(); const byKind={};
+  items.forEach(s=>byKind[s.kind]=(byKind[s.kind]||0)+1);
+  showPanel('<h3>Board stats</h3><p>'+items.length+' elements · clock '+crdt.clock+
+    ' · '+crdt.seenOps.size+' ops seen · '+queue.length+' queued</p><ul>'+
+    Object.entries(byKind).map(([k,v])=>`<li>${k}: ${v}</li>`).join('')+'</ul>');
+});

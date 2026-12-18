@@ -385,3 +385,10 @@ addAction('Retro','Insert retro template',()=>{
     emit(crdt.addElement('text',{x:x+16,y:190,text:label,color:'#14161f',z:2}));
   });
 });
+
+addAction('Demo','Seed demo shapes',()=>{
+  emit(crdt.addElement('ellipse',{x:300,y:160,w:260,h:160,color:'#e11d48',fill:'#e11d4822',z:1}));
+  emit(crdt.addElement('text',{x:340,y:250,text:'CRDT demo',color:'#14161f',z:2}));
+  emit(crdt.addElement('arrow',{x:580,y:240,x2:760,y2:240,color:'#0891b2',z:3}));
+  emit(crdt.addElement('sticky',{x:780,y:160,w:190,h:150,text:'merge me',color:'#f59e0b',z:4}));
+});

@@ -317,3 +317,7 @@ addAction('Rename','Change display name',()=>{
   me.name=name; renderPeers();
   if(online) ws.send(JSON.stringify({type:'presence',cursor:null,selection:selected}));
 });
+
+let gridOn=true;
+addAction('Grid','Toggle dot grid',()=>{ gridOn=!gridOn;
+  svg.querySelector('rect').setAttribute('fill',gridOn?'url(#dots)':'transparent'); });

@@ -476,3 +476,8 @@ addAction('Align T','Align multi-selected top',()=>{
   const minY=Math.min(...items.map(s=>s.y));
   items.forEach(s=>emit(crdt.move(s.id,s.x,minY)));
 });
+
+addAction('A+','Bigger text',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
+  if(s) emit(crdt.setProps(selected,{fontSize:Math.min(72,s.fontSize+4)})); });
+addAction('A-','Smaller text',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
+  if(s) emit(crdt.setProps(selected,{fontSize:Math.max(10,s.fontSize-4)})); });

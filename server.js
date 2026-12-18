@@ -88,3 +88,9 @@ function broadcast(r, except, msg) {
 }
 
 server.listen(PORT, () => console.log(`crdt-whiteboard http://localhost:${PORT}`));
+
+setInterval(() => {
+  for (const r of rooms.values()) for (const c of r.clients) {
+    if (c.readyState === 1) c.ping();
+  }
+}, 30000);

@@ -266,3 +266,9 @@ function showPanel(html) {
   const p = document.querySelector('#panel');
   p.innerHTML = html; p.classList.remove('hidden');
 }
+
+addAction('Duplicate','Duplicate selected',()=>{ if(selected) crdt.duplicateElement(selected).forEach(emit); });
+addAction('Front','Bring to front',()=>{ if(selected) emit(crdt.bringForward(selected)); });
+addAction('Back','Send to back',()=>{ if(selected) emit(crdt.sendBackward(selected)); });
+addAction('Lock','Toggle lock',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
+  if(s) emit(crdt.setProps(selected,{locked:!s.locked})); });

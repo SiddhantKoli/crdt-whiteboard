@@ -82,7 +82,7 @@ function render() {
     const common = { class: 'shape' + (s.id === selected ? ' selected' : ''), 'data-id': s.id };
     if (s.kind === 'rect') {
       node = el('rect', { ...common, x: s.x, y: s.y, width: Math.abs(s.w), height: Math.abs(s.h),
-        rx: 14, fill: s.fill, stroke: s.color, 'stroke-width': 3 });
+        rx: 14, fill: s.fill, stroke: s.color, 'stroke-width': s.strokeWidth });
     } else if (s.kind === 'ellipse') {
       node = el('ellipse', { ...common, cx: s.x + s.w / 2, cy: s.y + s.h / 2,
         rx: Math.abs(s.w) / 2, ry: Math.abs(s.h) / 2, fill: s.fill, stroke: s.color, 'stroke-width': 3 });
@@ -91,14 +91,19 @@ function render() {
         stroke: s.color, 'stroke-width': 3, 'stroke-linecap': 'round' });
     } else if (s.kind === 'text') {
       node = el('text', { ...common, x: s.x, y: s.y, fill: s.color,
-        'font-size': 26, 'font-weight': 700 });
+        'font-size': s.fontSize, 'font-weight': 700 });
       node.textContent = s.text || 'Text';
     } else if (s.kind === 'stroke') {
       node = el('polyline', { ...common, fill: 'none', stroke: s.color, 'stroke-width': 3.5,
         'stroke-linecap': 'round', 'stroke-linejoin': 'round',
         points: (s.points || []).map((p) => `${p.x},${p.y}`).join(' ') });
     }
-    if (node) shapesG.appendChild(node);
+    if (node) {
+      node.setAttribute('opacity', s.opacity);
+      if (s.rotation) node.setAttribute('transform',
+        `rotate(${s.rotation} ${s.x + s.w / 2} ${s.y + s.h / 2})`);
+      shapesG.appendChild(node);
+    }
   }
 }
 function renderCursors() {

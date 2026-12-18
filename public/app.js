@@ -272,3 +272,10 @@ addAction('Front','Bring to front',()=>{ if(selected) emit(crdt.bringForward(sel
 addAction('Back','Send to back',()=>{ if(selected) emit(crdt.sendBackward(selected)); });
 addAction('Lock','Toggle lock',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
   if(s) emit(crdt.setProps(selected,{locked:!s.locked})); });
+
+addAction('Rotate','Rotate selected 15 degrees',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
+  if(s) emit(crdt.setProps(selected,{rotation:(s.rotation+15)%360})); });
+addAction('Fade','Toggle opacity',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
+  if(s) emit(crdt.setProps(selected,{opacity:s.opacity<1?1:0.45})); });
+addAction('Thick','Cycle stroke width',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
+  if(s) emit(crdt.setProps(selected,{strokeWidth:s.strokeWidth>=7?2:s.strokeWidth+2})); });

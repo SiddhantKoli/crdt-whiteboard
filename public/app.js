@@ -285,3 +285,8 @@ function download(name, text, type='application/json') {
   a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click();
 }
 addAction('Export JSON','Download CRDT state',()=>download('board.crdt.json',crdt.serialize()));
+
+addAction('Export SVG','Download SVG',()=>{
+  const clone=svg.cloneNode(true); clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  download('board.svg',new XMLSerializer().serializeToString(clone),'image/svg+xml');
+});

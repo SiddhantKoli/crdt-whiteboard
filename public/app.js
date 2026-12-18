@@ -334,3 +334,11 @@ let snap=false;
 addAction('Snap','Toggle snap to 28px grid',function(){ snap=!snap;
   this.textContent=snap?'Snap on':'Snap'; });
 const _pos=pos;
+
+addEventListener('keydown',(e)=>{
+  if(e.key==='Escape'){ selected=null; render(); }
+  const step=e.shiftKey?10:1; const s=crdt.snapshot().find(i=>i.id===selected);
+  if(!s) return;
+  const d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
+  if(d){ e.preventDefault(); emit(crdt.move(selected,s.x+d[0],s.y+d[1])); }
+});

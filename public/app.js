@@ -177,7 +177,7 @@ $('#deleteBtn').onclick = () => {
 };
 addEventListener('keydown', (e) => {
   if (e.key === 'Delete' || e.key === 'Backspace') $('#deleteBtn').click();
-  const map = { v: 'select', r: 'rect', o: 'ellipse', l: 'line', t: 'text', p: 'pen' };
+  const map = { v: 'select', r: 'rect', o: 'ellipse', l: 'line', t: 'text', p: 'pen', s: 'sticky', a: 'arrow', c: 'comment' };
   if (map[e.key.toLowerCase()]) setTool(map[e.key.toLowerCase()]);
 });
 

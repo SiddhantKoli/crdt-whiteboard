@@ -132,3 +132,11 @@ test('duplicate copies fields and stroke points with offset', () => {
   assert.equal(a.snapshot().length, 2);
   assert.equal(a.snapshot()[1].points[0].x, 10);
 });
+
+test('clearBoard tombstones everything and converges', () => {
+  const a = new WhiteboardCRDT('alice'), b = new WhiteboardCRDT('bob');
+  const o = a.addElement('rect', {}); b.apply(o);
+  a.clearBoard().forEach((op) => b.apply(op));
+  assert.equal(b.snapshot().length, 0);
+  assert.equal(a.canonical(), b.canonical());
+});

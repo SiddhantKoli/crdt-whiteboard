@@ -93,6 +93,9 @@ class WhiteboardCRDT {
   resize(id, w, h) { return this.setProps(id, { w, h }); }
   setText(id, text) { return this.setProps(id, { text }); }
   setColor(id, color) { return this.setProps(id, { color }); }
+  clearBoard() {
+    return this.snapshot().map((e) => this.deleteElement(e.id));
+  }
   duplicateElement(id, dx = 24, dy = 24) {
     const src = this.snapshot().find((e) => e.id === id);
     if (!src) return null;

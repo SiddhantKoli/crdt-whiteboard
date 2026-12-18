@@ -447,3 +447,13 @@ addAction('👏','Send a reaction',()=>{
   setTimeout(()=>burst.remove(),1300);
   if(online) ws.send(JSON.stringify({type:'presence',cursor:null,selection:selected,reaction:'👏'}));
 });
+
+const minimap=document.createElement('canvas');
+minimap.width=180; minimap.height=110;
+minimap.style.cssText='position:absolute;right:16px;bottom:16px;background:rgba(255,255,255,.9);border:1px solid #e6e8f0;border-radius:12px';
+document.querySelector('#stage').appendChild(minimap);
+setInterval(()=>{
+  const ctx=minimap.getContext('2d'); ctx.clearRect(0,0,180,110);
+  for(const s of crdt.snapshot()){ ctx.fillStyle=s.color;
+    ctx.fillRect(s.x/8,s.y/8,Math.max(3,Math.abs(s.w)/8),Math.max(3,Math.abs(s.h)/8)); }
+},500);

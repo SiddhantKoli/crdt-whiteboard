@@ -1,9 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
   <title id="title">CRDT Whiteboard</title>
-  <desc id="desc">A pink cursor and a blue cursor facing each other, forming a heart in the negative space between them.</desc>
+  <desc id="desc">A hot magenta cursor and an electric blue cursor facing each other, forming a heart in the negative space between them. Subtle paper grain is clipped inside the arrows.</desc>
   <defs>
     <path id="cursor" d="M452 238Q486 238 482 282L474 356C438 326 389 343 382 397C376 452 414 511 454 552L428 665Q420 695 394 672L322 574L218 742Q202 768 174 751L132 724Q108 708 124 680L242 512L128 474Q96 462 122 438Z"/>
+    <clipPath id="arrows-only">
+      <use href="#cursor"/>
+      <use href="#cursor" transform="translate(1000 0) scale(-1 1)"/>
+    </clipPath>
+    <!-- Paper/page grain: sparse light and dark fibres, kept inside the arrows
+         by the clip above so the background stays fully transparent. The
+         frequencies are large enough to read as texture at hero size and to
+         disappear cleanly at favicon size. -->
+    <filter id="paper-light" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.038 0.052" numOctaves="3" seed="17" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.85 0.85 0.85 0 -1.28"/>
+    </filter>
+    <filter id="paper-dark" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.055 0.04" numOctaves="3" seed="41" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.08  0 0 0 0 0.02  0 0 0 0 0.16  0.8 0.8 0.8 0 -1.22"/>
+    </filter>
   </defs>
-  <use href="#cursor" fill="#f43f7f" stroke="#f43f7f" stroke-width="18" stroke-linejoin="round"/>
-  <use href="#cursor" fill="#0783c7" stroke="#0783c7" stroke-width="18" stroke-linejoin="round" transform="translate(1000 0) scale(-1 1)"/>
+  <use href="#cursor" fill="#ff0fa3" stroke="#ff0fa3" stroke-width="18" stroke-linejoin="round"/>
+  <use href="#cursor" fill="#007dff" stroke="#007dff" stroke-width="18" stroke-linejoin="round" transform="translate(1000 0) scale(-1 1)"/>
+  <g clip-path="url(#arrows-only)">
+    <rect width="1000" height="1000" filter="url(#paper-light)" opacity="0.20"/>
+    <rect width="1000" height="1000" filter="url(#paper-dark)" opacity="0.16"/>
+  </g>
 </svg>

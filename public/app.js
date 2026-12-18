@@ -254,3 +254,15 @@ window.__board = { crdt, me, emit, connect,
   get online() { return online; }, get queueLength() { return queue.length; } };
 
 renderPeers(); renderStatus(); connect();
+
+/* ---------- header actions helper ---------- */
+function addAction(label, title, fn) {
+  const b = document.createElement('button');
+  b.textContent = label; b.title = title; b.onclick = fn;
+  document.querySelector('#actions').appendChild(b);
+  return b;
+}
+function showPanel(html) {
+  const p = document.querySelector('#panel');
+  p.innerHTML = html; p.classList.remove('hidden');
+}

@@ -370,3 +370,18 @@ addAction('Stats','Board statistics',()=>{
     ' · '+crdt.seenOps.size+' ops seen · '+queue.length+' queued</p><ul>'+
     Object.entries(byKind).map(([k,v])=>`<li>${k}: ${v}</li>`).join('')+'</ul>');
 });
+
+addAction('Template','Insert flowchart template',()=>{
+  const a=crdt.addElement('rect',{x:220,y:140,w:200,h:90,color:'#7c3aed',fill:'#7c3aed22',text:'Start',z:1}); emit(a);
+  const b=crdt.addElement('rect',{x:220,y:320,w:200,h:90,color:'#0891b2',fill:'#0891b222',text:'Process',z:2}); emit(b);
+  emit(crdt.addElement('arrow',{x:320,y:230,x2:320,y2:320,color:'#14161f',z:3}));
+  emit(crdt.addElement('text',{x:245,y:195,text:'Start',color:'#14161f',z:4}));
+  emit(crdt.addElement('text',{x:235,y:375,text:'Process',color:'#14161f',z:5}));
+});
+addAction('Retro','Insert retro template',()=>{
+  [['Went well',180,'#16a34a'],['To improve',440,'#ea580c'],['Actions',700,'#2563eb']]
+  .forEach(([label,x,color])=>{
+    emit(crdt.addElement('sticky',{x,y:150,w:220,h:260,text:label,color,z:1}));
+    emit(crdt.addElement('text',{x:x+16,y:190,text:label,color:'#14161f',z:2}));
+  });
+});

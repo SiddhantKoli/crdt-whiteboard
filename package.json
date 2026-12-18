@@ -1,0 +1,15 @@
+{
+  "name": "crdt-whiteboard",
+  "version": "0.1.0",
+  "description": "Collaborative whiteboard on a from-scratch CRDT: offline edits merge, live cursors, no Yjs/Automerge.",
+  "type": "commonjs",
+  "main": "src/crdt.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/",
+    "screenshot": "node scripts/screenshot.js"
+  },
+  "license": "MIT",
+  "dependencies": { "ws": "^8.18.0" },
+  "devDependencies": { "playwright-core": "^1.49.0" }
+}

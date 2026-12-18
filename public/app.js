@@ -323,3 +323,9 @@ addAction('Grid','Toggle dot grid',()=>{ gridOn=!gridOn;
   svg.querySelector('rect').setAttribute('fill',gridOn?'url(#dots)':'transparent'); });
 
 addAction('Dark','Toggle dark mode',()=>document.body.classList.toggle('dark'));
+
+let zoom=1;
+function applyZoom(){ shapesG.setAttribute('transform',`scale(${zoom})`);
+  cursorsG.setAttribute('transform',`scale(${zoom})`); }
+addAction('Zoom +','Zoom in',()=>{ zoom=Math.min(2.5,zoom*1.2); applyZoom(); });
+addAction('Zoom -','Zoom out',()=>{ zoom=Math.max(0.4,zoom/1.2); applyZoom(); });

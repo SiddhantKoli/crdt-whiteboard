@@ -311,3 +311,9 @@ addAction('Share','Copy room link',async()=>{
   const url=location.origin+location.pathname+'?room='+encodeURIComponent(room);
   try{ await navigator.clipboard.writeText(url); }catch(e){ prompt('Room link:',url); }
 });
+
+addAction('Rename','Change display name',()=>{
+  const name=prompt('Your name:',me.name); if(!name) return;
+  me.name=name; renderPeers();
+  if(online) ws.send(JSON.stringify({type:'presence',cursor:null,selection:selected}));
+});

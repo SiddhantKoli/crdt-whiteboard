@@ -458,3 +458,21 @@ setInterval(()=>{
   for(const s of crdt.snapshot()){ ctx.fillStyle=s.color;
     ctx.fillRect(s.x/8,s.y/8,Math.max(3,Math.abs(s.w)/8),Math.max(3,Math.abs(s.h)/8)); }
 },500);
+
+const multiSel=new Set();
+svg.addEventListener('pointerdown',(e)=>{
+  const id=e.target.dataset&&e.target.dataset.id;
+  if(e.shiftKey&&id){ multiSel.has(id)?multiSel.delete(id):multiSel.add(id); }
+},true);
+addAction('Align L','Align multi-selected (shift-click) left',()=>{
+  const items=crdt.snapshot().filter(s=>multiSel.has(s.id));
+  if(items.length<2) return;
+  const minX=Math.min(...items.map(s=>s.x));
+  items.forEach(s=>emit(crdt.move(s.id,minX,s.y)));
+});
+addAction('Align T','Align multi-selected top',()=>{
+  const items=crdt.snapshot().filter(s=>multiSel.has(s.id));
+  if(items.length<2) return;
+  const minY=Math.min(...items.map(s=>s.y));
+  items.forEach(s=>emit(crdt.move(s.id,s.x,minY)));
+});

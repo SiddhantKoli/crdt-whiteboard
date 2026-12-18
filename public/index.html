@@ -14,7 +14,7 @@
     <span class="tag">from-scratch CRDT · no Yjs</span></div>
   <div class="right">
     <div id="peers" title="People here"></div>
-    <span id="status" class="pill online">● live</span>
+    <span id="status" class="pill online" role="status" aria-live="polite">● live</span>
     <span id="actions"></span>
     <button id="offlineBtn" class="ghost">Go offline</button>
   </div>
@@ -37,7 +37,7 @@
 </nav>
 
 <main id="stage">
-  <svg id="board" width="100%" height="100%">
+  <svg id="board" width="100%" height="100%" role="application" aria-label="Collaborative whiteboard canvas">
     <defs>
       <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
         <circle cx="1.5" cy="1.5" r="1.5" fill="#d8dbe3"/>

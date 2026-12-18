@@ -494,3 +494,11 @@ addAction('Export PNG','Download PNG',()=>{
   img.src='data:image/svg+xml;charset=utf-8,'+
     encodeURIComponent(new XMLSerializer().serializeToString(clone));
 });
+
+const opHistory=[];
+const _emit=emit;
+emit=function(op){ opHistory.unshift(op.type+' '+(op.kind||'')+' '+op.id.split(':').slice(0,2).join(':'));
+  if(opHistory.length>30) opHistory.pop(); _emit(op); };
+addAction('History','Recent local ops',()=>{
+  showPanel('<h3>Recent ops</h3><ul>'+(opHistory.map(h=>`<li>${h}</li>`).join('')||'<li>none yet</li>')+'</ul>');
+});

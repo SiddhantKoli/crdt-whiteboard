@@ -58,3 +58,10 @@ body.dark .ghost, body.dark #actions button { background: #1b1d29; color: #f2f3f
   #toolbar { left: 8px; } .tag, #hint { display: none; }
   header { padding: 0 10px; } .brand { font-size: 14px; }
 }
+header { height: auto; min-height: 56px; gap: 14px; padding-top: 8px; padding-bottom: 8px; }
+.brand { white-space: nowrap; }
+.right { min-width: 0; }
+#actions { flex-wrap: nowrap; overflow-x: auto; max-width: 46vw; padding-bottom: 2px;
+  scrollbar-width: thin; }
+#actions button { white-space: nowrap; flex: 0 0 auto; }
+.pill { white-space: nowrap; }

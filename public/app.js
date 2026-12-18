@@ -392,3 +392,7 @@ addAction('Demo','Seed demo shapes',()=>{
   emit(crdt.addElement('arrow',{x:580,y:240,x2:760,y2:240,color:'#0891b2',z:3}));
   emit(crdt.addElement('sticky',{x:780,y:160,w:190,h:150,text:'merge me',color:'#f59e0b',z:4}));
 });
+
+addAction('Clear','Delete everything (tombstones)',()=>{
+  if(confirm('Clear the whole board for everyone?')) crdt.clearBoard().forEach(emit);
+});

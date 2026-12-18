@@ -148,3 +148,21 @@ test('serialize/deserialize round-trips canonical state', () => {
   const b = WhiteboardCRDT.deserialize('bob', a.serialize());
   assert.equal(b.canonical(), a.canonical());
 });
+
+test('duplicate of missing element returns null; restore undeletes', () => {
+  const a = new WhiteboardCRDT('alice');
+  assert.equal(a.duplicateElement('el:nope:1'), null);
+  const o = a.addElement('rect', {});
+  a.deleteElement(o.id); assert.equal(a.snapshot().length, 0);
+  a.restoreElement(o.id); assert.equal(a.snapshot().length, 1);
+});
+
+test('lamport clock advances past remote stamps', () => {
+  const a = new WhiteboardCRDT('alice'), b = new WhiteboardCRDT('bob');
+  for (let i = 0; i < 5; i++) b.addElement('rect', {});
+  const op = b.addElement('rect', {});
+  a.apply(op);
+  assert.ok(a.clock >= op.stamp.clock);
+  const mine = a.addElement('rect', {});
+  assert.ok(mine.stamp.clock > op.stamp.clock);
+});

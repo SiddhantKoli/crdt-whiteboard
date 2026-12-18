@@ -61,8 +61,46 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(full).pipe(res);
 });
 
-/** room -> { ops: [], clients: Set<ws> } */
+/** room -> { ops: [], clients: Set<ws>, presenceColors, presenceConnections } */
 const rooms = new Map();
+
+/* Presence colours are assigned by the server, per room, in join order:
+   the first person is always hot pink and the second electric blue —
+   the two logo cursors. Later joiners get the next distinct palette
+   colour; beyond the palette we generate hues by golden-angle steps so
+   colours stay distinct no matter how many people join. A colour is
+   held for as long as that peer id is present in the room (duplicate
+   tabs / reconnects of the same id keep it), and freed only when their
+   last connection leaves, so nobody's cursor changes colour mid-room
+   and two people never share one. */
+const PRESENCE_COLORS = [
+  '#ff0fa3', // 1st person — hot pink
+  '#007dff', // 2nd person — electric blue
+  '#00a651', '#f59e0b', '#7c3aed', '#00a3a3',
+  '#e11d48', '#65a30d', '#9333ea', '#0ea5e9',
+  '#b45309', '#15803d',
+];
+function hslToHex(h, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0]
+    : h < 180 ? [0, c, x] : h < 240 ? [0, x, c]
+    : h < 300 ? [x, 0, c] : [c, 0, x];
+  return '#' + [r, g, b]
+    .map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0'))
+    .join('');
+}
+function choosePresenceColor(usedColors) {
+  const used = new Set([...usedColors].map((c) => String(c).toLowerCase()));
+  for (const color of PRESENCE_COLORS) {
+    if (!used.has(color)) return color;
+  }
+  for (let i = 0; ; i += 1) {
+    const color = hslToHex((140 + i * 137.508) % 360, 0.75, 0.45);
+    if (!used.has(color)) return color;
+  }
+}
 const DATA_DIR = path.join(__dirname, '.data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const BLOCKLIST_FILE = path.join(DATA_DIR, 'moderation-blocklist.json');
@@ -99,7 +137,13 @@ function loadRoom(name) {
   } catch { return []; }
 }
 function room(name) {
-  if (!rooms.has(name)) rooms.set(name, { ops: loadRoom(name), clients: new Set() });
+  if (!rooms.has(name)) {
+    rooms.set(name, {
+      ops: loadRoom(name), clients: new Set(),
+      presenceColors: new Map(),      // peerId -> assigned colour
+      presenceConnections: new Map(), // peerId -> open connection count
+    });
+  }
   return rooms.get(name);
 }
 
@@ -153,11 +197,12 @@ function isValidOp(op, rawLength) {
 }
 function sanitizePeer(params) {
   const clean = (v, max) => String(v || '').replace(/[<>&"']/g, '').slice(0, max);
-  const color = params.get('color') || '';
   return {
     id: clean(params.get('id'), 64) || Math.random().toString(36).slice(2),
     name: clean(params.get('name'), 40) || 'Guest',
-    color: /^#[0-9a-f]{6}$/i.test(color) ? color : '#7c3aed',
+    // Colour is server-assigned per room (see PRESENCE_COLORS); any
+    // client-supplied colour is ignored so join order decides it.
+    color: PRESENCE_COLORS[0],
   };
 }
 const MAX_OPS_PER_ROOM = 50000;
@@ -167,10 +212,29 @@ wss.on('connection', (ws, req) => {
   const roomName = String(params.get('room') || 'main').slice(0, 80);
   const r = room(roomName);
   ws.peer = sanitizePeer(params);
+  // Stable per-room colour: reuse this peer id's colour if they are
+  // already present (second tab / reconnect), otherwise take the
+  // lowest free slot — pink first, then blue, then the palette.
+  if (!r.presenceColors.has(ws.peer.id)) {
+    r.presenceColors.set(ws.peer.id,
+      choosePresenceColor(r.presenceColors.values()));
+  }
+  ws.peer.color = r.presenceColors.get(ws.peer.id);
+  r.presenceConnections.set(ws.peer.id,
+    (r.presenceConnections.get(ws.peer.id) || 0) + 1);
   ws.bucket = { tokens: 240, last: Date.now() }; // op rate limit
   ws.presenceAt = 0;
   r.clients.add(ws);
   ws.send(JSON.stringify({ type: 'sync', ops: r.ops }));
+  // Tell the joiner their own assigned colour, and who is already here
+  // (with their colours) — previously a joiner only learned about
+  // existing peers when those peers next moved their cursor.
+  ws.send(JSON.stringify({ type: 'presence-self', peer: ws.peer }));
+  const roster = new Map();
+  for (const c of r.clients) {
+    if (c !== ws && c.peer.id !== ws.peer.id) roster.set(c.peer.id, c.peer);
+  }
+  ws.send(JSON.stringify({ type: 'presence-roster', peers: [...roster.values()] }));
   broadcast(r, ws, { type: 'presence-join', peer: ws.peer });
 
   ws.on('message', (raw) => {
@@ -207,6 +271,15 @@ wss.on('connection', (ws, req) => {
   });
   ws.on('close', () => {
     r.clients.delete(ws);
+    const remaining = (r.presenceConnections.get(ws.peer.id) || 1) - 1;
+    if (remaining > 0) {
+      // Same person still present in another tab: keep their colour
+      // reserved and don't tell the room they left.
+      r.presenceConnections.set(ws.peer.id, remaining);
+      return;
+    }
+    r.presenceConnections.delete(ws.peer.id);
+    r.presenceColors.delete(ws.peer.id); // slot frees for the next joiner
     broadcast(r, ws, { type: 'presence-leave', peer: ws.peer });
   });
 });
@@ -290,4 +363,5 @@ if (require.main === module) {
     process.on(sig, () => server.close(() => process.exit(0)));
   }
 }
-module.exports = { isValidOp, sanitizePeer, server, rooms, blockedAssetHashes };
+module.exports = { isValidOp, sanitizePeer, server, rooms, blockedAssetHashes,
+  PRESENCE_COLORS, choosePresenceColor };

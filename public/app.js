@@ -306,3 +306,8 @@ try{ const saved=localStorage.getItem(LS_KEY);
   if(saved){ const doc=WhiteboardCRDT.deserialize(me.id,saved);
     crdt.elements=doc.elements; crdt.clock=doc.clock; render(); } }catch(e){}
 setInterval(()=>{ try{localStorage.setItem(LS_KEY,crdt.serialize());}catch(e){} },2000);
+
+addAction('Share','Copy room link',async()=>{
+  const url=location.origin+location.pathname+'?room='+encodeURIComponent(room);
+  try{ await navigator.clipboard.writeText(url); }catch(e){ prompt('Room link:',url); }
+});

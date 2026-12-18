@@ -46,7 +46,7 @@ function connect() {
     else if (msg.type === 'presence-join') { peers.set(msg.peer.id, msg.peer); renderPeers(); }
     else if (msg.type === 'presence-leave') { peers.delete(msg.peer.id); renderPeers(); renderCursors(); }
     else if (msg.type === 'presence') {
-      peers.set(msg.peer.id, { ...msg.peer, cursor: msg.cursor, selection: msg.selection });
+      peers.set(msg.peer.id, { ...msg.peer, cursor: msg.cursor, selection: msg.selection, seenAt: Date.now() });
       renderPeers(); renderCursors();
     }
   };
@@ -139,7 +139,7 @@ function renderCursors() {
         width: Math.abs(s.w) + 12, height: Math.abs(s.h) + 12, rx: 16,
         fill: 'none', stroke: p.color, 'stroke-width': 2, 'stroke-dasharray': '7 6' }));
     }
-    if (!p.cursor) continue;
+    if (!p.cursor || (p.seenAt && Date.now() - p.seenAt > 8000)) continue;
     const g = el('g', { transform: `translate(${p.cursor.x},${p.cursor.y})` });
     g.appendChild(el('path', { d: 'M0,0 L0,18 L5,13 L8,20 L11,18 L8,12 L14,12 Z',
       fill: p.color, stroke: '#fff', 'stroke-width': 1.5 }));
@@ -505,3 +505,5 @@ addAction('History','Recent local ops',()=>{
 
 setInterval(()=>{ if(online) $('#status').textContent=
   '● live · '+crdt.snapshot().length+' elements · '+(peers.size+1)+' here'; },1000);
+
+setInterval(()=>{ renderCursors(); },4000);

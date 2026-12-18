@@ -111,3 +111,21 @@ test('sticker ops accept catalog ids and reject artwork URLs', () => {
     ...sticker.props, packId: '../space',
   } }, 300), false);
 });
+
+test('moderation policy disables public unreviewed sharing; report removes by hash', async () => {
+  const policy = await (await fetch(base + '/moderation/policy')).json();
+  assert.equal(policy.customPacks, 'private-by-default');
+  assert.equal(policy.publicSharing, 'disabled-for-unreviewed-uploads');
+  const bad = await fetch(base + '/moderation/report', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ assetHash: 'nope', reason: 'copyright' }),
+  });
+  assert.equal(bad.status, 400);
+  const hash = 'a'.repeat(64);
+  const res = await fetch(base + '/moderation/report', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ assetHash: hash, reason: 'copyright', room: 'test-room', elementId: 'el:x:1' }),
+  });
+  assert.equal(res.status, 202);
+  assert.equal((await res.json()).status, 'removed-pending-review');
+});

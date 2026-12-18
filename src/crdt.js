@@ -164,7 +164,8 @@ class WhiteboardCRDT {
         strokeWidth: get('strokeWidth', 3), fontSize: get('fontSize', 26),
         locked: get('locked', false),
         stickerId: get('stickerId', ''), packId: get('packId', ''),
-        alt: get('alt', ''),
+        alt: get('alt', ''), assetData: get('assetData', ''),
+        assetHash: get('assetHash', ''),
       };
       if (el.kind === 'stroke') {
         item.points = [...el.points.values()]

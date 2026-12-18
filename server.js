@@ -10,6 +10,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
+const crypto = require('crypto');
+const { LIMITS: CUSTOM_LIMITS, isValidAssetData } = require('./public/custom-stickers');
 
 const PORT = process.env.PORT || 4173;
 const PUBLIC = path.join(__dirname, 'public');
@@ -29,7 +31,20 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json', ...SECURITY_HEADERS });
     return res.end(JSON.stringify({ ok: true, rooms: rooms.size }));
   }
-  let file = new URL(req.url, 'http://x').pathname;
+  const pathname = new URL(req.url, 'http://x').pathname;
+  if (pathname === '/moderation/policy' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json', ...SECURITY_HEADERS });
+    return res.end(JSON.stringify({
+      customPacks: 'private-by-default',
+      publicSharing: 'disabled-for-unreviewed-uploads',
+      limits: CUSTOM_LIMITS,
+      reportEndpoint: '/moderation/report',
+    }));
+  }
+  if (pathname === '/moderation/report' && req.method === 'POST') {
+    return handleModerationReport(req, res);
+  }
+  let file = pathname;
   if (file === '/') file = '/index.html';
   if (file === '/crdt.js') file = '/../src/crdt.js';
   const full = path.normalize(path.join(PUBLIC, file));
@@ -50,6 +65,20 @@ const server = http.createServer((req, res) => {
 const rooms = new Map();
 const DATA_DIR = path.join(__dirname, '.data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
+const BLOCKLIST_FILE = path.join(DATA_DIR, 'moderation-blocklist.json');
+const REPORTS_FILE = path.join(DATA_DIR, 'moderation-reports.json');
+function loadJson(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
+}
+const blockedAssetHashes = new Set(loadJson(BLOCKLIST_FILE, []));
+const moderationReports = loadJson(REPORTS_FILE, []);
+function saveJsonAtomic(file, value) {
+  const tmp = file + '.tmp';
+  fs.writeFile(tmp, JSON.stringify(value), (err) => {
+    if (!err) fs.rename(tmp, file, () => {});
+  });
+}
+const reportBuckets = new Map();
 const persistTimers = new Map();
 function persist(name, r) {
   // Debounce + write-temp-then-rename: a crash mid-write must not
@@ -76,7 +105,7 @@ function room(name) {
 
 const PROP_KEYS = new Set(['x', 'y', 'w', 'h', 'x2', 'y2', 'text', 'color', 'fill',
   'z', 'rotation', 'opacity', 'strokeWidth', 'fontSize', 'locked', 'deleted',
-  'stickerId', 'packId', 'alt']);
+  'stickerId', 'packId', 'alt', 'assetData', 'assetHash']);
 const CATALOG_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function isValidProps(props) {
   if (!props || typeof props !== 'object' || Array.isArray(props)) return false;
@@ -91,11 +120,15 @@ function isValidProps(props) {
     if ((k === 'stickerId' || k === 'packId') &&
         (typeof v !== 'string' || v.length > 80 || !CATALOG_ID.test(v))) return false;
     if (k === 'alt' && (typeof v !== 'string' || v.length > 120)) return false;
+    if (k === 'assetData' && !isValidAssetData(v)) return false;
+    if (k === 'assetHash' && (typeof v !== 'string' || !/^[a-f0-9]{64}$/.test(v))) return false;
   }
   return true;
 }
 function isValidOp(op, rawLength) {
-  if (!op || rawLength >= 65536) return false;
+  if (!op) return false;
+  const hasAsset = !!(op.props && op.props.assetData);
+  if (rawLength >= (hasAsset ? CUSTOM_LIMITS.maxAssetDataChars + 65536 : 65536)) return false;
   if (typeof op.opId !== 'string' || op.opId.length > 128) return false;
   if (typeof op.id !== 'string' || op.id.length > 128) return false;
   if (!['add', 'set', 'points'].includes(op.type)) return false;
@@ -108,7 +141,15 @@ function isValidOp(op, rawLength) {
   }
   if (op.kind && !['rect', 'ellipse', 'line', 'arrow', 'text', 'sticky', 'comment', 'stroke', 'sticker']
     .includes(op.kind)) return false;
-  return isValidProps(op.props);
+  if (!isValidProps(op.props)) return false;
+  if (op.props && op.props.assetData) {
+    if (op.kind !== 'sticker' || !op.props.assetHash) return false;
+    if (blockedAssetHashes.has(op.props.assetHash)) return false;
+    const base64 = op.props.assetData.slice(op.props.assetData.indexOf(',') + 1);
+    const digest = crypto.createHash('sha256').update(Buffer.from(base64, 'base64')).digest('hex');
+    if (digest !== op.props.assetHash) return false;
+  }
+  return true;
 }
 function sanitizePeer(params) {
   const clean = (v, max) => String(v || '').replace(/[<>&"']/g, '').slice(0, max);
@@ -120,7 +161,7 @@ function sanitizePeer(params) {
   };
 }
 const MAX_OPS_PER_ROOM = 50000;
-const wss = new WebSocketServer({ server, maxPayload: 65536 });
+const wss = new WebSocketServer({ server, maxPayload: CUSTOM_LIMITS.maxAssetDataChars + 65536 });
 wss.on('connection', (ws, req) => {
   const params = new URL(req.url, 'http://x').searchParams;
   const roomName = String(params.get('room') || 'main').slice(0, 80);
@@ -143,8 +184,9 @@ wss.on('connection', (ws, req) => {
       const now = Date.now();
       ws.bucket.tokens = Math.min(240, ws.bucket.tokens + (now - ws.bucket.last) / 1000 * 90);
       ws.bucket.last = now;
-      if (ws.bucket.tokens < 1) return;
-      ws.bucket.tokens -= 1;
+      const cost = msg.op && msg.op.props && msg.op.props.assetData ? 30 : 1;
+      if (ws.bucket.tokens < cost) return;
+      ws.bucket.tokens -= cost;
     }
     if (msg.type === 'op' && isValidOp(msg.op, raw.length)) {
       if (!r.ops.some((o) => o.opId === msg.op.opId)) {
@@ -169,6 +211,67 @@ wss.on('connection', (ws, req) => {
   });
 });
 
+async function notifyModerationHook(report) {
+  const url = process.env.MODERATION_WEBHOOK_URL;
+  if (!url) return false;
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      // Metadata only: the hook never receives the uploaded image bytes.
+      body: JSON.stringify({ type: 'sticker-report', ...report }),
+      signal: AbortSignal.timeout(3000),
+    });
+    return res.ok;
+  } catch { return false; }
+}
+function handleModerationReport(req, res) {
+  const ip = req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const bucket = reportBuckets.get(ip) || { tokens: 10, last: now };
+  bucket.tokens = Math.min(10, bucket.tokens + (now - bucket.last) / 60000 * 10);
+  bucket.last = now;
+  if (bucket.tokens < 1) {
+    reportBuckets.set(ip, bucket);
+    res.writeHead(429, { 'Content-Type': 'application/json', ...SECURITY_HEADERS });
+    return res.end(JSON.stringify({ ok: false, error: 'rate-limited' }));
+  }
+  bucket.tokens -= 1;
+  reportBuckets.set(ip, bucket);
+  let body = '';
+  req.on('data', (chunk) => {
+    body += chunk;
+    if (body.length > 16384) req.destroy();
+  });
+  req.on('end', async () => {
+    let msg; try { msg = JSON.parse(body); } catch { msg = null; }
+    const reasons = ['copyright', 'abuse', 'sexual-content', 'violence', 'spam', 'other'];
+    if (!msg || !/^[a-f0-9]{64}$/.test(msg.assetHash || '') || !reasons.includes(msg.reason)) {
+      res.writeHead(400, { 'Content-Type': 'application/json', ...SECURITY_HEADERS });
+      return res.end(JSON.stringify({ ok: false, error: 'invalid-report' }));
+    }
+    const report = {
+      id: crypto.randomUUID(),
+      assetHash: msg.assetHash,
+      reason: msg.reason,
+      room: String(msg.room || '').slice(0, 80),
+      elementId: String(msg.elementId || '').slice(0, 128),
+      createdAt: new Date().toISOString(),
+      status: 'removed-pending-review',
+    };
+    moderationReports.push(report);
+    if (moderationReports.length > 5000) moderationReports.splice(0, moderationReports.length - 5000);
+    blockedAssetHashes.add(report.assetHash);
+    saveJsonAtomic(REPORTS_FILE, moderationReports);
+    saveJsonAtomic(BLOCKLIST_FILE, [...blockedAssetHashes]);
+    const r = rooms.get(report.room);
+    if (r) broadcast(r, null, { type: 'moderation-remove', assetHash: report.assetHash });
+    const hookDelivered = await notifyModerationHook(report);
+    res.writeHead(202, { 'Content-Type': 'application/json', ...SECURITY_HEADERS });
+    res.end(JSON.stringify({ ok: true, status: report.status, hookDelivered }));
+  });
+}
+
 function broadcast(r, except, msg) {
   const data = JSON.stringify(msg);
   for (const c of r.clients) if (c !== except && c.readyState === 1) c.send(data);
@@ -187,4 +290,4 @@ if (require.main === module) {
     process.on(sig, () => server.close(() => process.exit(0)));
   }
 }
-module.exports = { isValidOp, sanitizePeer, server, rooms };
+module.exports = { isValidOp, sanitizePeer, server, rooms, blockedAssetHashes };

@@ -502,3 +502,6 @@ emit=function(op){ opHistory.unshift(op.type+' '+(op.kind||'')+' '+op.id.split('
 addAction('History','Recent local ops',()=>{
   showPanel('<h3>Recent ops</h3><ul>'+(opHistory.map(h=>`<li>${h}</li>`).join('')||'<li>none yet</li>')+'</ul>');
 });
+
+setInterval(()=>{ if(online) $('#status').textContent=
+  '● live · '+crdt.snapshot().length+' elements · '+(peers.size+1)+' here'; },1000);

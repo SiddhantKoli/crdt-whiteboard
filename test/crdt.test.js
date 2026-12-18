@@ -140,3 +140,11 @@ test('clearBoard tombstones everything and converges', () => {
   assert.equal(b.snapshot().length, 0);
   assert.equal(a.canonical(), b.canonical());
 });
+
+test('serialize/deserialize round-trips canonical state', () => {
+  const a = new WhiteboardCRDT('alice');
+  const o = a.addElement('text', { text: 'persist me' });
+  a.addPoints(o.id, [{ x: 1, y: 2, seq: 0 }]);
+  const b = WhiteboardCRDT.deserialize('bob', a.serialize());
+  assert.equal(b.canonical(), a.canonical());
+});

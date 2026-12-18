@@ -171,6 +171,17 @@ class WhiteboardCRDT {
     return out;
   }
 
+  serialize() { return this.canonical(); }
+  static deserialize(actorId, json) {
+    const doc = new WhiteboardCRDT(actorId);
+    for (const el of JSON.parse(json)) {
+      const e = doc._ensure(el.id, el.kind);
+      e.fields = el.fields;
+      for (const p of el.points) e.points.set(p.pid, p);
+      for (const f of Object.values(el.fields)) doc.clock = Math.max(doc.clock, f.clock);
+    }
+    return doc;
+  }
   /** Deterministic serialisation for convergence checks. */
   canonical() {
     const els = [...this.elements.values()]

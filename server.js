@@ -16,10 +16,11 @@ const PUBLIC = path.join(__dirname, 'public');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 
 const server = http.createServer((req, res) => {
-  let file = req.url === '/' ? '/index.html' : req.url.split('?')[0];
+  let file = new URL(req.url, 'http://x').pathname;
+  if (file === '/') file = '/index.html';
   if (file === '/crdt.js') file = '/../src/crdt.js';
   const full = path.normalize(path.join(PUBLIC, file));
-  if (!full.startsWith(__dirname) || !fs.existsSync(full)) {
+  if (!full.startsWith(__dirname) || !fs.existsSync(full) || !fs.statSync(full).isFile()) {
     res.writeHead(404); return res.end('not found');
   }
   res.writeHead(200, { 'Content-Type': MIME[path.extname(full)] || 'text/plain' });

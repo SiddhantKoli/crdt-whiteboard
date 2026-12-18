@@ -100,6 +100,6 @@ setInterval(() => {
   for (const r of rooms.values()) for (const c of r.clients) {
     if (c.readyState === 1) c.ping();
   }
-}, 30000);
+}, 30000).unref();
 
 module.exports = { isValidOp };

@@ -1,0 +1,115 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { WhiteboardCRDT } = require('../src/crdt');
+
+function shuffled(arr, seed) {
+  const a = [...arr]; let s = seed;
+  for (let i = a.length - 1; i > 0; i--) {
+    s = (s * 1103515245 + 12345) % 2147483648;
+    const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+test('concurrent edits to different fields both survive', () => {
+  const a = new WhiteboardCRDT('alice'), b = new WhiteboardCRDT('bob');
+  const add = a.addElement('rect', { x: 0, y: 0, text: 'hi' });
+  b.apply(add);
+  const move = a.move(add.id, 50, 60);          // alice moves
+  const recolor = b.setColor(add.id, '#ff0000'); // bob recolours, concurrently
+  a.apply(recolor); b.apply(move);
+  assert.equal(a.canonical(), b.canonical());
+  const [el] = a.snapshot();
+  assert.equal(el.x, 50); assert.equal(el.color, '#ff0000');
+});
+
+test('concurrent writes to same field resolve deterministically', () => {
+  const a = new WhiteboardCRDT('alice'), b = new WhiteboardCRDT('bob');
+  const add = a.addElement('text', { text: 'start' }); b.apply(add);
+  const o1 = a.setText(add.id, 'alice version');
+  const o2 = b.setText(add.id, 'bob version');
+  a.apply(o2); b.apply(o1);
+  assert.equal(a.canonical(), b.canonical());
+  assert.equal(a.snapshot()[0].text, b.snapshot()[0].text);
+});
+
+test('delete racing a move converges (tombstone, no resurrection flip-flop)', () => {
+  const a = new WhiteboardCRDT('alice'), b = new WhiteboardCRDT('bob');
+  const add = a.addElement('ellipse', { x: 1, y: 2 }); b.apply(add);
+  const del = a.deleteElement(add.id);
+  const move = b.move(add.id, 99, 99);
+  a.apply(move); b.apply(del);
+  assert.equal(a.canonical(), b.canonical());
+  assert.equal(a.snapshot().length, 0);
+});
+
+test('stroke points from two offline authors union', () => {
+  const a = new WhiteboardCRDT('alice'), b = new WhiteboardCRDT('bob');
+  const add = a.addElement('stroke', { color: '#000' }); b.apply(add);
+  const p1 = a.addPoints(add.id, [{ x: 0, y: 0, seq: 1 }, { x: 1, y: 1, seq: 2 }]);
+  const p2 = b.addPoints(add.id, [{ x: 2, y: 2, seq: 3 }]);
+  a.apply(p2); b.apply(p1);
+  assert.equal(a.canonical(), b.canonical());
+  assert.equal(a.snapshot()[0].points.length, 3);
+});
+
+test('apply is idempotent (duplicate delivery is a no-op)', () => {
+  const a = new WhiteboardCRDT('alice'), b = new WhiteboardCRDT('bob');
+  const add = a.addElement('rect', { x: 5 });
+  assert.equal(b.apply(add), true);
+  assert.equal(b.apply(add), false);
+  assert.equal(b.snapshot().length, 1);
+});
+
+test('property: random concurrent ops converge under any delivery order', () => {
+  for (let seed = 1; seed <= 25; seed++) {
+    const actors = ['alice', 'bob', 'carol'].map((n) => new WhiteboardCRDT(n));
+    const ops = [];
+    let s = seed * 7919;
+    const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+    const ids = [];
+    for (let i = 0; i < 120; i++) {
+      const actor = actors[Math.floor(rnd() * 3)];
+      const r = rnd();
+      if (r < 0.35 || ids.length === 0) {
+        const kind = ['rect', 'ellipse', 'text', 'stroke'][Math.floor(rnd() * 4)];
+        const op = actor.addElement(kind, { x: rnd() * 500, y: rnd() * 500, text: `t${i}` });
+        ids.push(op.id); ops.push(op);
+      } else {
+        const id = ids[Math.floor(rnd() * ids.length)];
+        if (r < 0.55) ops.push(actor.move(id, rnd() * 500, rnd() * 500));
+        else if (r < 0.7) ops.push(actor.setText(id, `edit-${seed}-${i}`));
+        else if (r < 0.8) ops.push(actor.setColor(id, `#${Math.floor(rnd() * 0xffffff).toString(16)}`));
+        else if (r < 0.9) ops.push(actor.addPoints(id, [{ x: rnd() * 9, y: rnd() * 9, seq: i }]));
+        else ops.push(actor.deleteElement(id));
+      }
+    }
+    // Three fresh replicas receive every op in different shuffled orders,
+    // with duplicates sprinkled in.
+    const replicas = ['r1', 'r2', 'r3'].map((n) => new WhiteboardCRDT(n));
+    replicas.forEach((rep, idx) => {
+      const delivery = shuffled(ops, seed * 31 + idx);
+      for (const op of delivery) { rep.apply(op); if (idx === 0) rep.apply(op); }
+    });
+    assert.equal(replicas[0].canonical(), replicas[1].canonical(), `seed ${seed} r1!=r2`);
+    assert.equal(replicas[1].canonical(), replicas[2].canonical(), `seed ${seed} r2!=r3`);
+    // And the original authors converge after exchanging everything.
+    for (const actor of actors) for (const op of ops) actor.apply(op);
+    assert.equal(actors[0].canonical(), replicas[0].canonical(), `seed ${seed} author!=replica`);
+  }
+});
+
+test('offline queue replay: edits made apart merge on reconnect', () => {
+  const a = new WhiteboardCRDT('alice'), b = new WhiteboardCRDT('bob');
+  const shared = a.addElement('rect', { x: 0, y: 0, text: 'shared' });
+  b.apply(shared);
+  // Both go offline and keep working.
+  const aOps = [a.move(shared.id, 10, 10), a.addElement('text', { text: 'alice offline' })];
+  const bOps = [b.setColor(shared.id, '#00aa00'), b.addElement('ellipse', { x: 3, y: 4 })];
+  // Reconnect: exchange queued ops.
+  bOps.forEach((op) => a.apply(op));
+  aOps.forEach((op) => b.apply(op));
+  assert.equal(a.canonical(), b.canonical());
+  assert.equal(a.snapshot().length, 3);
+});

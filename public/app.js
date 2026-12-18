@@ -16,6 +16,7 @@ const room = params.get('room') || 'main';
 const crdt = new WhiteboardCRDT(me.id);
 
 let ws = null, online = false, queue = [], tool = 'select', ink = '#7c3aed', manualOffline = false;
+let reconnectAttempt = 0, reconnectTimer = null;
 let selected = null, drag = null, peers = new Map();
 
 const $ = (s) => document.querySelector(s);
@@ -29,17 +30,31 @@ const el = (tag, attrs = {}) => {
 
 /* ---------- networking ---------- */
 function connect() {
-  ws = new WebSocket(`ws://${location.host}/?room=${room}&id=${me.id}` +
+  clearTimeout(reconnectTimer);
+  renderStatus('connecting');
+  // Render (and any HTTPS host) requires wss:// — ws:// is blocked as
+  // mixed content, which would silently kill sync in production.
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  ws = new WebSocket(`${proto}//${location.host}/?room=${encodeURIComponent(room)}&id=${encodeURIComponent(me.id)}` +
     `&name=${encodeURIComponent(me.name)}&color=${encodeURIComponent(me.color)}`);
   ws.onopen = () => {
-    online = true; renderStatus();
+    online = true; reconnectAttempt = 0; renderStatus();
     const pending = queue; queue = [];
     ws.send(JSON.stringify({ type: 'hello', seen: [...crdt.seenOps] }));
     pending.forEach((op) => ws.send(JSON.stringify({ type: 'op', op })));
     renderStatus();
   };
-  ws.onclose = () => { online = false; renderStatus();
-    if (!manualOffline) setTimeout(connect, 1500); };
+  ws.onclose = () => {
+    online = false; renderStatus();
+    if (!manualOffline) {
+      // Exponential backoff with jitter: a restarting Render dyno should
+      // not get hammered by every open tab at the same instant.
+      const delay = Math.min(15000, 600 * 2 ** reconnectAttempt) + Math.random() * 400;
+      reconnectAttempt += 1;
+      reconnectTimer = setTimeout(connect, delay);
+    }
+  };
+  ws.onerror = () => { try { ws.close(); } catch (e) {} };
   ws.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.type === 'sync') { msg.ops.forEach((op) => crdt.apply(op)); render(); }
@@ -59,13 +74,27 @@ function sendOp(op) {
 function emit(op) { render(); sendOp(op); }
 
 $('#offlineBtn').onclick = () => {
-  if (online) { manualOffline = true; ws.close(); $('#offlineBtn').textContent = 'Reconnect'; }
-  else { manualOffline = false; connect(); $('#offlineBtn').textContent = 'Go offline'; }
+  if (!manualOffline) {
+    manualOffline = true; clearTimeout(reconnectTimer);
+    if (ws) ws.close();
+    online = false; renderStatus();
+    $('#offlineBtn').textContent = 'Reconnect';
+    $('#offlineBtn').setAttribute('aria-pressed', 'true');
+  } else {
+    manualOffline = false; reconnectAttempt = 0; connect();
+    $('#offlineBtn').textContent = 'Go offline';
+    $('#offlineBtn').setAttribute('aria-pressed', 'false');
+  }
 };
-function renderStatus() {
+function renderStatus(state) {
   const pill = $('#status');
-  pill.textContent = online ? 'live' : 'offline — edits queue locally';
-  pill.className = 'pill ' + (online ? 'online' : 'offline');
+  if (state === 'connecting' && !online) {
+    pill.textContent = manualOffline ? 'offline — edits queue locally' : 'connecting…';
+    pill.className = 'pill ' + (manualOffline ? 'offline' : 'connecting');
+  } else {
+    pill.textContent = online ? 'live' : 'offline — edits queue locally';
+    pill.className = 'pill ' + (online ? 'online' : 'offline');
+  }
   const q = $('#queue');
   q.classList.toggle('hidden', queue.length === 0);
   q.textContent = `${queue.length} op${queue.length === 1 ? '' : 's'} queued — will merge on reconnect`;

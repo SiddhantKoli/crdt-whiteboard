@@ -82,6 +82,9 @@ header {
 }
 .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .pill.online { background: var(--success-bg); color: var(--success-fg); border-color: transparent; }
+.pill.connecting { color: var(--muted-foreground); }
+.pill.connecting::before { animation: pill-pulse 1s ease-in-out infinite; }
+@keyframes pill-pulse { 50% { opacity: .25; } }
 .pill.offline { background: var(--danger-bg); color: var(--destructive); border-color: transparent; }
 
 .btn {

@@ -72,6 +72,28 @@ function sendOp(op) {
   else { queue.push(op); renderStatus(); }
 }
 function emit(op) { render(); sendOp(op); }
+/* Dragging fires pointermove ~60-120x/sec; broadcasting an op for each
+   floods the relay and every peer's render loop. Throttle drag ops to
+   ~30/sec and always flush the final position on pointerup, so the
+   resting state is exact. Local replica already applied the op inside
+   the CRDT call, so local feedback stays at full frame rate. */
+let lastDragEmit = 0, pendingDragOp = null, dragTimer = null;
+function emitDrag(op) {
+  render();
+  const now = performance.now();
+  if (now - lastDragEmit >= 33) {
+    lastDragEmit = now; pendingDragOp = null; sendOp(op); return;
+  }
+  pendingDragOp = op;
+  clearTimeout(dragTimer);
+  dragTimer = setTimeout(() => {
+    if (pendingDragOp) { lastDragEmit = performance.now(); sendOp(pendingDragOp); pendingDragOp = null; }
+  }, 34);
+}
+function flushDrag() {
+  clearTimeout(dragTimer);
+  if (pendingDragOp) { sendOp(pendingDragOp); pendingDragOp = null; }
+}
 
 $('#offlineBtn').onclick = () => {
   if (!manualOffline) {
@@ -106,9 +128,25 @@ function renderPeers() {
 }
 
 /* ---------- rendering ---------- */
+/* Ops can arrive in bursts (sync replay, a peer dragging). Coalesce all
+   renders into one animation frame and cache the snapshot so pointer
+   handlers don't re-sort the whole board on every mousemove. */
+let renderQueued = false, snapshotCache = null, boardDirty = true;
+function snapshot() {
+  if (!snapshotCache) snapshotCache = crdt.snapshot();
+  return snapshotCache;
+}
+function getEl(id) { return snapshot().find((i) => i.id === id); }
 function render() {
+  snapshotCache = null; boardDirty = true;
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => { renderQueued = false; renderBoard(); });
+}
+function renderBoard() {
+  minimapDirty = true;
   shapesG.innerHTML = '';
-  for (const s of crdt.snapshot()) {
+  for (const s of snapshot()) {
     let node;
     const common = { class: 'shape' + (s.id === selected ? ' selected' : ''), 'data-id': s.id };
     if (s.kind === 'rect') {
@@ -164,7 +202,7 @@ function renderCursors() {
   cursorsG.innerHTML = '';
   for (const p of peers.values()) {
     if (p.selection) {
-      const s = crdt.snapshot().find((i) => i.id === p.selection);
+      const s = getEl(p.selection);
       if (s) cursorsG.appendChild(el('rect', { x: s.x - 6, y: s.y - 6,
         width: Math.abs(s.w) + 12, height: Math.abs(s.h) + 12, rx: 16,
         fill: 'none', stroke: p.color, 'stroke-width': 2, 'stroke-dasharray': '7 6' }));
@@ -202,7 +240,7 @@ function setTool(t) {
   svg.classList.toggle('selecting', t === 'select');
 }
 $('#deleteBtn').onclick = () => {
-  const s = crdt.snapshot().find((i) => i.id === selected);
+  const s = getEl(selected);
   if (selected && !(s && s.locked)) { emit(crdt.deleteElement(selected)); selected = null; }
 };
 addEventListener('keydown', (e) => {
@@ -216,29 +254,36 @@ let lastPresence = 0;
 svg.addEventListener('pointermove', (e) => {
   const p = pos(e);
   const now = Date.now();
-  if (online && now - lastPresence > 40) {
+  if (online && now - lastPresence > 50) {
     lastPresence = now;
     ws.send(JSON.stringify({ type: 'presence', cursor: p, selection: selected }));
   }
   if (!drag) return;
   if (drag.mode === 'create') {
     const w = p.x - drag.start.x, h = p.y - drag.start.y;
-    if (drag.kind === 'line' || drag.kind === 'arrow') emit(crdt.setProps(drag.id, { x2: p.x, y2: p.y }));
-    else emit(crdt.setProps(drag.id, {
+    if (drag.kind === 'line' || drag.kind === 'arrow') emitDrag(crdt.setProps(drag.id, { x2: p.x, y2: p.y }));
+    else emitDrag(crdt.setProps(drag.id, {
       x: Math.min(drag.start.x, p.x), y: Math.min(drag.start.y, p.y),
       w: Math.abs(w), h: Math.abs(h) }));
   } else if (drag.mode === 'move') {
-    const s = crdt.snapshot().find((i) => i.id === drag.id);
+    const s = getEl(drag.id);
     if (s && s.kind === 'line') {
-      emit(crdt.setProps(drag.id, {
+      emitDrag(crdt.setProps(drag.id, {
         x: drag.orig.x + p.x - drag.start.x, y: drag.orig.y + p.y - drag.start.y,
         x2: drag.orig.x2 + p.x - drag.start.x, y2: drag.orig.y2 + p.y - drag.start.y }));
     } else if (s) {
-      emit(crdt.move(drag.id, drag.orig.x + p.x - drag.start.x, drag.orig.y + p.y - drag.start.y));
+      emitDrag(crdt.move(drag.id, drag.orig.x + p.x - drag.start.x, drag.orig.y + p.y - drag.start.y));
     }
   } else if (drag.mode === 'pen') {
+    const last = drag.lastPoint;
+    if (last && Math.hypot(p.x - last.x, p.y - last.y) < 2) return;
+    drag.lastPoint = p;
     drag.seq += 1;
-    emit(crdt.addPoints(drag.id, [{ x: p.x, y: p.y, seq: drag.seq }]));
+    drag.pendingPoints.push({ x: p.x, y: p.y, seq: drag.seq });
+    if (drag.pendingPoints.length >= 6) {
+      emitDrag(crdt.addPoints(drag.id, drag.pendingPoints));
+      drag.pendingPoints = [];
+    } else render();
   }
 });
 svg.addEventListener('pointerdown', (e) => {
@@ -247,7 +292,7 @@ svg.addEventListener('pointerdown', (e) => {
   if (tool === 'select') {
     selected = hitId || null; render();
     if (hitId) {
-      const s = crdt.snapshot().find((i) => i.id === hitId);
+      const s = getEl(hitId);
       if (s && s.locked) return;
       drag = { mode: 'move', id: hitId, start: p, orig: { ...s } };
     }
@@ -266,7 +311,7 @@ svg.addEventListener('pointerdown', (e) => {
   if (tool === 'pen') {
     const op = crdt.addElement('stroke', { color: ink, z: Date.now() % 100000 });
     emit(op);
-    drag = { mode: 'pen', id: op.id, seq: 0 };
+    drag = { mode: 'pen', id: op.id, seq: 0, pendingPoints: [], lastPoint: p };
     emit(crdt.addPoints(op.id, [{ x: p.x, y: p.y, seq: 0 }]));
     return;
   }
@@ -277,11 +322,17 @@ svg.addEventListener('pointerdown', (e) => {
   selected = op.id;
   drag = { mode: 'create', kind: tool, id: op.id, start: p };
 });
-addEventListener('pointerup', () => { drag = null; });
+addEventListener('pointerup', () => {
+  if (drag && drag.mode === 'pen' && drag.pendingPoints.length) {
+    emit(crdt.addPoints(drag.id, drag.pendingPoints));
+  }
+  flushDrag(); drag = null;
+});
+addEventListener('pointercancel', () => { flushDrag(); drag = null; });
 svg.addEventListener('dblclick', (e) => {
   const id = e.target.dataset && e.target.dataset.id;
   if (!id) return;
-  const s = crdt.snapshot().find((i) => i.id === id);
+  const s = getEl(id);
   const text = prompt('Edit text:', s.text || '');
   if (text != null) emit(crdt.setText(id, text));
 });
@@ -350,14 +401,14 @@ function showPanel(html) {
 addAction('Duplicate','Duplicate selected',()=>{ if(selected) crdt.duplicateElement(selected).forEach(emit); });
 addAction('Bring to front','Bring to front',()=>{ if(selected) emit(crdt.bringForward(selected)); });
 addAction('Send to back','Send to back',()=>{ if(selected) emit(crdt.sendBackward(selected)); });
-addAction('Lock','Toggle lock',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
+addAction('Lock','Toggle lock',()=>{ const s=getEl(selected);
   if(s) emit(crdt.setProps(selected,{locked:!s.locked})); });
 
-addAction('Rotate','Rotate selected 15 degrees',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
+addAction('Rotate','Rotate selected 15 degrees',()=>{ const s=getEl(selected);
   if(s) emit(crdt.setProps(selected,{rotation:(s.rotation+15)%360})); });
-addAction('Fade','Toggle opacity',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
+addAction('Fade','Toggle opacity',()=>{ const s=getEl(selected);
   if(s) emit(crdt.setProps(selected,{opacity:s.opacity<1?1:0.45})); });
-addAction('Stroke width','Cycle stroke width',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
+addAction('Stroke width','Cycle stroke width',()=>{ const s=getEl(selected);
   if(s) emit(crdt.setProps(selected,{strokeWidth:s.strokeWidth>=7?2:s.strokeWidth+2})); });
 
 function download(name, text, type='application/json') {
@@ -385,7 +436,9 @@ const LS_KEY='crdt-whiteboard:'+room;
 try{ const saved=localStorage.getItem(LS_KEY);
   if(saved){ const doc=WhiteboardCRDT.deserialize(me.id,saved);
     crdt.elements=doc.elements; crdt.clock=doc.clock; render(); } }catch(e){}
-setInterval(()=>{ try{localStorage.setItem(LS_KEY,crdt.serialize());}catch(e){} },2000);
+setInterval(()=>{ if(!boardDirty) return; boardDirty=false;
+  try{localStorage.setItem(LS_KEY,crdt.serialize());}catch(e){} },2000);
+addEventListener('beforeunload',()=>{ try{localStorage.setItem(LS_KEY,crdt.serialize());}catch(e){} });
 
 addAction('Share room link','Copy room link',async()=>{
   const url=location.origin+location.pathname+'?room='+encodeURIComponent(room);
@@ -417,7 +470,7 @@ const _pos=pos;
 
 addEventListener('keydown',(e)=>{
   if(e.key==='Escape'){ selected=null; render(); }
-  const step=e.shiftKey?10:1; const s=crdt.snapshot().find(i=>i.id===selected);
+  const step=e.shiftKey?10:1; const s=getEl(selected);
   if(!s) return;
   const d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
   if(d){ e.preventDefault(); emit(crdt.move(selected,s.x+d[0],s.y+d[1])); }
@@ -479,7 +532,7 @@ addAction('Clear board','Delete everything (tombstones)',()=>{
 
 /* Undo/redo via inverse field writes (still plain CRDT ops). */
 const undoStack=[], redoStack=[];
-function snapshotFields(id){ const s=crdt.snapshot().find(i=>i.id===id); return s?{...s}:null; }
+function snapshotFields(id){ const s=getEl(id); return s?{...s}:null; }
 addAction('Undo','Undo last selection change',()=>{
   const item=undoStack.pop(); if(!item) return;
   redoStack.push({id:item.id,fields:snapshotFields(item.id)});
@@ -499,17 +552,17 @@ svg.addEventListener('pointerdown',()=>{ if(selected)
 const handle=el('rect',{width:14,height:14,rx:3,fill:'#7c3aed',stroke:'#fff','stroke-width':2,style:'cursor:nwse-resize'});
 svg.appendChild(handle);
 setInterval(()=>{
-  const s=crdt.snapshot().find(i=>i.id===selected);
+  const s=getEl(selected);
   if(!s||s.kind==='stroke'||s.kind==='text'){ handle.setAttribute('display','none'); return; }
   handle.removeAttribute('display');
   handle.setAttribute('x',s.x+Math.abs(s.w)-7); handle.setAttribute('y',s.y+Math.abs(s.h)-7);
 },120);
 handle.addEventListener('pointerdown',(e)=>{ e.stopPropagation();
-  const s=crdt.snapshot().find(i=>i.id===selected); if(!s) return;
+  const s=getEl(selected); if(!s) return;
   drag={mode:'resize',id:selected,start:pos(e),orig:{...s}}; });
 svg.addEventListener('pointermove',(e)=>{
   if(drag&&drag.mode==='resize'){ const p=pos(e);
-    emit(crdt.resize(drag.id,Math.max(20,drag.orig.w+p.x-drag.start.x),
+    emitDrag(crdt.resize(drag.id,Math.max(20,drag.orig.w+p.x-drag.start.x),
       Math.max(20,drag.orig.h+p.y-drag.start.y))); }
 });
 
@@ -526,7 +579,8 @@ const minimap=document.createElement('canvas');
 minimap.width=180; minimap.height=110;
 minimap.className='minimap'; minimap.setAttribute('aria-hidden','true');
 document.querySelector('#stage').appendChild(minimap);
-setInterval(()=>{
+let minimapDirty=true;
+setInterval(()=>{ if(!minimapDirty) return; minimapDirty=false;
   const ctx=minimap.getContext('2d'); ctx.clearRect(0,0,180,110);
   for(const s of crdt.snapshot()){
     if(s.kind==='text'||s.kind==='comment') continue;
@@ -556,9 +610,9 @@ addAction('Align top','Align multi-selected top',()=>{
   items.forEach(s=>emit(crdt.move(s.id,s.x,minY)));
 });
 
-addAction('Text larger','Bigger text',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
+addAction('Text larger','Bigger text',()=>{ const s=getEl(selected);
   if(s) emit(crdt.setProps(selected,{fontSize:Math.min(72,s.fontSize+4)})); });
-addAction('Text smaller','Smaller text',()=>{ const s=crdt.snapshot().find(i=>i.id===selected);
+addAction('Text smaller','Smaller text',()=>{ const s=getEl(selected);
   if(s) emit(crdt.setProps(selected,{fontSize:Math.max(10,s.fontSize-4)})); });
 
 addAction('Export PNG','Download PNG',()=>{

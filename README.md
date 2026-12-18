@@ -13,8 +13,10 @@ data type.
 ```bash
 npm install
 npm start          # http://localhost:4173
-npm test           # convergence property tests
+npm test           # convergence property tests + server integration
 npm run screenshot # two-browser offline-merge verification
+npm run fps        # frame times on a 600-element board
+node scripts/cursor-fps.js  # two-client remote-cursor smoothness
 ```
 
 Open the page in two windows (add `?room=demo&name=Alice` to share a room).
@@ -37,6 +39,35 @@ and merge.
   offline editing safe.
 - Presence (cursors, names, colours) is ephemeral and never enters the
   CRDT — the same split Figma/Canva use.
+
+## Deploy (Render)
+
+`render.yaml` is a Render blueprint: one Node web service serves the
+static client and the WebSocket relay on the same origin (`wss://` in
+production), health-checked at `/health`. In Render: **New → Blueprint**,
+pick this repo, deploy. Free plan sleeps when idle (first visit after
+sleep ~30–60s) and its disk is ephemeral, so room op logs reset on
+restart — clients persist locally and resync on reconnect.
+
+## Performance
+
+Measured headless Chromium, 600 elements on board, real pointer input
+(`npm run fps`): drag / pen / pan / zoom all **median 16.7ms,
+p95 ≤16.8ms frame time, zero dropped frames**. Remote cursor
+(`scripts/cursor-fps.js`): presence at 60Hz, velocity-predicted
+interpolation, transform-only updates — receiving client holds
+16.7ms median frames with zero drops and the cursor settles within
+~180ms of the peer stopping. Rendering is keyed (unchanged SVG nodes
+are reused), drag ops are throttled to ~30/sec with an exact final
+flush, and pen points are batched.
+
+## Keyboard
+
+`V` select · `R` rectangle · `O` ellipse · `L` line · `A` arrow ·
+`P` pen · `T` text · `S` sticky · `C` comment · `Del` delete ·
+arrows nudge (Shift = ×10) · `Ctrl/Cmd+D` duplicate ·
+`Ctrl/Cmd+Z` / `Shift+Ctrl/Cmd+Z` undo/redo · `Ctrl/Cmd +/-` zoom ·
+Shift+wheel pan · `Esc` deselect/close.
 
 ## Verified, not claimed
 

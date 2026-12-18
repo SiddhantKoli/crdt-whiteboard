@@ -728,10 +728,11 @@ addAction('Retro template','Insert retro template',()=>{
 });
 
 addAction('Seed demo shapes','Seed demo shapes',()=>{
-  emit(crdt.addElement('ellipse',{x:300,y:160,w:260,h:160,color:'#e11d48',fill:'#e11d4822',z:1}));
-  emit(crdt.addElement('text',{x:340,y:250,text:'CRDT demo',color:'#14161f',z:2}));
-  emit(crdt.addElement('arrow',{x:580,y:240,x2:760,y2:240,color:'#0891b2',z:3}));
-  emit(crdt.addElement('sticky',{x:780,y:160,w:190,h:150,text:'merge me',color:'#f59e0b',z:4}));
+  const cx=Math.max(90,Math.min(420,innerWidth/2-150));
+  emit(crdt.addElement('ellipse',{x:cx,y:150,w:260,h:160,color:'#e11d48',fill:'#e11d4822',z:1}));
+  emit(crdt.addElement('text',{x:cx+40,y:240,text:'CRDT demo',color:'#14161f',z:2}));
+  emit(crdt.addElement('arrow',{x:cx+280,y:230,x2:cx+430,y2:230,color:'#0891b2',z:3}));
+  emit(crdt.addElement('sticky',{x:Math.min(cx+450,Math.max(70,innerWidth-230)),y:340,w:190,h:150,text:'merge me',color:'#f59e0b',z:4}));
 });
 
 addAction('Clear board','Delete everything (tombstones)',()=>{

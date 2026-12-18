@@ -270,6 +270,10 @@ header {
 @media (max-width: 760px) {
   body { height: 100dvh; }
   .brand-name { display: none; }
+  header { gap: 7px; }
+  .right { gap: 7px; min-width: 0; }
+  .pill { max-width: 92px; }
+  #offlineBtn { padding: 0 9px; }
   #shareBtn { padding: 0 11px; }
   /* Toolbar becomes a bottom bar: vertical rail eats drawing width. */
   #toolbar {

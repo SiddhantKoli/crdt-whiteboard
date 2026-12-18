@@ -438,3 +438,12 @@ svg.addEventListener('pointermove',(e)=>{
     emit(crdt.resize(drag.id,Math.max(20,drag.orig.w+p.x-drag.start.x),
       Math.max(20,drag.orig.h+p.y-drag.start.y))); }
 });
+
+addAction('👏','Send a reaction',()=>{
+  const burst=document.createElement('div');
+  burst.textContent='👏'; burst.style.cssText='position:absolute;right:24px;bottom:70px;font-size:44px;transition:all 1.2s;pointer-events:none';
+  document.querySelector('#stage').appendChild(burst);
+  requestAnimationFrame(()=>{ burst.style.transform='translateY(-90px) scale(1.5)'; burst.style.opacity='0'; });
+  setTimeout(()=>burst.remove(),1300);
+  if(online) ws.send(JSON.stringify({type:'presence',cursor:null,selection:selected,reaction:'👏'}));
+});

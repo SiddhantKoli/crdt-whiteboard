@@ -34,6 +34,7 @@ function connect() {
   ws.onopen = () => {
     online = true; renderStatus();
     const pending = queue; queue = [];
+    ws.send(JSON.stringify({ type: 'hello', seen: [...crdt.seenOps] }));
     pending.forEach((op) => ws.send(JSON.stringify({ type: 'op', op })));
     renderStatus();
   };

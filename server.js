@@ -72,6 +72,10 @@ wss.on('connection', (ws, req) => {
         r.ops.push(msg.op); persist(params.get('room') || 'main', r);
       }
       broadcast(r, ws, { type: 'op', op: msg.op });
+    } else if (msg.type === 'hello' && Array.isArray(msg.seen)) {
+      const seen = new Set(msg.seen);
+      ws.send(JSON.stringify({ type: 'sync',
+        ops: r.ops.filter((o) => !seen.has(o.opId)) }));
     } else if (msg.type === 'presence') {
       broadcast(r, ws, { type: 'presence', peer: ws.peer, cursor: msg.cursor, selection: msg.selection });
     }

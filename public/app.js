@@ -164,7 +164,10 @@ function setTool(t) {
     b.classList.toggle('active', b.dataset.tool === t));
   svg.classList.toggle('selecting', t === 'select');
 }
-$('#deleteBtn').onclick = () => { if (selected) { emit(crdt.deleteElement(selected)); selected = null; } };
+$('#deleteBtn').onclick = () => {
+  const s = crdt.snapshot().find((i) => i.id === selected);
+  if (selected && !(s && s.locked)) { emit(crdt.deleteElement(selected)); selected = null; }
+};
 addEventListener('keydown', (e) => {
   if (e.key === 'Delete' || e.key === 'Backspace') $('#deleteBtn').click();
   const map = { v: 'select', r: 'rect', o: 'ellipse', l: 'line', t: 'text', p: 'pen' };
@@ -208,6 +211,7 @@ svg.addEventListener('pointerdown', (e) => {
     selected = hitId || null; render();
     if (hitId) {
       const s = crdt.snapshot().find((i) => i.id === hitId);
+      if (s && s.locked) return;
       drag = { mode: 'move', id: hitId, start: p, orig: { ...s } };
     }
     return;

@@ -26,7 +26,7 @@ function trailDot(ageMs, lifeMs = 1400) {
   const t = Math.max(0, Math.min(1, ageMs / Math.max(1, lifeMs)));
   return {
     alpha: (1 - t) * (1 - t),          // ease-out fade, like real light
-    radius: 3 + t * 15,                 // glow blooms as it fades
+    radius: 4.5 + t * 20,                 // glow blooms as it fades
     alive: t < 1,
   };
 }

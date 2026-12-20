@@ -142,7 +142,20 @@ shows a convergence fingerprint (same fingerprint = same board);
 (paper/midnight/sunset/forest/neon/candy); **🧬 Drawing DNA** panel
 with stroke distance, author shares and a copyable card. All
 render-only/local-only, behind `?encore=0`, reduced-motion safe.
+**Playground 🎪** — **🌠 Light painting**: the board goes dark, strokes
+glow, and fast drawing leaves fading neon light trails (slow stays your
+ink); **🧲 Gravity drop / Fling**: stickers and sticky notes fall,
+bounce, spin and settle on your screen only — press *Keep them there*
+to commit the new positions for everyone as ordinary CRDT moves, or
+*Put them back* and nothing ever happened; **🎵 Audio brushes**: draw
+music (height = pentatonic pitch, speed = loudness, x = stereo pan,
+opt-in sound) and **🎶 Play my drawing** hears your strokes as a
+left-to-right melody; **📱 Pocket mode**: a big one-thumb bar
+(draw/select/colour/stickers/play) for phones, with haptics. Behind
+`?playground=0`; reduced-motion and low-quality safe.
 See ROADMAP.md / CHANGELOG.md / DEMO.md.
+![Light painting: neon glow strokes on a dark board](screenshot-lightpainting.png)
+![Gravity drop: stickers settled, keep-or-put-back](screenshot-gravity.png)
 ![Encore: neon mood, ghosts, Drawing DNA](screenshot-encore.png)
 ![Kaleidoscope + reactions](screenshot-studio.png)
 

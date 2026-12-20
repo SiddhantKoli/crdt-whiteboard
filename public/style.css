@@ -618,3 +618,43 @@ kbd { background: var(--muted); border: 1px solid var(--border); border-bottom-w
 .mood-row { flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { .magic-spark { animation: none; } }
 .no-transitions, .no-transitions * { transition: none !important; }
+
+/* Playground: light painting, physics, pocket mode (render/local only) */
+body.light-painting #stage { background: #050510; }
+body.light-painting #board { background: radial-gradient(120% 90% at 50% 40%, #10102a 0%, #050510 70%); }
+body.light-painting #dots circle { fill: #23234d; }
+body.light-painting #shapes .shape {
+  filter: drop-shadow(0 0 6px rgba(255,15,163,.55)) drop-shadow(0 0 16px rgba(0,125,255,.45));
+}
+body.light-painting.pg-low #shapes .shape { filter: drop-shadow(0 0 4px rgba(255,15,163,.5)); }
+.light-dot { mix-blend-mode: screen; }
+.physics-body { transform-box: fill-box; transform-origin: center; will-change: transform; }
+#pocketBar {
+  position: absolute; left: 10px; right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40;
+  display: flex; gap: 6px; padding: 8px;
+  border-radius: 24px; background: color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+}
+#pocketBar.hidden { display: none; }
+#pocketBar button {
+  flex: 1; min-height: 52px; border: 0; border-radius: 16px; cursor: pointer;
+  background: var(--accent); color: var(--foreground);
+  font: inherit; font-size: 20px; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+}
+#pocketBar button:active { transform: scale(.96); }
+#pocketBar button span { font-size: 10.5px; font-weight: 650; color: var(--muted-foreground); }
+#pocketBar #pocketInk { width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--border); display: block; }
+body.pocket header, body.pocket #toolbar, body.pocket #hint,
+body.pocket #zoombar, body.pocket #reactionBar { display: none !important; }
+body.pocket #brushDock { bottom: calc(104px + env(safe-area-inset-bottom));
+  max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; }
+body.pocket #presetBar, body.pocket .minimap { display: none !important; }
+body.pocket-no-labels #pocketBar button span { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #pocketBar button { transition: none; }
+  #pocketBar button:active { transform: none; }
+}

@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-20 — Playground (light / gravity / audio / pocket)
+- Light painting 🌠: dark board, glowing strokes, fading long-exposure
+  trails while drawing (fast = neon palette, slow = your ink;
+  render-only, no trail under reduced motion, capped on low quality).
+- Physics stickers 🧲: Gravity drop + Fling — stickers/sticky notes
+  fall, bounce off walls/floor (floor sits above the brush dock),
+  spin, settle readable and sleep. Render-only until "Keep them
+  there" commits final positions as ordinary CRDT move ops; "Put
+  them back" writes nothing. Deterministic sim, substepped so a
+  backgrounded tab cannot stretch the drop; reduced motion settles
+  instantly.
+- Audio brushes 🎵 (opt-in, created on tap): height = C-major
+  pentatonic pitch, speed = loudness, x = stereo pan; "Play my
+  drawing" 🎶 plays strokes left-to-right as a melody with rests.
+- Pocket mode 📱: one-thumb bottom bar (draw/select/colour-cycle/
+  stickers/play/exit, ≥52px targets, haptics), header/toolbar/
+  minimap hidden, labels dropped on very narrow screens.
+- Whole layer behind `?playground=0`. Tests 59/59;
+  `npm run screenshot:playground` proves trail render, gravity
+  settling with a frozen op log, keep-commit convergence
+  (matching fingerprints on two clients), audio notes, pocket bar
+  and the feature flag.
+
 ## 2026-12-20 — Encore (ghosts / merge viz / living / magic / moods / DNA)
 - Ghost collaborators 👻: past authors replayed as translucent hands
   tracing their real stroke paths from the op log (render-only, capped;

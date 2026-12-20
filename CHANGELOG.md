@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-20 — Together (jam / spectator / portal / remix / haptics)
+- Jam 🎸: 90-second drawing sprint with a prompt derived from
+  room + minute, so friends who start together get the same prompt
+  with no server state; countdown bar, final-10s pulse, finish
+  confetti + score of what the jam added. Local timer only.
+- Spectator 👀: watch-only mode (`?spectate=1` link too) — tools
+  hidden, board input swallowed so a spectator can never draw/move/
+  delete, view glides after peer cursors + newest elements
+  (jumps under reduced motion), one tap to join in.
+- Portal 🌀: pink/blue spinning rings (render-only, still under
+  reduced motion); teleporting the selected sticker/shape commits
+  one ordinary CRDT move preserving its offset — teleport again and
+  it lands exactly back home.
+- Remix 🌿: fork the current board into a new seeded room, link
+  copied; lineage remembered locally (bounded, cycle-safe) with a
+  family-tree panel that walks back to the original board.
+- Haptics 📳: one buzz vocabulary (tap/place/teleport/jam finish),
+  throttled draw ticks, persisted on/off toggle — off is truly off.
+- Whole layer behind `?together=0`. Tests 66/66;
+  `npm run screenshot:together` proves matching jam prompts on two
+  clients, portal teleport convergence, spectator drawing blocked
+  with a frozen op log, remix lineage/seed, haptics off, flag.
+
 ## 2026-12-20 — Playground (light / gravity / audio / pocket)
 - Light painting 🌠: dark board, glowing strokes, fading long-exposure
   trails while drawing (fast = neon palette, slow = your ink;

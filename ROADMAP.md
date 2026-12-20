@@ -43,8 +43,11 @@ Loop runs until 17:00 IST; feature freeze 16:30, then polish/README/deploy.
 - Playground iteration (shipped, see CHANGELOG): light painting 🌠,
   physics stickers 🧲 (gravity/fling, keep-or-put-back commit),
   audio brushes 🎵 + play-my-drawing 🎶, pocket mode 📱 with
-  haptics — `?playground=0` disables. Still deferred:
-  jam/spectator/portal rooms, remix family tree view.
+  haptics — `?playground=0` disables.
+- Together iteration (shipped, see CHANGELOG): jam 🎸 (same prompt
+  for friends starting together), spectator 👀 + watch-only links,
+  portal 🌀 teleport, remix 🌿 + family tree, haptics 📳 toggle —
+  `?together=0` disables. The wow list is now complete.
 
 ## Next (priority order)
 - Symmetry for shapes/text/stickers (currently strokes).

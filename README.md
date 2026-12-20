@@ -18,6 +18,8 @@ npm start          # http://localhost:4173
 npm test           # convergence property tests + server integration
 npm run screenshot # two-browser offline-merge verification
 npm run screenshot:stickers # packs + custom upload + report/remove proof
+npm run screenshot:brushes # designer brushes + dock + presenter proof
+npm run screenshot:animation # stop-motion onion skin + playback + export proof
 npm run fps        # frame times on a 600-element board
 node scripts/cursor-fps.js  # two-client remote-cursor smoothness
 ```
@@ -70,7 +72,8 @@ flush, and pen points are batched.
 ## Keyboard
 
 `V` select · `R` rectangle · `O` ellipse · `L` line · `A` arrow · `K` stickers ·
-`P` pen · `T` text · `S` sticky · `C` comment · `Del` delete ·
+`P` draw (designer brushes) · `E` stroke eraser · `[`/`]` brush size · `F` frame ·
+`T` text · `S` sticky · `C` comment · `Del` delete ·
 arrows nudge (Shift = ×10) · `Ctrl/Cmd+D` duplicate ·
 `Ctrl/Cmd+Z` / `Shift+Ctrl/Cmd+Z` undo/redo · `Ctrl/Cmd +/-` zoom ·
 Shift+wheel pan · `Esc` deselect/close.
@@ -106,7 +109,21 @@ Shift+wheel pan · `Esc` deselect/close.
 
 ## Features
 
-Shapes, sticky notes, arrows, comment pins, freehand strokes, text;
+**Designer brushes** (Apple Markup style floating glass dock): pencil,
+fountain pen, marker, paint brush, crayon and watercolor — each with its
+own size range, opacity, pressure curve, taper and grain. Real stylus
+pressure + tilt are used when present; mouse/touch pressure is simulated
+from speed so strokes taper naturally. Brush, size, opacity and per-point
+pressure live in the CRDT, so every replica (and offline merge) rebuilds
+the identical stroke. Stroke eraser included.
+**Frames + presenter**: labelled frames carry their contents when moved;
+present frame-by-frame with animated viewport moves, and followers can
+sync to the presenter's viewport live.
+**Stop-motion animation**: frames are animation frames — onion skin
+(previous/next frame ghosted), blank/duplicate frame, FPS playback
+overlay, WebM video export and PNG sprite-sheet export.
+Shapes, sticky notes, arrows, comment pins (with resolve + comments
+panel), text;
 16 built-in sticker packs (128 original transparent die-cut stickers:
 Christmas, 2000s/Y2K, Scrapbook, Anime-inspired, Gaming, Retro Tech,
 Space, Food, Nature, Music, School, Birthday, Halloween, Animals,
@@ -115,8 +132,9 @@ resize and rotate handles; private custom packs from multiple
 PNG/WebP/SVG uploads, persisted in IndexedDB and shared only when a
 sticker is placed in a room; move/resize/rotate/duplicate/lock/z-order;
 multi-select align; layers,
-search, stats, op history; templates; export JSON/SVG/PNG and import;
-dark mode, grid/snap, zoom/pan, minimap; localStorage persistence;
+search, stats, op history; templates (flowchart, retro, design sprint, mind map);
+export JSON/SVG/PNG/PDF and import;
+dark mode, grid/snap, zoom/pan, click-to-jump minimap with viewport box; localStorage persistence;
 room share links; server-side op-log persistence and validation.
 
 ## Custom sticker safeguards

@@ -393,3 +393,99 @@ header {
   .sticker-grid { grid-template-columns: repeat(4, 1fr); }
   .sticker-item img { width: 56px; height: 56px; }
 }
+
+/* ---------- designer brush dock (Apple Markup inspired) ---------- */
+#brushDock {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+  z-index: 16; display: flex; align-items: center; gap: 12px;
+  max-width: calc(100vw - 24px); padding: 10px 14px;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow-lg);
+  animation: dock-in .22s cubic-bezier(.2,.9,.3,1.2);
+}
+@keyframes dock-in { from { opacity: 0; transform: translate(-50%, 14px) scale(.97); } }
+body.drawing #hint { display: none; }
+#brushList { display: flex; gap: 4px; }
+.brush-btn {
+  width: 62px; padding: 6px 2px 4px; border: 0; border-radius: 14px;
+  background: transparent; cursor: pointer; color: var(--muted-foreground);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  transition: background .12s ease, color .12s ease, transform .12s ease;
+}
+.brush-btn svg { width: 44px; height: 22px; overflow: visible; }
+.brush-btn span { font-size: 9.5px; white-space: nowrap; font-weight: 650; letter-spacing: .01em; }
+.brush-btn:hover { background: var(--accent); color: var(--foreground); transform: translateY(-1px); }
+.brush-btn.active { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--shadow-md); }
+.dock-sep { width: 1px; align-self: stretch; background: var(--border); margin: 2px 0; }
+.dock-slider { display: flex; align-items: center; gap: 7px; font-size: 11.5px;
+  font-weight: 600; color: var(--muted-foreground); }
+.dock-slider input[type="range"] { width: 92px; accent-color: var(--primary); cursor: pointer; }
+.dock-slider output { min-width: 34px; color: var(--foreground); font-variant-numeric: tabular-nums; }
+#brushSizeDot { width: 8px; height: 8px; border-radius: 50%; background: var(--foreground);
+  flex: 0 0 auto; transition: width .1s ease, height .1s ease; }
+.dock-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  width: 54px; padding: 6px 2px 4px; border: 0; border-radius: 14px;
+  background: transparent; cursor: pointer; color: var(--muted-foreground);
+  font-size: 10px; font-weight: 650;
+}
+.dock-btn svg { width: 24px; height: 22px; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dock-btn:hover { background: var(--accent); color: var(--foreground); }
+.dock-btn.active { background: var(--destructive); color: #fff; }
+#brushPreview { width: 92px; flex: 0 0 auto; }
+#brushPreview svg { width: 92px; height: 28px; overflow: visible; display: block; }
+#brushPreviewPath { fill: none; stroke-linecap: round; }
+
+/* ---------- frames + presenter ---------- */
+.frame-label { font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+#presentBar {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 17;
+  display: flex; align-items: center; gap: 6px; padding: 7px 9px;
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow-lg);
+  font-size: 13px; font-weight: 600;
+}
+#presentBar button {
+  border: 0; background: transparent; cursor: pointer; color: var(--foreground);
+  height: 32px; min-width: 36px; padding: 0 10px; border-radius: 999px; font-size: 16px;
+}
+#presentBar button:hover { background: var(--accent); }
+#presentExit { font-size: 13px !important; font-weight: 650; }
+body.presenting #toolbar, body.presenting #hint, body.presenting .minimap { display: none; }
+
+/* Zoom sits left of the minimap instead of underneath it. */
+#zoombar { right: 14px; bottom: 138px; }
+.minimap { cursor: pointer; }
+@media (max-width: 900px) {
+  #brushPreview, .dock-label { display: none; }
+  .dock-slider input[type="range"] { width: 64px; }
+  .brush-btn { width: 50px; }
+}
+@media (max-width: 760px) {
+  #brushDock { bottom: calc(76px + env(safe-area-inset-bottom)); overflow-x: auto;
+    scrollbar-width: none; padding: 8px 10px; }
+  #brushDock::-webkit-scrollbar { display: none; }
+  #zoombar { right: 10px; }
+}
+
+/* ---------- stop-motion animation ---------- */
+#onion { pointer-events: none; }
+#playback {
+  position: absolute; inset: 0; z-index: 40; display: flex;
+  flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: rgba(9, 9, 11, .88); backdrop-filter: blur(6px); cursor: pointer;
+}
+#playbackCanvas {
+  max-width: min(94vw, 960px); max-height: 82vh; width: auto; height: auto;
+  background: #fff; border-radius: 14px; box-shadow: var(--shadow-lg);
+}
+#playbackLabel { color: #fafafa; font-size: 13px; font-weight: 600; }
+.anim-controls { display: grid; gap: 8px; margin-top: 10px; }
+.anim-controls .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.anim-controls button { flex: 1; }
+.anim-controls label { display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; font-weight: 600; color: var(--muted-foreground); }
+.anim-controls input[type="range"] { flex: 1; accent-color: var(--primary); }

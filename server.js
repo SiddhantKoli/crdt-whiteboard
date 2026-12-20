@@ -149,7 +149,8 @@ function room(name) {
 
 const PROP_KEYS = new Set(['x', 'y', 'w', 'h', 'x2', 'y2', 'text', 'color', 'fill',
   'z', 'rotation', 'opacity', 'strokeWidth', 'fontSize', 'locked', 'deleted',
-  'stickerId', 'packId', 'alt', 'assetData', 'assetHash']);
+  'stickerId', 'packId', 'alt', 'assetData', 'assetHash',
+  'brush', 'brushSize', 'resolved']);
 const CATALOG_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function isValidProps(props) {
   if (!props || typeof props !== 'object' || Array.isArray(props)) return false;
@@ -163,6 +164,7 @@ function isValidProps(props) {
     // remote artwork through a sticker op.
     if ((k === 'stickerId' || k === 'packId') &&
         (typeof v !== 'string' || v.length > 80 || !CATALOG_ID.test(v))) return false;
+    if (k === 'brush' && !['pencil','pen','marker','brush','crayon','watercolor'].includes(v)) return false;
     if (k === 'alt' && (typeof v !== 'string' || v.length > 120)) return false;
     if (k === 'assetData' && !isValidAssetData(v)) return false;
     if (k === 'assetHash' && (typeof v !== 'string' || !/^[a-f0-9]{64}$/.test(v))) return false;
@@ -181,9 +183,10 @@ function isValidOp(op, rawLength) {
   if (op.type === 'points') {
     return Array.isArray(op.points) && op.points.length <= 500 &&
       op.points.every((pt) => pt && typeof pt.pid === 'string' &&
-        Number.isFinite(pt.x) && Number.isFinite(pt.y));
+        Number.isFinite(pt.x) && Number.isFinite(pt.y) &&
+        (pt.p == null || (Number.isFinite(pt.p) && pt.p >= 0 && pt.p <= 1)));
   }
-  if (op.kind && !['rect', 'ellipse', 'line', 'arrow', 'text', 'sticky', 'comment', 'stroke', 'sticker']
+  if (op.kind && !['rect', 'ellipse', 'line', 'arrow', 'text', 'sticky', 'comment', 'stroke', 'sticker', 'frame']
     .includes(op.kind)) return false;
   if (!isValidProps(op.props)) return false;
   if (op.props && op.props.assetData) {
@@ -265,7 +268,12 @@ wss.on('connection', (ws, req) => {
       const c = msg.cursor;
       const cursor = c && Number.isFinite(c.x) && Number.isFinite(c.y)
         ? { x: c.x, y: c.y } : null;
-      broadcast(r, ws, { type: 'presence', peer: ws.peer, cursor,
+      const vp = msg.viewport;
+      const viewport = vp && [vp.panX, vp.panY, vp.zoom].every(Number.isFinite)
+        ? { panX: vp.panX, panY: vp.panY,
+            zoom: Math.max(0.1, Math.min(4, vp.zoom)),
+            presenting: !!vp.presenting } : null;
+      broadcast(r, ws, { type: 'presence', peer: ws.peer, cursor, viewport,
         selection: typeof msg.selection === 'string' ? msg.selection.slice(0, 128) : null });
     }
   });

@@ -188,3 +188,27 @@ test('sticker catalog fields converge through move, resize and rotate', () => {
   assert.equal(dup.length, 1);
   assert.equal(a.snapshot().filter((s) => s.stickerId === 'christmas-tree').length, 2);
 });
+
+test('brush strokes keep brush, size, opacity and per-point pressure', () => {
+  const a = new WhiteboardCRDT('alice'), b = new WhiteboardCRDT('bob');
+  const add = a.addElement('stroke', { color: '#123456', brush: 'watercolor', brushSize: 22, opacity: 0.55 });
+  const pts = a.addPoints(add.id, [{ x: 0, y: 0, seq: 0, p: 0.2 }, { x: 9, y: 4, seq: 1, p: 1.7 }]);
+  b.apply(add); b.apply(pts);
+  const [s] = b.snapshot();
+  assert.equal(s.brush, 'watercolor'); assert.equal(s.brushSize, 22);
+  assert.equal(s.opacity, 0.55);
+  assert.equal(s.points[0].p, 0.2);
+  assert.equal(s.points[1].p, 1); // clamped
+  const dup = a.duplicateElement(add.id, 5, 5);
+  assert.ok(dup.length === 2);
+  assert.equal(a.snapshot().at(-1).points[0].p, 0.2);
+});
+
+test('frames are ordinary elements (move/resize/delete converge)', () => {
+  const a = new WhiteboardCRDT('alice'), b = new WhiteboardCRDT('bob');
+  const f = a.addElement('frame', { x: 0, y: 0, w: 640, h: 400, text: 'Intro', z: -10 });
+  b.apply(f); b.apply(a.move(f.id, 40, 30));
+  assert.equal(b.snapshot()[0].kind, 'frame');
+  assert.equal(b.snapshot()[0].text, 'Intro');
+  assert.equal(a.canonical(), b.canonical());
+});

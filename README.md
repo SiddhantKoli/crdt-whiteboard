@@ -153,7 +153,20 @@ opt-in sound) and **🎶 Play my drawing** hears your strokes as a
 left-to-right melody; **📱 Pocket mode**: a big one-thumb bar
 (draw/select/colour/stickers/play) for phones, with haptics. Behind
 `?playground=0`; reduced-motion and low-quality safe.
+**Together 🎉** — **🎸 Jam**: a 90-second drawing sprint where friends
+who start in the same minute get the same prompt (derived from the
+room, no server state), with a countdown, confetti finish and a score
+of what the jam added; **👀 Spectator**: a watch-only mode (share the
+`?spectate=1` link) where tools hide, drawing is impossible, and the
+view follows your friends' hands; **🌀 Portals**: pink/blue rings —
+teleport the selected sticker or shape through as one ordinary CRDT
+move everyone sees; **🌿 Remix**: fork the board into a new room and
+walk the family tree back to the original; **📳 Haptics**: little
+phone buzzes for taps, teleports and jam finishes, with an off switch.
+Behind `?together=0`; reduced-motion safe.
 See ROADMAP.md / CHANGELOG.md / DEMO.md.
+![Portal teleport: sticker whooshed pink to blue](screenshot-portal.png)
+![Jam: 90-second prompt sprint](screenshot-jam.png)
 ![Light painting: neon glow strokes on a dark board](screenshot-lightpainting.png)
 ![Gravity drop: stickers settled, keep-or-put-back](screenshot-gravity.png)
 ![Encore: neon mood, ghosts, Drawing DNA](screenshot-encore.png)

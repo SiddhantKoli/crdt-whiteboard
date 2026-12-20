@@ -45,3 +45,7 @@ property-tested convergence, dumb relay server, presence is ephemeral.
     fast for neon trails), 🧲 gravity drop (stickers fall; *Keep them
     there* shares it, *Put them back* doesn't), 🎵 audio brushes +
     🎶 play my drawing, 📱 pocket mode on your phone.
+16. **Together 🎉** — menu → *Together*: 🎸 start a 90s jam (same
+    prompt for everyone who starts now), 🌀 open portals and teleport
+    a sticker pink → blue, 👀 spectator mode / watch-only link,
+    🌿 remix the board and open the family tree.

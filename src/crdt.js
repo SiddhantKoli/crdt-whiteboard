@@ -104,7 +104,7 @@ class WhiteboardCRDT {
     const op = this.addElement(src.kind, { ...props, x: src.x + dx, y: src.y + dy,
       x2: src.x2 + dx, y2: src.y2 + dy, z: src.z + 1 });
     if (points && points.length) {
-      const ptsOp = this.addPoints(op.id, points.map((p, i) => ({ x: p.x + dx, y: p.y + dy, seq: i })));
+      const ptsOp = this.addPoints(op.id, points.map((p, i) => ({ x: p.x + dx, y: p.y + dy, seq: i, p: p.p })));
       return [op, ptsOp];
     }
     return [op];
@@ -125,6 +125,8 @@ class WhiteboardCRDT {
     const pts = points.map((p) => ({
       pid: p.pid || this._newId('pt'), x: p.x, y: p.y,
       seq: p.seq != null ? p.seq : this.counter,
+      // Stylus/simulated pressure 0..1; old clients omit it (0.5 flat).
+      p: Number.isFinite(p.p) ? Math.max(0, Math.min(1, p.p)) : 0.5,
     }));
     return this._emit({ opId: this._newId('op'), type: 'points', id, points: pts, stamp });
   }
@@ -166,11 +168,13 @@ class WhiteboardCRDT {
         stickerId: get('stickerId', ''), packId: get('packId', ''),
         alt: get('alt', ''), assetData: get('assetData', ''),
         assetHash: get('assetHash', ''),
+        brush: get('brush', 'pen'), brushSize: get('brushSize', 4),
+        resolved: get('resolved', false),
       };
       if (el.kind === 'stroke') {
         item.points = [...el.points.values()]
           .sort((a, b) => (a.seq - b.seq) || (a.pid < b.pid ? -1 : 1))
-          .map((p) => ({ x: p.x, y: p.y }));
+          .map((p) => ({ x: p.x, y: p.y, seq: p.seq, p: p.p != null ? p.p : 0.5 }));
       }
       out.push(item);
     }

@@ -658,3 +658,40 @@ body.pocket-no-labels #pocketBar button span { display: none; }
   #pocketBar button { transition: none; }
   #pocketBar button:active { transform: none; }
 }
+
+/* Together: jam bar, spectator lock, portals, lineage (render/local) */
+#jamBar, #spectateBar {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  top: 14px; z-index: 42; display: flex; align-items: center; gap: 12px;
+  padding: 9px 14px; border-radius: 999px; max-width: calc(100vw - 20px);
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+  font-size: 14px; font-weight: 650; white-space: nowrap; overflow: hidden;
+}
+#jamBar.hidden, #spectateBar.hidden { display: none; }
+.jam-clock { font-size: 19px; font-weight: 850; font-variant-numeric: tabular-nums; }
+.jam-clock.jam-final { color: #ff0fa3; animation: jam-pulse .5s ease-in-out infinite alternate; }
+@keyframes jam-pulse { from { transform: scale(1); } to { transform: scale(1.14); } }
+.jam-track { width: 110px; height: 7px; border-radius: 99px;
+  background: var(--accent); overflow: hidden; flex: none; }
+.jam-track i { display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #ff0fa3, #007dff); transition: width .25s linear; }
+body.spectating #toolbar, body.spectating #brushDock,
+body.spectating #presetBar, body.spectating #offlineBtn { display: none !important; }
+body.spectating #board { cursor: default; }
+.portal { cursor: pointer; }
+.portal-ring { transform-box: fill-box; transform-origin: center;
+  animation: portal-spin 7s linear infinite; }
+.portal-ring-rev { transform-box: fill-box; transform-origin: center;
+  animation: portal-spin-rev 5s linear infinite; }
+@keyframes portal-spin { to { transform: rotate(360deg); } }
+@keyframes portal-spin-rev { to { transform: rotate(-360deg); } }
+.portal-label { font: 700 13px ui-sans-serif, system-ui, sans-serif; }
+.lineage-list { list-style: none; padding: 0; margin: 10px 0; }
+.lineage-list li { margin: 6px 0; font-size: 14px; word-break: break-all; }
+@media (prefers-reduced-motion: reduce) {
+  .portal-ring, .portal-ring-rev, .jam-clock.jam-final { animation: none; }
+  .jam-track i { transition: none; }
+}
+@media (max-width: 640px) { .jam-track { display: none; } }

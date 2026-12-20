@@ -101,8 +101,12 @@ class WhiteboardCRDT {
     const src = this.snapshot().find((e) => e.id === id);
     if (!src) return null;
     const { id: _drop, points, ...props } = src;
-    const op = this.addElement(src.kind, { ...props, x: src.x + dx, y: src.y + dy,
-      x2: src.x2 + dx, y2: src.y2 + dy, z: src.z + 1 });
+    // Strokes: x/y is a render offset over absolute points, so offset
+    // the points only — moving both would double-shift the copy.
+    const op = this.addElement(src.kind, src.kind === 'stroke'
+      ? { ...props, z: src.z + 1 }
+      : { ...props, x: src.x + dx, y: src.y + dy,
+          x2: src.x2 + dx, y2: src.y2 + dy, z: src.z + 1 });
     if (points && points.length) {
       const ptsOp = this.addPoints(op.id, points.map((p, i) => ({ x: p.x + dx, y: p.y + dy, seq: i, p: p.p })));
       return [op, ptsOp];

@@ -113,9 +113,13 @@ function connect() {
         vy = Math.max(-3, Math.min(3, (msg.cursor.y - prev.cursor.y) / dt));
       }
       peers.set(msg.peer.id, { ...prev, ...msg.peer, cursor: msg.cursor,
-        selection: msg.selection, seenAt: Date.now(), recvAt: now, vx, vy,
+        selection: msg.selection, viewport: msg.viewport || prev.viewport,
+        seenAt: Date.now(), recvAt: now, vx, vy,
         display: prev.display || (msg.cursor ? { ...msg.cursor } : null) });
       renderPeers(); renderCursors();
+      if (typeof followId !== 'undefined' && followId === msg.peer.id && msg.viewport) {
+        applyRemoteViewport(msg.viewport);
+      }
     }
   };
 }
@@ -147,9 +151,16 @@ function flushDrag() {
   if (pendingDragOp) { sendOp(pendingDragOp); pendingDragOp = null; }
 }
 
+function currentViewport() {
+  return { panX: typeof panX !== 'undefined' ? panX : 0,
+    panY: typeof panY !== 'undefined' ? panY : 0,
+    zoom: typeof zoom !== 'undefined' ? zoom : 1,
+    presenting: typeof presenting !== 'undefined' && presenting };
+}
 function sendPresence(cursor = null) {
   if (online && ws && ws.readyState === 1) {
-    ws.send(JSON.stringify({ type: 'presence', cursor, selection: selected }));
+    ws.send(JSON.stringify({ type: 'presence', cursor, selection: selected,
+      viewport: currentViewport() }));
   }
 }
 $('#offlineBtn').onclick = () => {
@@ -614,7 +625,7 @@ svg.addEventListener('pointermove', (e) => {
   const now = Date.now();
   if (online && now - lastPresence > 16) {
     lastPresence = now;
-    ws.send(JSON.stringify({ type: 'presence', cursor: p, selection: selected, sentAt: Date.now() }));
+    ws.send(JSON.stringify({ type: 'presence', cursor: p, selection: selected, viewport: currentViewport(), sentAt: Date.now() }));
   }
   if (!drag) return;
   if (drag.mode === 'create') {
@@ -1114,10 +1125,11 @@ const MENU_GROUPS = [
   ['Edit', ['Undo', 'Redo', 'Duplicate', 'Lock', 'Clear board']],
   ['Arrange', ['Bring to front', 'Send to back', 'Rotate', 'Fade', 'Stroke width',
     'Align left', 'Align top', 'Text larger', 'Text smaller']],
-  ['Board', ['Share room link', 'Rename me', 'Layers', 'Search', 'Stats', 'History',
-    'Flowchart template', 'Retro template', 'Seed demo shapes', 'Send reaction', 'Save sticker to my pack', 'Report sticker']],
+  ['Board', ['Share room link', 'Rename me', 'Layers', 'Search', 'Stats', 'History', 'Comments',
+    'Present frames', 'Follow presenter',
+    'Flowchart template', 'Retro template', 'Design sprint template', 'Mind map template', 'Seed demo shapes', 'Send reaction', 'Save sticker to my pack', 'Report sticker']],
   ['View', ['Grid', 'Dark mode', 'Zoom +', 'Zoom -', 'Snap to grid']],
-  ['Export', ['Export JSON', 'Export SVG', 'Export PNG', 'Import']],
+  ['Export', ['Export JSON', 'Export SVG', 'Export PNG', 'Export PDF', 'Import']],
 ];
 const menuEl = document.querySelector('#menu');
 const menuSections = {};
@@ -1228,7 +1240,7 @@ addAction('Import','Import CRDT JSON',()=>{
     const doc=WhiteboardCRDT.deserialize(me.id,text);
     for(const s of doc.snapshot()){ const {id,points,...props}=s;
       const op=crdt.addElement(s.kind,props); emit(op);
-      if(points&&points.length) emit(crdt.addPoints(op.id,points.map((p,i)=>({...p,seq:i})))); } };
+      if(points&&points.length) emit(crdt.addPoints(op.id,points.map((p,i)=>({...p,seq:i,p:p.p})))); } };
   input.click();
 });
 
@@ -1265,8 +1277,9 @@ function applyZoom(){
   cursorsG.setAttribute('transform',t);
   document.querySelector('#handles').setAttribute('transform',t);
   $('#zoomLevel').textContent=Math.round(zoom*100)+'%';
+  try { minimapDirty = true; } catch (e) {}
 }
-function setZoom(z){ zoom=Math.max(0.4,Math.min(2.5,z)); applyZoom(); }
+function setZoom(z){ zoom=Math.max(0.15,Math.min(2.5,z)); applyZoom(); sendPresence(); }
 addAction('Zoom +','Zoom in',()=>setZoom(zoom*1.2));
 addAction('Zoom -','Zoom out',()=>setZoom(zoom/1.2));
 $('#zoomIn').onclick=()=>setZoom(zoom*1.2);
@@ -1459,20 +1472,57 @@ addAction('Report sticker','Report and remove selected custom sticker',()=>{
 
 const minimap=document.createElement('canvas');
 minimap.width=180; minimap.height=110;
-minimap.className='minimap'; minimap.setAttribute('aria-hidden','true');
+minimap.className='minimap'; minimap.title='Minimap — click to jump there';
+minimap.setAttribute('aria-hidden','true');
 document.querySelector('#stage').appendChild(minimap);
-let minimapDirty=true;
-setInterval(()=>{ if(!minimapDirty) return; minimapDirty=false;
+let minimapDirty=true, minimapView=null;
+function elementBounds(s){
+  if(s.kind==='stroke' && s.points && s.points.length){
+    const xs=s.points.map(pt=>pt.x+s.x), ys=s.points.map(pt=>pt.y+s.y);
+    return {x:Math.min(...xs),y:Math.min(...ys),
+      w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
+  }
+  if(s.kind==='line'||s.kind==='arrow')
+    return {x:Math.min(s.x,s.x2),y:Math.min(s.y,s.y2),
+      w:Math.abs(s.x2-s.x),h:Math.abs(s.y2-s.y)};
+  return {x:s.x,y:s.y,w:Math.abs(s.w)||40,h:Math.abs(s.h)||24};
+}
+function drawMinimap(){
   const ctx=minimap.getContext('2d'); ctx.clearRect(0,0,180,110);
-  for(const s of crdt.snapshot()){
+  const items=crdt.snapshot();
+  let minX=0,minY=0,maxX=1200,maxY=760;
+  for(const s of items){ const b=elementBounds(s);
+    minX=Math.min(minX,b.x); minY=Math.min(minY,b.y);
+    maxX=Math.max(maxX,b.x+b.w); maxY=Math.max(maxY,b.y+b.h); }
+  const scale=Math.min(168/(maxX-minX),98/(maxY-minY));
+  minimapView={minX,minY,scale};
+  const X=(x)=>6+(x-minX)*scale, Y=(y)=>6+(y-minY)*scale;
+  for(const s of items){
     if(s.kind==='text'||s.kind==='comment') continue;
-    ctx.globalAlpha=0.75; ctx.fillStyle=s.color;
-    const x=Math.max(2,Math.min(172,s.x/8)), y=Math.max(2,Math.min(102,s.y/8));
-    const w=Math.max(4,Math.min(176-x,Math.abs(s.w||40)/8));
-    const h=Math.max(4,Math.min(106-y,Math.abs(s.h||24)/8));
-    ctx.beginPath(); ctx.roundRect(x,y,w,h,2); ctx.fill(); }
-  ctx.globalAlpha=1;
-},500);
+    const b=elementBounds(s);
+    ctx.globalAlpha=s.kind==='frame'?0.25:0.8; ctx.fillStyle=s.color;
+    ctx.beginPath();
+    ctx.roundRect(X(b.x),Y(b.y),Math.max(3,b.w*scale),Math.max(3,b.h*scale),2);
+    ctx.fill();
+    if(s.kind==='frame'){ ctx.globalAlpha=0.9; ctx.strokeStyle=s.color;
+      ctx.setLineDash([3,2]); ctx.stroke(); ctx.setLineDash([]); }
+  }
+  // Viewport rectangle: what this screen currently sees.
+  const stage=document.querySelector('#stage').getBoundingClientRect();
+  ctx.globalAlpha=1; ctx.strokeStyle='#7c3aed'; ctx.lineWidth=1.6;
+  ctx.strokeRect(X(-panX/zoom),Y(-panY/zoom),
+    (stage.width/zoom)*scale,(stage.height/zoom)*scale);
+}
+setInterval(()=>{ if(!minimapDirty) return; minimapDirty=false; drawMinimap(); },400);
+minimap.addEventListener('pointerdown',(e)=>{
+  if(!minimapView) return;
+  const r=minimap.getBoundingClientRect();
+  const wx=minimapView.minX+(e.clientX-r.left-6)/minimapView.scale;
+  const wy=minimapView.minY+(e.clientY-r.top-6)/minimapView.scale;
+  const stage=document.querySelector('#stage').getBoundingClientRect();
+  panX=stage.width/2-wx*zoom; panY=stage.height/2-wy*zoom;
+  applyZoom(); sendPresence(); minimapDirty=true;
+});
 
 const multiSel=new Set();
 svg.addEventListener('pointerdown',(e)=>{
@@ -1528,3 +1578,180 @@ svg.addEventListener('wheel',(e)=>{
   if(!e.shiftKey) return;
   e.preventDefault(); panX-=e.deltaX; panY-=e.deltaY; applyZoom();
 },{passive:false});
+
+/* ---------- presenter + follow ---------- */
+let presenting = false, presentIndex = 0, followId = null;
+const sortedFrames = () => snapshot().filter((i) => i.kind === 'frame')
+  .sort((a, b) => (a.x - b.x) || (a.y - b.y));
+function animateViewport(targetPanX, targetPanY, targetZoom) {
+  const from = { panX, panY, zoom }, start = performance.now(), dur = 480;
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / dur);
+    const e = 1 - Math.pow(1 - t, 3);
+    panX = from.panX + (targetPanX - from.panX) * e;
+    panY = from.panY + (targetPanY - from.panY) * e;
+    zoom = from.zoom + (targetZoom - from.zoom) * e;
+    applyZoom();
+    if (t < 1) requestAnimationFrame(step); else sendPresence();
+  };
+  requestAnimationFrame(step);
+}
+function fitFrame(frame) {
+  const stage = document.querySelector('#stage').getBoundingClientRect();
+  const z = Math.max(0.15, Math.min(2.5,
+    Math.min(stage.width / (Math.abs(frame.w) + 90),
+      stage.height / (Math.abs(frame.h) + 150))));
+  animateViewport(stage.width / 2 - (frame.x + frame.w / 2) * z,
+    stage.height / 2 - (frame.y + frame.h / 2) * z, z);
+}
+function showPresentFrame(i) {
+  const frames = sortedFrames();
+  if (!frames.length) return;
+  presentIndex = Math.max(0, Math.min(frames.length - 1, i));
+  document.querySelector('#presentLabel').textContent =
+    `${frames[presentIndex].text || 'Frame'} · ${presentIndex + 1} / ${frames.length}`;
+  fitFrame(frames[presentIndex]);
+}
+function setPresenting(on) {
+  const frames = sortedFrames();
+  if (on && !frames.length) {
+    toast('Add a frame first (F), then present frame by frame'); return;
+  }
+  presenting = on; selected = null;
+  document.body.classList.toggle('presenting', on);
+  document.querySelector('#presentBar').classList.toggle('hidden', !on);
+  if (on) showPresentFrame(0);
+  sendPresence(); render();
+}
+addAction('Present frames', 'Present frame by frame (arrow keys)', () => setPresenting(true));
+document.querySelector('#presentNext').onclick = () => showPresentFrame(presentIndex + 1);
+document.querySelector('#presentPrev').onclick = () => showPresentFrame(presentIndex - 1);
+document.querySelector('#presentExit').onclick = () => setPresenting(false);
+addEventListener('keydown', (e) => {
+  if (!presenting) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); showPresentFrame(presentIndex + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); showPresentFrame(presentIndex - 1); }
+  else if (e.key === 'Escape') setPresenting(false);
+});
+function applyRemoteViewport(vp) {
+  panX = vp.panX; panY = vp.panY; zoom = vp.zoom; applyZoom();
+}
+addAction('Follow presenter', 'Follow a presenter\'s viewport', function () {
+  if (followId) {
+    followId = null; this.textContent = 'Follow presenter';
+    toast('Stopped following'); return;
+  }
+  const peersList = [...peers.values()];
+  const target = peersList.find((peer) => peer.viewport && peer.viewport.presenting) || peersList[0];
+  if (!target) { toast('Nobody else is in this room yet'); return; }
+  followId = target.id;
+  this.textContent = 'Stop following';
+  if (target.viewport) applyRemoteViewport(target.viewport);
+  toast(`Following ${target.name} — your view moves with theirs`);
+});
+
+/* ---------- comments panel ---------- */
+addAction('Comments', 'All comment pins', () => {
+  const comments = snapshot().filter((i) => i.kind === 'comment')
+    .sort((a, b) => (a.resolved - b.resolved) || (a.x - b.x));
+  showPanel('<h3>Comments (' + comments.filter((c) => !c.resolved).length + ' open)</h3>' +
+    (comments.length ? '<ul>' + comments.map((c) =>
+      `<li data-comment="${escapeHtml(c.id)}">${c.resolved ? '✓' : '💬'} ${escapeHtml(c.text || 'Comment')} ` +
+      `<button data-resolve="${escapeHtml(c.id)}" class="btn btn-outline" style="height:24px;padding:0 8px;font-size:11px">${c.resolved ? 'Reopen' : 'Resolve'}</button></li>`
+    ).join('') + '</ul>' : '<p>No comments yet. Press C and click the board.</p>'));
+  document.querySelectorAll('[data-comment]').forEach((li) => {
+    li.onclick = (e) => {
+      if (e.target.dataset.resolve) return;
+      const c = getEl(li.dataset.comment); if (!c) return;
+      selected = c.id;
+      const stage = document.querySelector('#stage').getBoundingClientRect();
+      animateViewport(stage.width / 2 - c.x * zoom, stage.height / 2 - c.y * zoom, zoom);
+      render();
+    };
+  });
+  document.querySelectorAll('[data-resolve]').forEach((btn) => {
+    btn.onclick = () => {
+      const c = getEl(btn.dataset.resolve);
+      if (c) emit(crdt.setProps(c.id, { resolved: !c.resolved }));
+      document.querySelectorAll('.menu-item').forEach((b) => {
+        if (b.textContent === 'Comments') b.click();
+      });
+    };
+  });
+});
+
+/* ---------- templates ---------- */
+addAction('Design sprint template', 'Three frames: problem, ideas, decision', () => {
+  const stages = [['1 · Problem', '#e11d48'], ['2 · Ideas', '#7c3aed'], ['3 · Decision', '#16a34a']];
+  stages.forEach(([label, color], i) => {
+    const x = 120 + i * 720;
+    emit(crdt.addElement('frame', { x, y: 130, w: 640, h: 440, text: label, color, z: -900 + i }));
+    emit(crdt.addElement('sticky', { x: x + 40, y: 190, w: 220, h: 150,
+      text: i === 0 ? 'Who hurts?' : i === 1 ? 'Wild idea…' : 'We ship…', color, z: 10 + i }));
+    emit(crdt.addElement('sticky', { x: x + 300, y: 190, w: 220, h: 150,
+      text: i === 0 ? 'Evidence?' : i === 1 ? 'Sketch it' : 'Owner + date', color, z: 20 + i }));
+  });
+  toast('Design sprint ready — Present frames to walk through it');
+});
+addAction('Mind map template', 'Central idea with branches', () => {
+  const cx = 640, cy = 400;
+  emit(crdt.addElement('ellipse', { x: cx - 130, y: cy - 70, w: 260, h: 140,
+    color: '#ff0fa3', fill: '#ff0fa322', z: 5 }));
+  emit(crdt.addElement('text', { x: cx - 62, y: cy + 9, text: 'Big idea', color: '#14161f', z: 6 }));
+  ['Users', 'Tech', 'Money', 'Risks', 'Launch', 'Wow'].forEach((label, i) => {
+    const ang = (i / 6) * Math.PI * 2 - Math.PI / 2;
+    const x = cx + Math.cos(ang) * 360, y = cy + Math.sin(ang) * 240;
+    emit(crdt.addElement('arrow', { x: cx, y: cy, x2: x, y2: y, color: '#007dff', z: 4 }));
+    emit(crdt.addElement('sticky', { x: x - 80, y: y - 45, w: 160, h: 90,
+      text: label, color: '#f59e0b', z: 7 }));
+  });
+});
+
+/* ---------- export PDF (minimal hand-rolled PDF with embedded JPEG) ---------- */
+function makePdf(jpeg, imgW, imgH) {
+  const pageW = 842, pageH = 595; // A4 landscape points
+  const scale = Math.min(pageW / imgW, pageH / imgH);
+  const w = Math.round(imgW * scale), h = Math.round(imgH * scale);
+  const x = Math.round((pageW - w) / 2), y = Math.round((pageH - h) / 2);
+  const enc = new TextEncoder();
+  const parts = []; const offsets = []; let len = 0;
+  const push = (data) => { const b = typeof data === 'string' ? enc.encode(data) : data;
+    parts.push(b); len += b.length; };
+  const obj = (n, body) => { offsets[n] = len; push(`${n} 0 obj\n`); push(body); push('\nendobj\n'); };
+  push('%PDF-1.4\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
+    '/Resources << /XObject << /Im 4 0 R >> >> /Contents 5 0 R >>');
+  offsets[4] = len;
+  push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} ` +
+    `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
+  push(jpeg); push('\nendstream\nendobj\n');
+  const content = `q ${w} 0 0 ${h} ${x} ${y} cm /Im Do Q`;
+  obj(5, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const xrefAt = len;
+  push('xref\n0 6\n0000000000 65535 f \n');
+  for (let n = 1; n <= 5; n++) push(String(offsets[n]).padStart(10, '0') + ' 00000 n \n');
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefAt}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+addAction('Export PDF', 'Download PDF', async () => {
+  const clone = await exportSvgClone();
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = svg.clientWidth * 2; c.height = svg.clientHeight * 2;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(async (blob) => {
+      const jpeg = new Uint8Array(await blob.arrayBuffer());
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(makePdf(jpeg, c.width, c.height));
+      a.download = 'board.pdf'; a.click();
+      toast('PDF downloaded');
+    }, 'image/jpeg', 0.92);
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(new XMLSerializer().serializeToString(clone));
+});

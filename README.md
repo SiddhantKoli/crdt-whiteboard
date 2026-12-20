@@ -22,6 +22,7 @@ npm run screenshot:brushes # designer brushes + dock + presenter proof
 npm run screenshot:animation # stop-motion onion skin + playback + export proof
 npm run screenshot:studio    # layers + kaleidoscope + reactions + time-lapse proof
 npm run screenshot:wow       # time-travel branch + pictionary + highlight reel proof
+npm run screenshot:encore    # ghosts + merge viz + living + magic + moods + DNA proof
 npm run fps        # frame times on a 600-element board
 node scripts/cursor-fps.js  # two-client remote-cursor smoothness
 ```
@@ -133,7 +134,16 @@ share sheet where supported); **📞 Telephone Pictionary** draw → guess
 `?wow=0` to disable. Command palette (Ctrl/Cmd+K), shortcut cheat-sheet (?),
 surprise prompts + confetti, brush presets (Neon/Glow/Chalk/Sparkle/
 Wash), recent + custom colours, eyedropper, copy-image, installable PWA.
+**Encore** — **👻 Ghost collaborators** replay past authors' hands
+from the op log; **🔀 Merge visualizer** flashes merged elements and
+shows a convergence fingerprint (same fingerprint = same board);
+**🌊 Living strokes** breathe render-only; **✨ Magic hold**
+(press-and-hold still) bursts sparks + haptics; **🎨 Mood themes**
+(paper/midnight/sunset/forest/neon/candy); **🧬 Drawing DNA** panel
+with stroke distance, author shares and a copyable card. All
+render-only/local-only, behind `?encore=0`, reduced-motion safe.
 See ROADMAP.md / CHANGELOG.md / DEMO.md.
+![Encore: neon mood, ghosts, Drawing DNA](screenshot-encore.png)
 ![Kaleidoscope + reactions](screenshot-studio.png)
 
 **Designer brushes** (Apple Markup style floating glass dock): pencil,

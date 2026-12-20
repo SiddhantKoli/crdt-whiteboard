@@ -34,3 +34,10 @@ Open the same room in a second window/phone for the collaboration beats.
 Talking points: from-scratch CRDT (per-field LWW registers, tombstone
 deletes, grow-only stroke points), idempotent + commutative apply,
 property-tested convergence, dumb relay server, presence is ephemeral.
+
+13. **Encore ✨** — menu → *Encore*: 👻 ghosts replay past authors'
+    hands, 🌊 living strokes breathe, 🎨 mood themes (try Neon),
+    🧬 Drawing DNA shows distance/authors/fingerprint.
+14. **Merge visualizer 🔀** — go offline in one window, draw in both,
+    reconnect: merged elements flash and both screens show the same
+    board fingerprint. Press-and-hold still (select tool) = magic ✨.

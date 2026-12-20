@@ -92,7 +92,7 @@ const path = require('path');
     window.__board.encore.applyMood('neon');
     window.__board.encore.openDNA();
   });
-  await alice.waitForTimeout(400);
+  await alice.waitForTimeout(900); // let mood colour transitions settle
   const dna = await alice.evaluate(() => ({
     mood: document.body.dataset.mood,
     dark: document.body.classList.contains('dark'),

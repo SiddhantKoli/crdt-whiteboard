@@ -31,10 +31,16 @@ Loop runs until 17:00 IST; feature freeze 16:30, then polish/README/deploy.
 ## WOW iteration (shipped, see CHANGELOG)
 - A1 time-travel scrubber + branching, D1 highlight reel (WebM 9:16),
   C1 Telephone Pictionary — the top-3, finished rather than spread thin.
-- Deferred honestly: highlight music/GIF/MP4, ghost collaborators,
-  merge visualizer, living strokes, magic hold, jam/spectator/portal
+- Deferred honestly: highlight music/GIF/MP4, jam/spectator/portal
   rooms, remix family tree (branch parent is recorded in the seed +
   branchFrom link param, tree view not built).
+
+## Encore iteration (shipped, see CHANGELOG)
+- Ghost collaborators, merge visualizer + convergence fingerprint,
+  living strokes, magic hold + haptics, mood themes, Drawing DNA —
+  all render-only/local-only, `?encore=0` disables, reduced-motion
+  and low-quality safe. Still deferred: light painting, physics
+  stickers, audio brushes, jam/spectator/portal, pocket mode.
 
 ## Next (priority order)
 - Symmetry for shapes/text/stickers (currently strokes).

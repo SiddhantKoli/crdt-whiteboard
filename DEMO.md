@@ -57,3 +57,11 @@ property-tested convergence, dumb relay server, presence is ephemeral.
     nothing until the reveal), then 〰️ one-line. Menu → *Colour
     lab 🎨* for a harmony palette, *Achievements 🏆* for badges,
     *Ambience weather 🌦️* for snow over the board.
+19. **Finale 🎉** — menu → *Prompt wheel 🎡*: spin, land on a wedge,
+    hit *Draw it*. Menu → *Keyboard drawing ⌨️*: Space puts the pen
+    down, arrows draw, C changes colour — a friend watches the
+    stroke arrive like any other. Menu → *Zen focus 🧘*: everything
+    melts away but the drawing and the breathing ring (Esc returns).
+    Menu → *Keepsake postcard 🖼️*: frame the board as a postcard or
+    phone wallpaper and download it. Finish with the *Confetti
+    cannon 🎉*.

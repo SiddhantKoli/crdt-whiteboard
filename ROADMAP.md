@@ -61,6 +61,13 @@ Loop runs until 17:00 IST; feature freeze 16:30, then polish/README/deploy.
   weather 🌦️ (snow/rain/petals/fireflies/stars, screen-only) —
   `?arcade=0` disables, layer writes zero CRDT ops.
 
+## Finale iteration (shipped, see CHANGELOG)
+- Prompt wheel 🎡 (seeded spins friends can match), keyboard
+  drawing ⌨️ (arrows/WASD + Space, ordinary stroke ops), zen focus
+  🧘 (chrome-free + breathing ring), keepsake postcard 🖼️
+  (postcard/phone/square PNG, fit never cropped), confetti cannon
+  🎉 — `?finale=0` disables, render-only except keyboard strokes.
+
 ## Next (priority order)
 - Symmetry for shapes/text/stickers (currently strokes).
 - Time-lapse GIF/MP4 export; per-user "my strokes only" replay filter.

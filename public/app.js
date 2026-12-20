@@ -236,8 +236,8 @@ function buildNode(s) {
       const g = el('g', common);
       g.appendChild(el('circle', { cx: s.x, cy: s.y, r: 15, fill: s.color, stroke: '#fff', 'stroke-width': 2.5 }));
       const t = el('text', { x: s.x - 6, y: s.y + 6, fill: '#fff', 'font-size': 15, 'font-weight': 800 });
-      t.textContent = '!'; g.appendChild(t);
-      const label = el('text', { x: s.x + 20, y: s.y + 5, fill: '#14161f', 'font-size': 15, 'font-weight': 600 });
+      t.textContent = s.resolved ? '✓' : '!'; g.appendChild(t);
+      const label = el('text', { x: s.x + 20, y: s.y + 5, fill: s.resolved ? '#71717a' : '#14161f', 'font-size': 15, 'font-weight': 600, 'text-decoration': s.resolved ? 'line-through' : 'none' });
       label.textContent = s.text || ''; g.appendChild(label); node = g;
     } else if (s.kind === 'sticker') {
       const builtin = BUILTIN_STICKERS.get(s.stickerId);
@@ -257,13 +257,36 @@ function buildNode(s) {
         t.textContent = blockedAssetHashes.has(s.assetHash) ? 'Removed' : 'Missing sticker';
         g.appendChild(t); node = g;
       }
+    } else if (s.kind === 'frame') {
+      const g = el('g', common);
+      g.appendChild(el('rect', { x: s.x, y: s.y, width: Math.abs(s.w), height: Math.abs(s.h),
+        rx: 18, fill: '#ffffff', 'fill-opacity': 0.35, stroke: s.color,
+        'stroke-width': 2, 'stroke-dasharray': '10 7' }));
+      const label = s.text || 'Frame';
+      g.appendChild(el('rect', { x: s.x, y: s.y - 30, width: label.length * 8.6 + 26,
+        height: 26, rx: 8, fill: s.color }));
+      const t = el('text', { x: s.x + 13, y: s.y - 12, fill: '#fff', class: 'frame-label' });
+      t.textContent = label; g.appendChild(t); node = g;
     } else if (s.kind === 'stroke') {
-      node = el('polyline', { ...common, fill: 'none', stroke: s.color, 'stroke-width': 3.5,
-        'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-        points: (s.points || []).map((p) => `${p.x},${p.y}`).join(' ') });
+      // Designer brush: filled variable-width outline layers rebuilt
+      // deterministically from CRDT points + pressure (see brushes.js).
+      const g = el('g', common);
+      const pts = (s.points || []).map((pt) => ({ ...pt, x: pt.x + s.x, y: pt.y + s.y }));
+      const brush = BrushEngine.getBrush(s.brush);
+      g.style.mixBlendMode = brush.blend;
+      for (const layer of BrushEngine.strokeLayers(pts, s.brush, s.brushSize || brush.defaultSize)) {
+        g.appendChild(el('path', layer.kind === 'fill'
+          ? { d: layer.d, fill: safeColor(s.color), opacity: layer.opacity * s.opacity }
+          : { d: layer.d, fill: 'none', stroke: safeColor(s.color),
+              'stroke-width': layer.width, 'stroke-dasharray': layer.dash || 'none',
+              'stroke-linecap': 'round', opacity: layer.opacity * s.opacity }));
+      }
+      node = g;
     }
     if (node) {
-      node.setAttribute('opacity', s.opacity);
+      if (node.tagName === 'g') node.querySelectorAll('*')
+        .forEach((child) => child.setAttribute('data-id', s.id));
+      node.setAttribute('opacity', s.kind === 'stroke' ? 1 : s.opacity);
       if (s.rotation) node.setAttribute('transform',
         `rotate(${s.rotation} ${s.x + s.w / 2} ${s.y + s.h / 2})`);
     }
@@ -279,7 +302,7 @@ function shapeSig(s) {
   if (s.kind === 'stroke') {
     const pts = s.points || [];
     const last = pts[pts.length - 1];
-    return `stroke|${pts.length}|${last ? last.x + ',' + last.y : ''}|${s.color}|${s.opacity}|${s.id === selected}`;
+    return `stroke|${pts.length}|${last ? last.x + ',' + last.y + ',' + last.p : ''}|${s.color}|${s.opacity}|${s.brush}|${s.brushSize}|${s.x},${s.y}|${s.id === selected}`;
   }
   return JSON.stringify(s) + '|' + (s.id === selected);
 }
@@ -454,6 +477,7 @@ $('#palette').onclick = (e) => {
     s.setAttribute('aria-pressed', String(s.dataset.color === c));
   });
   if (selected) emit(crdt.setColor(selected, c));
+  if (typeof renderBrushPreview === 'function') renderBrushPreview();
 };
 document.querySelectorAll('[data-tool]').forEach((b) => {
   b.onclick = () => setTool(b.dataset.tool);
@@ -465,7 +489,99 @@ function setTool(t) {
     b.setAttribute('aria-pressed', String(b.dataset.tool === t));
   });
   svg.classList.toggle('selecting', t === 'select');
+  document.querySelector('#brushDock').classList.toggle('hidden', t !== 'pen');
+  document.body.classList.toggle('drawing', t === 'pen');
 }
+
+/* ---------- designer brushes ---------- */
+const brushState = { id: 'pen', size: 4, opacity: 100 };
+try {
+  const saved = JSON.parse(localStorage.getItem('crdt-whiteboard:brush') || 'null');
+  if (saved && BrushEngine.BRUSHES[saved.id]) Object.assign(brushState, saved);
+} catch (e) {}
+let eraserOn = false;
+const brushSample = Array.from({ length: 12 }, (_, i) => ({
+  x: 3 + i * 3.6, y: 13 + Math.sin(i / 2.1) * 6.5, seq: i,
+  p: 0.25 + Math.sin((i / 11) * Math.PI) * 0.75,
+}));
+function brushPreviewSvg(id, size) {
+  const paths = BrushEngine.strokeLayers(brushSample, id, Math.min(size, 13))
+    .map((l) => l.kind === 'fill'
+      ? `<path d="${l.d}" fill="currentColor" opacity="${l.opacity}"/>`
+      : `<path d="${l.d}" fill="none" stroke="currentColor" stroke-width="${l.width}" stroke-dasharray="${l.dash || 'none'}" stroke-linecap="round" opacity="${l.opacity}"/>`)
+    .join('');
+  return `<svg viewBox="0 0 46 26" aria-hidden="true">${paths}</svg>`;
+}
+function renderBrushPreview() {
+  const sample = brushSample.map((pt) => ({ ...pt, x: pt.x * 2.5, y: pt.y * 1.05 }));
+  const svgEl = document.querySelector('#brushPreview svg');
+  svgEl.innerHTML = BrushEngine.strokeLayers(sample, brushState.id, brushState.size)
+    .map((l) => l.kind === 'fill'
+      ? `<path d="${l.d}" fill="${ink}" opacity="${l.opacity * brushState.opacity / 100}"/>`
+      : `<path d="${l.d}" fill="none" stroke="${ink}" stroke-width="${l.width}" stroke-dasharray="${l.dash || 'none'}" stroke-linecap="round" opacity="${l.opacity * brushState.opacity / 100}"/>`)
+    .join('');
+}
+function syncBrushDock() {
+  const b = BrushEngine.getBrush(brushState.id);
+  brushState.size = BrushEngine.clamp(brushState.size, b.minSize, b.maxSize);
+  document.querySelectorAll('.brush-btn').forEach((btn) => {
+    const active = btn.dataset.brush === brushState.id;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-checked', String(active));
+  });
+  const size = document.querySelector('#brushSize');
+  size.min = b.minSize; size.max = b.maxSize; size.value = brushState.size;
+  document.querySelector('#brushSizeOut').textContent =
+    `${Math.round(brushState.size * 10) / 10}`;
+  const dot = Math.max(3, Math.min(22, brushState.size));
+  const dotEl = document.querySelector('#brushSizeDot');
+  dotEl.style.width = dot + 'px'; dotEl.style.height = dot + 'px';
+  dotEl.style.background = ink;
+  document.querySelector('#brushOpacity').value = brushState.opacity;
+  document.querySelector('#brushOpacityOut').textContent = brushState.opacity + '%';
+  renderBrushPreview();
+  try { localStorage.setItem('crdt-whiteboard:brush', JSON.stringify(brushState)); } catch (e) {}
+}
+function selectBrush(id) {
+  const b = BrushEngine.getBrush(id);
+  brushState.id = id; brushState.size = b.defaultSize;
+  brushState.opacity = Math.round(b.defaultOpacity * 100);
+  setEraser(false); syncBrushDock();
+  const s = getEl(selected);
+  if (s && s.kind === 'stroke') emit(crdt.setProps(selected,
+    { brush: id, brushSize: brushState.size, opacity: brushState.opacity / 100 }));
+}
+function setEraser(on) {
+  eraserOn = on;
+  const btn = document.querySelector('#eraserBtn');
+  btn.classList.toggle('active', on);
+  btn.setAttribute('aria-pressed', String(on));
+  svg.style.cursor = on ? 'cell' : '';
+}
+document.querySelector('#brushList').innerHTML = BrushEngine.BRUSH_IDS.map((id) => {
+  const b = BrushEngine.BRUSHES[id];
+  return `<button class="brush-btn" role="radio" data-brush="${id}" aria-checked="false"
+    title="${b.label} — ${b.hint}">${brushPreviewSvg(id, b.defaultSize)}<span>${b.label}</span></button>`;
+}).join('');
+document.querySelectorAll('.brush-btn').forEach((btn) => {
+  btn.onclick = () => selectBrush(btn.dataset.brush);
+});
+document.querySelector('#brushSize').addEventListener('input', (e) => {
+  brushState.size = Number(e.target.value); syncBrushDock();
+});
+document.querySelector('#brushOpacity').addEventListener('input', (e) => {
+  brushState.opacity = Number(e.target.value); syncBrushDock();
+});
+for (const id of ['#brushSize', '#brushOpacity']) {
+  document.querySelector(id).addEventListener('change', () => {
+    const s = getEl(selected);
+    if (s && s.kind === 'stroke') emit(crdt.setProps(selected,
+      { brushSize: brushState.size, opacity: brushState.opacity / 100 }));
+  });
+}
+document.querySelector('#eraserBtn').onclick = () => setEraser(!eraserOn);
+syncBrushDock();
+
 $('#deleteBtn').onclick = () => {
   const s = getEl(selected);
   if (selected && !(s && s.locked)) { emit(crdt.deleteElement(selected)); selected = null; }
@@ -473,8 +589,15 @@ $('#deleteBtn').onclick = () => {
 addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea, [contenteditable]')) return;
   if (e.key === 'Delete' || e.key === 'Backspace') $('#deleteBtn').click();
-  const map = { v: 'select', r: 'rect', o: 'ellipse', l: 'line', t: 'text', p: 'pen', s: 'sticky', a: 'arrow', c: 'comment' };
+  const map = { v: 'select', r: 'rect', o: 'ellipse', l: 'line', t: 'text', p: 'pen', s: 'sticky', a: 'arrow', c: 'comment', f: 'frame' };
   if (e.key.toLowerCase() === 'k') toggleStickerPanel();
+  if (e.key.toLowerCase() === 'e') { setTool('pen'); setEraser(!eraserOn); }
+  if (e.key === '[' || e.key === ']') {
+    setTool('pen');
+    const b = BrushEngine.getBrush(brushState.id);
+    brushState.size = BrushEngine.clamp(brushState.size + (e.key === ']' ? 1 : -1), b.minSize, b.maxSize);
+    syncBrushDock();
+  }
   if (map[e.key.toLowerCase()]) setTool(map[e.key.toLowerCase()]);
 });
 
@@ -502,7 +625,21 @@ svg.addEventListener('pointermove', (e) => {
       w: Math.abs(w), h: Math.abs(h) }));
   } else if (drag.mode === 'move') {
     const s = getEl(drag.id);
-    if (s && s.kind === 'line') {
+    if (s && s.kind === 'frame' && drag.contained) {
+      const dx = p.x - drag.start.x, dy = p.y - drag.start.y;
+      emitDrag(crdt.move(drag.id, drag.orig.x + dx, drag.orig.y + dy));
+      const now = performance.now();
+      if (now - (drag.lastContained || 0) > 50) {
+        drag.lastContained = now;
+        for (const c of drag.contained) {
+          if (c.kind === 'line' || c.kind === 'arrow') emit(crdt.setProps(c.id,
+            { x: c.x + dx, y: c.y + dy, x2: c.x2 + dx, y2: c.y2 + dy }));
+          else if (c.kind !== 'stroke') emit(crdt.move(c.id, c.x + dx, c.y + dy));
+          else emit(crdt.move(c.id, c.x + dx, c.y + dy)); // stroke x/y = offset
+        }
+      }
+      drag.lastDelta = { dx, dy };
+    } else if (s && (s.kind === 'line' || s.kind === 'arrow')) {
       emitDrag(crdt.setProps(drag.id, {
         x: drag.orig.x + p.x - drag.start.x, y: drag.orig.y + p.y - drag.start.y,
         x2: drag.orig.x2 + p.x - drag.start.x, y2: drag.orig.y2 + p.y - drag.start.y }));
@@ -510,15 +647,25 @@ svg.addEventListener('pointermove', (e) => {
       emitDrag(crdt.move(drag.id, drag.orig.x + p.x - drag.start.x, drag.orig.y + p.y - drag.start.y));
     }
   } else if (drag.mode === 'pen') {
-    const last = drag.lastPoint;
-    if (last && Math.hypot(p.x - last.x, p.y - last.y) < 2) return;
-    drag.lastPoint = p;
-    drag.seq += 1;
-    drag.pendingPoints.push({ x: p.x, y: p.y, seq: drag.seq });
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of events.length ? events : [e]) {
+      const pt = pos(ev);
+      const last = drag.lastPoint;
+      const dist = last ? Math.hypot(pt.x - last.x, pt.y - last.y) : 0;
+      if (last && dist < Math.max(1.1, brushState.size * 0.1)) continue;
+      const now = performance.now();
+      const speed = dist / Math.max(1, now - drag.lastTime);
+      drag.lastPoint = pt; drag.lastTime = now;
+      drag.seq += 1;
+      drag.pendingPoints.push({ x: pt.x, y: pt.y, seq: drag.seq,
+        p: BrushEngine.pressureFromEvent(ev, speed) });
+    }
     if (drag.pendingPoints.length >= 6) {
       emitDrag(crdt.addPoints(drag.id, drag.pendingPoints));
       drag.pendingPoints = [];
-    } else render();
+    } else if (drag.pendingPoints.length) render();
+  } else if (drag.mode === 'erase') {
+    eraseStrokesAt(p);
   }
 });
 svg.addEventListener('pointerdown', (e) => {
@@ -530,6 +677,13 @@ svg.addEventListener('pointerdown', (e) => {
       const s = getEl(hitId);
       if (s && s.locked) return;
       drag = { mode: 'move', id: hitId, start: p, orig: { ...s } };
+      if (s.kind === 'frame') {
+        drag.contained = snapshot().filter((item) => item.id !== s.id &&
+          item.kind !== 'frame' &&
+          item.x >= s.x && item.y >= s.y &&
+          item.x <= s.x + Math.abs(s.w) && item.y <= s.y + Math.abs(s.h))
+          .map((item) => ({ ...item }));
+      }
     }
     return;
   }
@@ -543,20 +697,45 @@ svg.addEventListener('pointerdown', (e) => {
     setTool('select'); return;
   }
   if (tool === 'pen') {
-    const op = crdt.addElement('stroke', { color: ink, z: Date.now() % 100000 });
-    emit(op);
-    drag = { mode: 'pen', id: op.id, seq: 0, pendingPoints: [], lastPoint: p };
-    emit(crdt.addPoints(op.id, [{ x: p.x, y: p.y, seq: 0 }]));
+    if (eraserOn) { drag = { mode: 'erase' }; eraseStrokesAt(p); return; }
+    const op = crdt.addElement('stroke', { x: 0, y: 0, color: ink,
+      brush: brushState.id, brushSize: brushState.size,
+      opacity: brushState.opacity / 100, z: Date.now() % 100000 });
+    emit(op); selected = op.id;
+    drag = { mode: 'pen', id: op.id, seq: 0, pendingPoints: [],
+      lastPoint: p, lastTime: performance.now() };
+    emit(crdt.addPoints(op.id, [{ x: p.x, y: p.y, seq: 0,
+      p: BrushEngine.pressureFromEvent(e, 0.1) }]));
     return;
   }
+  const isFrame = tool === 'frame';
   const op = crdt.addElement(tool, {
-    x: p.x, y: p.y, w: 1, h: 1, x2: p.x, y2: p.y, color: ink,
-    fill: ink + '22', z: Date.now() % 100000 });
+    x: p.x, y: p.y, w: isFrame ? 640 : 1, h: isFrame ? 400 : 1, x2: p.x, y2: p.y,
+    color: ink, fill: isFrame ? 'transparent' : ink + '22',
+    text: isFrame ? `Frame ${snapshot().filter((i) => i.kind === 'frame').length + 1}` : '',
+    z: isFrame ? -1000 + snapshot().length : Date.now() % 100000 });
   emit(op);
   selected = op.id;
   drag = { mode: 'create', kind: tool, id: op.id, start: p };
 });
+function eraseStrokesAt(p) {
+  const radius = 20 / (typeof zoom !== 'undefined' ? zoom : 1);
+  for (const s of snapshot()) {
+    if (s.kind !== 'stroke' || s.locked) continue;
+    const hit = (s.points || []).some((pt) =>
+      Math.hypot(pt.x + s.x - p.x, pt.y + s.y - p.y) < radius + (s.brushSize || 4) / 2);
+    if (hit) { emit(crdt.deleteElement(s.id)); if (selected === s.id) selected = null; }
+  }
+}
 addEventListener('pointerup', () => {
+  if (drag && drag.mode === 'move' && drag.contained && drag.lastDelta) {
+    const { dx, dy } = drag.lastDelta;
+    for (const c of drag.contained) {
+      if (c.kind === 'line' || c.kind === 'arrow') emit(crdt.setProps(c.id,
+        { x: c.x + dx, y: c.y + dy, x2: c.x2 + dx, y2: c.y2 + dy }));
+      else emit(crdt.move(c.id, c.x + dx, c.y + dy));
+    }
+  }
   if (drag && drag.mode === 'pen' && drag.pendingPoints.length) {
     emit(crdt.addPoints(drag.id, drag.pendingPoints));
   }

@@ -54,6 +54,13 @@ Loop runs until 17:00 IST; feature freeze 16:30, then polish/README/deploy.
   (draw + watch-only links), daily challenge 📅 + streak —
   `?welcome=0` disables, zero CRDT writes.
 
+## Arcade iteration (shipped, see CHANGELOG)
+- Blind draw 🙈 + one-line 〰️ games with scores/bests, colour lab
+  🎨 (seeded harmony palettes + board colours + saved palettes),
+  achievements 🏆 (8 badges, remembered locally), ambience
+  weather 🌦️ (snow/rain/petals/fireflies/stars, screen-only) —
+  `?arcade=0` disables, layer writes zero CRDT ops.
+
 ## Next (priority order)
 - Symmetry for shapes/text/stickers (currently strokes).
 - Time-lapse GIF/MP4 export; per-user "my strokes only" replay filter.

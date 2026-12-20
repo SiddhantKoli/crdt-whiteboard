@@ -52,3 +52,8 @@ property-tested convergence, dumb relay server, presence is ephemeral.
 17. **Welcome 🌈** — open in a fresh browser: the 4-step tour says
     hello; tap *Share* for the QR invite (flip to watch-only),
     menu → *Daily challenge 📅* for today's prompt and streak.
+18. **Arcade 🎮** — menu → *Arcade games*: 🙈 blind draw hides the
+    board for 60 seconds (your friend watches it appear, you see
+    nothing until the reveal), then 〰️ one-line. Menu → *Colour
+    lab 🎨* for a harmony palette, *Achievements 🏆* for badges,
+    *Ambience weather 🌦️* for snow over the board.

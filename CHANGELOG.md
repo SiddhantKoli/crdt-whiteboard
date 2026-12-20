@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-20 — Arcade (games / colour lab / achievements / weather)
+- Blind draw 🙈: 60-second challenge where the whole board hides
+  while you draw (friends still watch your strokes appear live),
+  then a reveal with a score for effort + speed and a remembered
+  best. One-line 〰️: draw the prompt without lifting your hand —
+  one stroke is perfection, every lift costs a little.
+- Colour lab 🎨: five-colour harmony palettes (analogous,
+  complementary, triadic, pastel, neon, sunset) derived from a seed
+  so friends can match exactly; tap a swatch to load the pen, copy
+  hex codes, save palettes, and pick from the colours already on
+  this board (weighted by how much ink they cover).
+- Achievements 🏆: eight badges (first stroke, sketcher, marathon
+  hand, rainbow board, sticker fan, wordsmith, stop-motion
+  director, board builder) with progress bars; earned badges are
+  remembered on the device across boards.
+- Ambience weather 🌦️: snow, rain, petals, fireflies or stars
+  drifting over your screen only — never saved into the drawing.
+  Reduced motion gets a still sprinkle, low quality fewer flakes.
+- Whole layer behind `?arcade=0`; the layer itself writes zero
+  CRDT ops (your game strokes are ordinary strokes you draw).
+  Tests 86/86; `npm run screenshot:arcade` proves the board really
+  hides during blind draw, reveal scoring, one-line lift counting,
+  palette-to-pen, badge unlock + persistence, weather particles,
+  frozen op log for the layer, and the feature flag.
+
 ## 2026-12-20 — Welcome (tour / share QR / daily challenge)
 - Welcome tour 🌈: first-visit 4-step card (draw, invite, play,
   offline merge), skip/back/dots, replayable from the menu; never

@@ -23,6 +23,7 @@ npm run screenshot:animation # stop-motion onion skin + playback + export proof
 npm run screenshot:studio    # layers + kaleidoscope + reactions + time-lapse proof
 npm run screenshot:wow       # time-travel branch + pictionary + highlight reel proof
 npm run screenshot:encore    # ghosts + merge viz + living + magic + moods + DNA proof
+npm run screenshot:arcade    # blind draw + one-line + colour lab + badges + weather proof
 npm run fps        # frame times on a 600-element board
 node scripts/cursor-fps.js  # two-client remote-cursor smoothness
 ```
@@ -170,7 +171,17 @@ plus a **QR code** for each (encoder written from scratch, drawn
 on-device so it works offline), and a **daily drawing challenge 📅**
 — same prompt + twist for everyone today, with a streak 🔥. Behind
 `?welcome=0`; zero CRDT writes.
+**Arcade 🎮** — **🙈 Blind draw**: the board hides for 60 seconds
+while you draw the prompt (friends watch it appear live), then the
+reveal scores your effort; **〰️ One-line**: never lift your hand;
+**🎨 Colour lab**: seed-derived harmony palettes (tap to load the
+pen), colours already on this board, saved palettes; **🏆
+Achievements**: eight badges with progress, remembered across
+boards; **🌦️ Ambience weather**: snow/rain/petals/fireflies/stars
+over your screen only. Behind `?arcade=0`; the layer writes zero
+CRDT ops, reduced-motion and low-quality safe.
 See ROADMAP.md / CHANGELOG.md / DEMO.md.
+![Colour lab: harmony palette loaded into the pen](screenshot-colourlab.png)
 ![Share panel with QR invite](screenshot-share.png)
 ![Welcome tour](screenshot-tour.png)
 ![Portal teleport: sticker whooshed pink to blue](screenshot-portal.png)

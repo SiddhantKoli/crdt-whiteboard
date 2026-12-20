@@ -164,7 +164,15 @@ move everyone sees; **🌿 Remix**: fork the board into a new room and
 walk the family tree back to the original; **📳 Haptics**: little
 phone buzzes for taps, teleports and jam finishes, with an off switch.
 Behind `?together=0`; reduced-motion safe.
+**Welcome 🌈** — a 4-step **first-visit tour** (replayable from the
+menu), a **Share panel 📷** with draw-together and watch-only links
+plus a **QR code** for each (encoder written from scratch, drawn
+on-device so it works offline), and a **daily drawing challenge 📅**
+— same prompt + twist for everyone today, with a streak 🔥. Behind
+`?welcome=0`; zero CRDT writes.
 See ROADMAP.md / CHANGELOG.md / DEMO.md.
+![Share panel with QR invite](screenshot-share.png)
+![Welcome tour](screenshot-tour.png)
 ![Portal teleport: sticker whooshed pink to blue](screenshot-portal.png)
 ![Jam: 90-second prompt sprint](screenshot-jam.png)
 ![Light painting: neon glow strokes on a dark board](screenshot-lightpainting.png)

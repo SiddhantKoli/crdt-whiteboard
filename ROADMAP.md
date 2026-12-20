@@ -49,13 +49,16 @@ Loop runs until 17:00 IST; feature freeze 16:30, then polish/README/deploy.
   portal 🌀 teleport, remix 🌿 + family tree, haptics 📳 toggle —
   `?together=0` disables. The wow list is now complete.
 
+## Welcome iteration (shipped, see CHANGELOG)
+- First-visit tour 🌈, Share panel with from-scratch QR encoder 📷
+  (draw + watch-only links), daily challenge 📅 + streak —
+  `?welcome=0` disables, zero CRDT writes.
+
 ## Next (priority order)
 - Symmetry for shapes/text/stickers (currently strokes).
 - Time-lapse GIF/MP4 export; per-user "my strokes only" replay filter.
-- Share dialog: QR code, view-only links; presence follow-user.
-- PWA manifest + offline shell; pinch-zoom / two-finger pan/undo,
-  palm rejection.
-- Onboarding tour + template gallery landing; daily challenge, games.
+- Presence follow-user; template gallery landing; more games.
+- Pinch-zoom / two-finger pan/undo, palm rejection.
 - Image upload elements + filters; gradient fills; text effects.
 - Board persistence compaction; CI; bundle/lazy-load audit.
 - E2E: draw → sync → export; 10-user load smoke.

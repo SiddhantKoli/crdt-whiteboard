@@ -49,3 +49,6 @@ property-tested convergence, dumb relay server, presence is ephemeral.
     prompt for everyone who starts now), 🌀 open portals and teleport
     a sticker pink → blue, 👀 spectator mode / watch-only link,
     🌿 remix the board and open the family tree.
+17. **Welcome 🌈** — open in a fresh browser: the 4-step tour says
+    hello; tap *Share* for the QR invite (flip to watch-only),
+    menu → *Daily challenge 📅* for today's prompt and streak.

@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-20 — Welcome (tour / share QR / daily challenge)
+- Welcome tour 🌈: first-visit 4-step card (draw, invite, play,
+  offline merge), skip/back/dots, replayable from the menu; never
+  shown to watch-only guests; reduced-motion safe.
+- Share panel 📷: the Share button now opens draw-together and
+  watch-only links with a QR code for each — the QR encoder is
+  written from scratch (byte mode, ECC M, versions 1-10, all 8
+  masks scored) and drawn on-device, so inviting works offline.
+  Verified by decoding rendered codes with a real QR reader across
+  versions 1-10 and every mask.
+- Daily challenge 📅: one prompt + twist per day, derived from the
+  date so everyone today shares it (no server state); mark it done
+  and keep a streak 🔥.
+- Whole layer behind `?welcome=0`; zero CRDT writes. Tests 76/76;
+  `npm run screenshot:welcome` proves the tour walk, QR module count
+  matching the encoder, watch-link toggle, daily done + streak,
+  frozen op log and the feature flag.
+
 ## 2026-12-20 — Together (jam / spectator / portal / remix / haptics)
 - Jam 🎸: 90-second drawing sprint with a prompt derived from
   room + minute, so friends who start together get the same prompt

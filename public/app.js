@@ -350,6 +350,7 @@ function renderBoard() {
   $('#stickerReport').classList.toggle('hidden',
     !(selectedItem && selectedItem.kind === 'sticker' && selectedItem.assetHash));
   if (typeof handle !== 'undefined') updateHandle();
+  if (typeof renderOnion === 'function') renderOnion();
 }
 /* Remote cursors: presence arrives ~60x/sec but network jitter makes
    raw positions steppy. Each cursor node is built once; per frame we
@@ -689,11 +690,13 @@ svg.addEventListener('pointerdown', (e) => {
       if (s && s.locked) return;
       drag = { mode: 'move', id: hitId, start: p, orig: { ...s } };
       if (s.kind === 'frame') {
-        drag.contained = snapshot().filter((item) => item.id !== s.id &&
-          item.kind !== 'frame' &&
-          item.x >= s.x && item.y >= s.y &&
-          item.x <= s.x + Math.abs(s.w) && item.y <= s.y + Math.abs(s.h))
-          .map((item) => ({ ...item }));
+        drag.contained = snapshot().filter((item) => {
+          if (item.id === s.id || item.kind === 'frame') return false;
+          const b = elementBounds(item);
+          const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+          return cx >= s.x && cx <= s.x + Math.abs(s.w) &&
+            cy >= s.y && cy <= s.y + Math.abs(s.h);
+        }).map((item) => ({ ...item }));
       }
     }
     return;
@@ -1126,7 +1129,7 @@ const MENU_GROUPS = [
   ['Arrange', ['Bring to front', 'Send to back', 'Rotate', 'Fade', 'Stroke width',
     'Align left', 'Align top', 'Text larger', 'Text smaller']],
   ['Board', ['Share room link', 'Rename me', 'Layers', 'Search', 'Stats', 'History', 'Comments',
-    'Present frames', 'Follow presenter',
+    'Present frames', 'Follow presenter', 'Animation',
     'Flowchart template', 'Retro template', 'Design sprint template', 'Mind map template', 'Seed demo shapes', 'Send reaction', 'Save sticker to my pack', 'Report sticker']],
   ['View', ['Grid', 'Dark mode', 'Zoom +', 'Zoom -', 'Snap to grid']],
   ['Export', ['Export JSON', 'Export SVG', 'Export PNG', 'Export PDF', 'Import']],
@@ -1190,7 +1193,9 @@ function showPanel(html) {
   close.focus();
 }
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') document.querySelector('#panel').classList.add('hidden');
+  if (e.key === 'Escape' && !(typeof playing !== 'undefined' && playing) &&
+      !(typeof presenting !== 'undefined' && presenting))
+    document.querySelector('#panel').classList.add('hidden');
 });
 
 addAction('Duplicate','Duplicate selected',()=>{ if(selected) crdt.duplicateElement(selected).forEach(emit); });
@@ -1274,6 +1279,7 @@ let zoom=1, panX=0, panY=0;
 function applyZoom(){
   const t=`translate(${panX},${panY}) scale(${zoom})`;
   shapesG.setAttribute('transform',t);
+  document.querySelector('#onion')?.setAttribute('transform',t);
   cursorsG.setAttribute('transform',t);
   document.querySelector('#handles').setAttribute('transform',t);
   $('#zoomLevel').textContent=Math.round(zoom*100)+'%';
@@ -1757,3 +1763,227 @@ addAction('Export PDF', 'Download PDF', async () => {
   img.src = 'data:image/svg+xml;charset=utf-8,' +
     encodeURIComponent(new XMLSerializer().serializeToString(clone));
 });
+
+/* ---------- stop-motion animation (frames = animation frames) ---------- */
+let onionOn = false, animFps = 8, playing = false, playTimer = null;
+const frameContents = (frame) => snapshot().filter((item) => {
+  if (item.id === frame.id || item.kind === 'frame') return false;
+  const b = elementBounds(item);
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  return cx >= frame.x && cx <= frame.x + Math.abs(frame.w) &&
+    cy >= frame.y - 40 && cy <= frame.y + Math.abs(frame.h);
+});
+function currentAnimFrame() {
+  const frames = sortedFrames();
+  if (!frames.length) return null;
+  const sel = getEl(selected);
+  if (sel && sel.kind === 'frame') return sel;
+  if (sel) {
+    const host = frames.find((f) => frameContents(f).some((i) => i.id === sel.id));
+    if (host) return host;
+  }
+  return frames[frames.length - 1];
+}
+function renderOnion() {
+  const g = document.querySelector('#onion');
+  if (!g) return;
+  g.innerHTML = '';
+  if (!onionOn) return;
+  const frames = sortedFrames();
+  const current = currentAnimFrame();
+  if (!current || frames.length < 2) return;
+  const idx = frames.findIndex((f) => f.id === current.id);
+  // Previous frame ghosted warm, next frame ghosted cool — classic onion skin.
+  for (const [other, tint] of [[frames[idx - 1], '#e11d48'], [frames[idx + 1], '#007dff']]) {
+    if (!other) continue;
+    const dx = current.x - other.x, dy = current.y - other.y;
+    for (const item of frameContents(other)) {
+      const node = buildNode(item);
+      if (!node) continue;
+      node.querySelectorAll('*').forEach((n) => n.removeAttribute('data-id'));
+      node.removeAttribute('data-id');
+      const wrap = el('g', { transform: `translate(${dx},${dy})`, opacity: 0.32 });
+      wrap.style.filter = `drop-shadow(0 0 0 ${tint}) saturate(1.6)`;
+      wrap.appendChild(node);
+      g.appendChild(wrap);
+    }
+    const outline = el('rect', { x: current.x, y: current.y,
+      width: Math.abs(current.w), height: Math.abs(current.h), rx: 18,
+      fill: 'none', stroke: tint, 'stroke-width': 1.5, 'stroke-dasharray': '3 6', opacity: 0.55 });
+    g.appendChild(outline);
+  }
+}
+async function frameImage(frame, width = 960) {
+  const clone = await exportSvgClone();
+  const frameIds = new Set(sortedFrames().map((f) => f.id));
+  clone.querySelectorAll('[data-id]').forEach((n) => {
+    if (frameIds.has(n.getAttribute('data-id'))) n.remove();
+  });
+  clone.querySelector('#onion')?.remove();
+  const w = Math.abs(frame.w), h = Math.abs(frame.h);
+  clone.setAttribute('viewBox', `${frame.x} ${frame.y} ${w} ${h}`);
+  clone.setAttribute('width', width);
+  clone.setAttribute('height', Math.round(width * h / w));
+  const bg = document.createElementNS(SVGNS, 'rect');
+  bg.setAttribute('x', frame.x); bg.setAttribute('y', frame.y);
+  bg.setAttribute('width', w); bg.setAttribute('height', h);
+  bg.setAttribute('fill', '#ffffff');
+  clone.insertBefore(bg, clone.querySelector('#shapes'));
+  const img = new Image();
+  await new Promise((resolve, reject) => {
+    img.onload = resolve; img.onerror = reject;
+    img.src = 'data:image/svg+xml;charset=utf-8,' +
+      encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  });
+  return img;
+}
+async function playAnimation() {
+  const frames = sortedFrames();
+  if (!frames.length) { toast('Add frames first (F) — each frame is one animation frame'); return; }
+  const images = [];
+  for (const f of frames) images.push(await frameImage(f));
+  const overlay = document.querySelector('#playback');
+  const canvas = document.querySelector('#playbackCanvas');
+  canvas.width = images[0].naturalWidth || 960;
+  canvas.height = images[0].naturalHeight || 600;
+  const ctx = canvas.getContext('2d');
+  overlay.classList.remove('hidden');
+  playing = true;
+  let i = 0;
+  const tick = () => {
+    if (!playing) return;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(images[i], 0, 0, canvas.width, canvas.height);
+    document.querySelector('#playbackLabel').textContent =
+      `${frames[i].text || 'Frame'} · ${i + 1} / ${frames.length} · ${animFps} fps · click or Esc to stop`;
+    i = (i + 1) % images.length;
+    playTimer = setTimeout(tick, 1000 / animFps);
+  };
+  tick();
+}
+function stopAnimation() {
+  playing = false; clearTimeout(playTimer);
+  document.querySelector('#playback').classList.add('hidden');
+}
+document.querySelector('#playback').addEventListener('click', stopAnimation);
+addEventListener('keydown', (e) => { if (playing && e.key === 'Escape') stopAnimation(); });
+async function exportSpriteSheet() {
+  const frames = sortedFrames();
+  if (!frames.length) { toast('Add frames first (F)'); return; }
+  const images = [];
+  for (const f of frames) images.push(await frameImage(f, 480));
+  const cols = Math.ceil(Math.sqrt(images.length));
+  const rows = Math.ceil(images.length / cols);
+  const cw = images[0].naturalWidth, ch = images[0].naturalHeight;
+  const canvas = document.createElement('canvas');
+  canvas.width = cols * cw; canvas.height = rows * ch;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  images.forEach((img, i) => ctx.drawImage(img, (i % cols) * cw, Math.floor(i / cols) * ch));
+  canvas.toBlob((blob) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'animation-sprite-sheet.png'; a.click();
+    toast(`Sprite sheet exported (${frames.length} frames)`);
+  }, 'image/png');
+}
+async function exportAnimationWebm() {
+  const frames = sortedFrames();
+  if (!frames.length) { toast('Add frames first (F)'); return; }
+  if (!window.MediaRecorder) { toast('WebM not supported here — exporting sprite sheet instead'); return exportSpriteSheet(); }
+  const images = [];
+  for (const f of frames) images.push(await frameImage(f));
+  const canvas = document.createElement('canvas');
+  canvas.width = images[0].naturalWidth || 960;
+  canvas.height = images[0].naturalHeight || 600;
+  const ctx = canvas.getContext('2d');
+  const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+    .find((m) => MediaRecorder.isTypeSupported(m));
+  const recorder = new MediaRecorder(canvas.captureStream(animFps),
+    mime ? { mimeType: mime } : undefined);
+  const chunks = [];
+  recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  const done = new Promise((resolve) => { recorder.onstop = resolve; });
+  recorder.start();
+  for (let loop = 0; loop < 2; loop++) {
+    for (const img of images) {
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      await new Promise((r) => setTimeout(r, 1000 / animFps));
+    }
+  }
+  recorder.stop(); await done;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+  a.download = 'animation.webm'; a.click();
+  toast(`Animation exported (${frames.length} frames, ${animFps} fps)`);
+}
+function addAnimFrame(duplicate) {
+  const frames = sortedFrames();
+  const last = frames[frames.length - 1];
+  const base = last || { x: 110, y: 95, w: 640, h: 400 };
+  const x = last ? last.x + Math.abs(last.w) + 60 : base.x;
+  const op = crdt.addElement('frame', { x, y: base.y, w: Math.abs(base.w),
+    h: Math.abs(base.h), text: `Frame ${frames.length + 1}`,
+    color: ink, z: -1000 + frames.length });
+  emit(op); selected = op.id;
+  if (duplicate && last) {
+    for (const item of frameContents(last)) {
+      const ops = crdt.duplicateElement(item.id, x - last.x, 0);
+      if (ops) ops.forEach(emit);
+    }
+  }
+  fitFrame(getEl(op.id));
+  renderOnion();
+  toast(duplicate ? 'Frame duplicated — nudge things, onion skin guides you'
+    : 'New frame — draw the next pose');
+}
+addAction('Animation', 'Stop-motion: onion skin, playback, export', () => {
+  const frames = sortedFrames();
+  const current = currentAnimFrame();
+  showPanel(`<h3>Stop-motion animation</h3>
+    <p>${frames.length} frame(s)${current ? ` · current: ${escapeHtml(current.text || 'Frame')}` : ''}.
+    Each frame on the board is one animation frame, left to right.</p>
+    <div class="anim-controls">
+      <div class="row">
+        <button class="btn btn-primary" data-anim="play">▶ Play</button>
+        <button class="btn btn-outline" data-anim="onion" aria-pressed="${onionOn}">${onionOn ? 'Onion skin: on' : 'Onion skin: off'}</button>
+      </div>
+      <label>FPS <input type="range" min="1" max="24" step="1" value="${animFps}" data-anim="fps">
+        <output>${animFps}</output></label>
+      <div class="row">
+        <button class="btn btn-outline" data-anim="add">+ Blank frame</button>
+        <button class="btn btn-outline" data-anim="dup">Duplicate frame</button>
+      </div>
+      <div class="row">
+        <button class="btn btn-outline" data-anim="webm">Export WebM</button>
+        <button class="btn btn-outline" data-anim="sprite">Sprite sheet</button>
+      </div>
+    </div>`);
+  document.querySelectorAll('[data-anim]').forEach((node) => {
+    const action = node.dataset.anim;
+    if (action === 'fps') {
+      node.addEventListener('input', () => {
+        animFps = Number(node.value);
+        node.nextElementSibling.textContent = animFps;
+      });
+      return;
+    }
+    node.onclick = () => {
+      if (action === 'play') playAnimation();
+      else if (action === 'onion') {
+        onionOn = !onionOn; renderOnion();
+        node.textContent = onionOn ? 'Onion skin: on' : 'Onion skin: off';
+        node.setAttribute('aria-pressed', String(onionOn));
+        toast(onionOn ? 'Onion skin on — previous frame ghosts through' : 'Onion skin off');
+      } else if (action === 'add') addAnimFrame(false);
+      else if (action === 'dup') addAnimFrame(true);
+      else if (action === 'webm') exportAnimationWebm();
+      else if (action === 'sprite') exportSpriteSheet();
+    };
+  });
+});
+window.__board.animation = { playAnimation, stopAnimation, exportSpriteSheet,
+  exportAnimationWebm, addAnimFrame,
+  setOnion(on) { onionOn = on; renderOnion(); },
+  get onionOn() { return onionOn; }, get playing() { return playing; },
+  focusFrame(i) { const f = sortedFrames()[i]; if (f) { selected = f.id; fitFrame(f); renderOnion(); } } };

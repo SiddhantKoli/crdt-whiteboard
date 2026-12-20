@@ -1,6 +1,6 @@
 {
   "name": "crdt-whiteboard",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Collaborative whiteboard on a from-scratch CRDT: offline edits merge, live cursors, no Yjs/Automerge.",
   "type": "commonjs",
   "main": "src/crdt.js",
@@ -11,7 +11,9 @@
     "bench": "node scripts/bench.js",
     "fps": "node scripts/fps.js",
     "stickers": "node scripts/generate-stickers.js",
-    "screenshot:stickers": "node scripts/sticker-screenshot.js"
+    "screenshot:stickers": "node scripts/sticker-screenshot.js",
+    "screenshot:brushes": "node scripts/brush-screenshot.js",
+    "screenshot:animation": "node scripts/animation-screenshot.js"
   },
   "license": "MIT",
   "dependencies": {

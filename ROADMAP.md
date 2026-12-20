@@ -14,7 +14,7 @@ Loop runs until 17:00 IST; feature freeze 16:30, then polish/README/deploy.
   templates, minimap, PDF/PNG/SVG/JSON export, 16 sticker packs +
   private custom packs with moderation, dark mode, zoom/pan.
 
-## This iteration (in progress)
+## This iteration (shipped, see CHANGELOG)
 1. **Layers** — CRDT layer elements: add/rename/duplicate/merge-down/
    delete/reorder, visibility, lock, opacity, blend modes, thumbnails.
    Elements carry `layerId`; render order = layer order, then z.

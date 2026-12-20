@@ -20,6 +20,7 @@ npm run screenshot # two-browser offline-merge verification
 npm run screenshot:stickers # packs + custom upload + report/remove proof
 npm run screenshot:brushes # designer brushes + dock + presenter proof
 npm run screenshot:animation # stop-motion onion skin + playback + export proof
+npm run screenshot:studio    # layers + kaleidoscope + reactions + time-lapse proof
 npm run fps        # frame times on a 600-element board
 node scripts/cursor-fps.js  # two-client remote-cursor smoothness
 ```
@@ -108,6 +109,21 @@ Shift+wheel pan · `Esc` deselect/close.
 - `test/` — convergence tests · `scripts/screenshot.js` — two-client proof
 
 ## Features
+
+**Creative studio** (2026-12-20): **Layers** — CRDT layer elements with
+add/rename/duplicate/merge-down/delete, fractional-index reorder,
+visibility, lock, opacity, blend modes and thumbnails; new drawing lands
+on the active layer. **Symmetry studio** — mirror V/H, quad, radial
+2–32 and kaleidoscope (mirror weave + rotation, movable centre, ghost
+guides, rainbow copies) with every brush; each copy is an ordinary CRDT
+stroke. **Reactions** — floating emoji bar + Shift+1…8, animated bursts
+at your cursor, synced ephemerally to everyone. **Time-lapse** — replay
+the CRDT op log with scrubber/speed and WebM export ("Replay my
+drawing"). Command palette (Ctrl/Cmd+K), shortcut cheat-sheet (?),
+surprise prompts + confetti, brush presets (Neon/Glow/Chalk/Sparkle/
+Wash), recent + custom colours, eyedropper, copy-image, installable PWA.
+See ROADMAP.md / CHANGELOG.md / DEMO.md.
+![Kaleidoscope + reactions](screenshot-studio.png)
 
 **Designer brushes** (Apple Markup style floating glass dock): pencil,
 fountain pen, marker, paint brush, crayon and watercolor — each with its

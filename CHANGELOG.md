@@ -2,8 +2,17 @@
 
 ## 2026-12-20 — studio loop
 - ROADMAP.md + CHANGELOG.md added; loop plan recorded.
-- (in progress) Layers, symmetry/kaleidoscope, reactions, time-lapse,
-  command palette, shortcut cheat-sheet, surprise prompts.
+- Layers (CRDT elements, fractional reorder, visibility/lock/opacity/
+  blend/thumbnails), symmetry + kaleidoscope (2–32, mirror weave,
+  movable centre, rainbow copies), synced reactions, time-lapse replay
+  of the op log + WebM export, command palette, shortcut cheat-sheet,
+  surprise prompts + confetti, brush presets, recent/custom colours,
+  eyedropper, copy-image, PWA manifest + service worker.
+- Fixed: drag-op throttling could drop mirrored stroke points on peers
+  (now queues, never overwrites); empty-state overlay blocked first
+  stroke after "Start drawing". Tests 42/42; studio proof script asserts
+  16 kaleidoscope strokes, layer panel, replay, palette, byte-identical
+  peer replica.
 
 ## 2026-12-20 — designer brushes + stop-motion (main `047d41d`)
 - Apple-Markup-style brush dock: pencil, pen, marker, brush, crayon,

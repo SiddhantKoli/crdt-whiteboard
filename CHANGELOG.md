@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-20 — WOW features (A1/D1/C1)
+- A1 Time-travel branching: scrub the op log (render-only), ⑂ Branch
+  forks that exact moment into a new room seeded with ordinary CRDT
+  ops; link copied + opened. Unit tests: scrub-to-index == replay-to-
+  index for every index; branch initial state == fork snapshot.
+- D1 Auto highlight reel: one tap → ~10s 9:16 vertical WebM, frames
+  sampled in interest space (adds > stroke points > tweaks) so it
+  lingers on real drawing, progress bar, Drawing DNA end card,
+  Web Share where supported, download fallback. No music track yet.
+- C1 Telephone Pictionary: lobby (players from room presence, invite
+  link, turn timer, resume after refresh), draw/guess chain in
+  labelled frames, skip, reveal with loose prompt matching, confetti
+  + synced reaction. Host-driven pass-and-play / shared-room turns.
+- What's-new modal + menu entry; feature flag ?wow=0. Tests 46/46;
+  `npm run screenshot:wow` asserts branch seeding, pictionary reveal
+  and a real highlight WebM download.
+
 ## 2026-12-20 — studio loop
 - ROADMAP.md + CHANGELOG.md added; loop plan recorded.
 - Layers (CRDT elements, fractional reorder, visibility/lock/opacity/

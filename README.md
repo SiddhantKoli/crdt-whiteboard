@@ -21,6 +21,7 @@ npm run screenshot:stickers # packs + custom upload + report/remove proof
 npm run screenshot:brushes # designer brushes + dock + presenter proof
 npm run screenshot:animation # stop-motion onion skin + playback + export proof
 npm run screenshot:studio    # layers + kaleidoscope + reactions + time-lapse proof
+npm run screenshot:wow       # time-travel branch + pictionary + highlight reel proof
 npm run fps        # frame times on a 600-element board
 node scripts/cursor-fps.js  # two-client remote-cursor smoothness
 ```
@@ -84,6 +85,11 @@ Shift+wheel pan · `Esc` deselect/close.
 - Property test: 3 actors × 120 random concurrent ops × 25 seeds,
   delivered to fresh replicas in different shuffled orders with
   duplicates — canonical state identical every time.
+- WOW proof (`npm run screenshot:wow`): scrubbing the op log to any
+  index equals replaying to it and a branched room's initial state
+  equals the fork snapshot (unit-tested); browser proof branches into a
+  seeded room, plays Telephone Pictionary to the reveal, and records a
+  real highlight-reel WebM download.
 - Two real browser clients: Alice draws, Bob goes offline and moves her
   rectangle while she recolours it, Bob reconnects — both replicas'
   canonical serialisations are byte-identical (screenshot above is that
@@ -119,7 +125,12 @@ guides, rainbow copies) with every brush; each copy is an ordinary CRDT
 stroke. **Reactions** — floating emoji bar + Shift+1…8, animated bursts
 at your cursor, synced ephemerally to everyone. **Time-lapse** — replay
 the CRDT op log with scrubber/speed and WebM export ("Replay my
-drawing"). Command palette (Ctrl/Cmd+K), shortcut cheat-sheet (?),
+drawing"). **WOW** — **Time travel ⏳** scrub + **⑂ Branch** forks any
+moment into a new seeded room; **🎬 Highlight reel** auto-makes a
+10-second 9:16 vertical WebM (interest-paced, Drawing DNA end card,
+share sheet where supported); **📞 Telephone Pictionary** draw → guess
+→ draw-the-guess chains in frames with timers and a reveal. Behind
+`?wow=0` to disable. Command palette (Ctrl/Cmd+K), shortcut cheat-sheet (?),
 surprise prompts + confetti, brush presets (Neon/Glow/Chalk/Sparkle/
 Wash), recent + custom colours, eyedropper, copy-image, installable PWA.
 See ROADMAP.md / CHANGELOG.md / DEMO.md.

@@ -39,8 +39,12 @@ Loop runs until 17:00 IST; feature freeze 16:30, then polish/README/deploy.
 - Ghost collaborators, merge visualizer + convergence fingerprint,
   living strokes, magic hold + haptics, mood themes, Drawing DNA —
   all render-only/local-only, `?encore=0` disables, reduced-motion
-  and low-quality safe. Still deferred: light painting, physics
-  stickers, audio brushes, jam/spectator/portal, pocket mode.
+  and low-quality safe.
+- Playground iteration (shipped, see CHANGELOG): light painting 🌠,
+  physics stickers 🧲 (gravity/fling, keep-or-put-back commit),
+  audio brushes 🎵 + play-my-drawing 🎶, pocket mode 📱 with
+  haptics — `?playground=0` disables. Still deferred:
+  jam/spectator/portal rooms, remix family tree view.
 
 ## Next (priority order)
 - Symmetry for shapes/text/stickers (currently strokes).

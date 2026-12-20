@@ -41,3 +41,7 @@ property-tested convergence, dumb relay server, presence is ephemeral.
 14. **Merge visualizer 🔀** — go offline in one window, draw in both,
     reconnect: merged elements flash and both screens show the same
     board fingerprint. Press-and-hold still (select tool) = magic ✨.
+15. **Playground 🎪** — menu → *Playground*: 🌠 light painting (draw
+    fast for neon trails), 🧲 gravity drop (stickers fall; *Keep them
+    there* shares it, *Put them back* doesn't), 🎵 audio brushes +
+    🎶 play my drawing, 📱 pocket mode on your phone.

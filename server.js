@@ -17,7 +17,7 @@ const Studio = require('./public/studio');
 const PORT = process.env.PORT || 4173;
 const PUBLIC = path.join(__dirname, 'public');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-  '.svg': 'image/svg+xml', '.png': 'image/png' };
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',

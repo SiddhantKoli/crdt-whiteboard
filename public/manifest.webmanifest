@@ -1,0 +1,13 @@
+{
+  "name": "CRDT Whiteboard — creative studio",
+  "short_name": "Whiteboard",
+  "description": "Draw together, merge automatically. Brushes, layers, kaleidoscope, stop-motion.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#ff0fa3",
+  "icons": [
+    { "src": "/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

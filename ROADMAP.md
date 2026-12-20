@@ -28,6 +28,14 @@ Loop runs until 17:00 IST; feature freeze 16:30, then polish/README/deploy.
 5. **Feel-good** — command palette (Ctrl/Cmd+K), shortcut cheat-sheet (?),
    surprise prompt + confetti, recent/custom colours, brush presets.
 
+## WOW iteration (shipped, see CHANGELOG)
+- A1 time-travel scrubber + branching, D1 highlight reel (WebM 9:16),
+  C1 Telephone Pictionary — the top-3, finished rather than spread thin.
+- Deferred honestly: highlight music/GIF/MP4, ghost collaborators,
+  merge visualizer, living strokes, magic hold, jam/spectator/portal
+  rooms, remix family tree (branch parent is recorded in the seed +
+  branchFrom link param, tree view not built).
+
 ## Next (priority order)
 - Symmetry for shapes/text/stickers (currently strokes).
 - Time-lapse GIF/MP4 export; per-user "my strokes only" replay filter.

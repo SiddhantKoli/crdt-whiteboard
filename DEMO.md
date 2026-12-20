@@ -23,6 +23,14 @@ Open the same room in a second window/phone for the collaboration beats.
 9. **Power moves** — Ctrl/Cmd+K command palette, `?` shortcuts,
    *Surprise prompt* when stuck.
 
+10. **Time travel + branch** — menu → *Time travel ⏳*, scrub to half
+    the drawing, hit *⑂ Branch*: a new board opens seeded with exactly
+    that moment. Keep drawing both timelines.
+11. **Highlight reel** — menu → *Highlight reel 🎬*: 10-second vertical
+    video downloads (share sheet on phones), Drawing DNA end card.
+12. **Telephone Pictionary** — menu → *Telephone Pictionary 📞*, 3–4
+    players, draw → guess → draw the guess → reveal + confetti.
+
 Talking points: from-scratch CRDT (per-field LWW registers, tombstone
 deletes, grow-only stroke points), idempotent + commutative apply,
 property-tested convergence, dumb relay server, presence is ephemeral.

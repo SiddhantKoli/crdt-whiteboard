@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-20 — Encore (ghosts / merge viz / living / magic / moods / DNA)
+- Ghost collaborators 👻: past authors replayed as translucent hands
+  tracing their real stroke paths from the op log (render-only, capped;
+  static under reduced motion / low quality).
+- Merge visualizer 🔀: remote merge batches flash the elements they
+  touched, log op counts by author/type, and show a convergence
+  fingerprint — same fingerprint on two screens = same board.
+- Living strokes 🌊: strokes breathe ±2.2px render-only (off under
+  reduced motion / `?quality=low`); magic hold ✨: press-and-hold
+  still with the select tool for a spark burst + haptics.
+- Mood themes 🎨 (paper/midnight/sunset/forest/neon/candy, local-only,
+  persisted) and a Drawing DNA 🧬 panel (stroke distance, longest
+  stroke, top colours, author shares, fingerprint, copyable card).
+- Whole layer behind `?encore=0`; zero CRDT writes. Tests 53/53;
+  `npm run screenshot:encore` proves two-client merge + matching
+  fingerprints, render-only ghosts/living (op log unchanged), mood,
+  DNA, magic hold and the feature flag.
+
 ## 2026-12-20 — WOW features (A1/D1/C1)
 - A1 Time-travel branching: scrub the op log (render-only), ⑂ Branch
   forks that exact moment into a new room seeded with ordinary CRDT

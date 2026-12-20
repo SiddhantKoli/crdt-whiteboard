@@ -604,3 +604,17 @@ kbd { background: var(--muted); border: 1px solid var(--border); border-bottom-w
 .pic-chain li { white-space: normal !important; margin: 6px 0; }
 #timelapseBar { width: min(96vw, 760px); flex-wrap: wrap; justify-content: center; }
 @media (max-width: 760px) { #timelapseBar { border-radius: 22px; } }
+
+/* Encore: ghosts, merge flash, magic hold, moods, DNA (render-only) */
+.ghost-label { font: 700 12px ui-sans-serif, system-ui, sans-serif; }
+.merge-flash { filter: drop-shadow(0 0 7px #ff0fa3) drop-shadow(0 0 3px #007dff); }
+.magic-spark { animation: magic-spark .85s ease-out forwards; }
+@keyframes magic-spark {
+  to { transform: translate(var(--mx), var(--my)) scale(.2); opacity: 0; }
+}
+.dna-big { font-size: 19px !important; font-weight: 800; color: var(--foreground) !important; }
+.dna-swatch { display: inline-block; width: 18px; height: 18px; border-radius: 6px;
+  border: 1px solid var(--border); vertical-align: -4px; margin-right: 5px; }
+.mood-row { flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .magic-spark { animation: none; } }
+.no-transitions, .no-transitions * { transition: none !important; }

@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Encore = require('../public/encore');
-const WhiteboardCRDT = require('../src/crdt');
+const { WhiteboardCRDT } = require('../src/crdt');
 
 function strokeOps(actor, n = 5) {
   const doc = new WhiteboardCRDT(actor);
@@ -21,6 +21,10 @@ test('ghosts: tracks rebuilt per author from the op log, capped', () => {
   assert.equal(tracks[0].actor, 'alice'); // most ops first
   assert.ok(tracks[0].points.length <= 10); // downsampled cap
   assert.notEqual(tracks[0].color, tracks[1].color);
+  // Stroke-add x/y is an offset, not a hand position: no trail to (0,0)
+  // unless a real point was drawn there (first point here is (0,0) by
+  // construction, so check the second track point is the next drawn pt).
+  assert.deepEqual(tracks[1].points[1], { x: 10, y: 4 });
   // Phase wraps and interpolates inside the track bounds.
   const p0 = Encore.ghostAt(tracks[1], 0);
   const pWrap = Encore.ghostAt(tracks[1], 1);

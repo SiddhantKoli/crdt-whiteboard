@@ -36,7 +36,11 @@ function ghostTracks(ops, opts = {}) {
         }
       }
     } else if (op.props && Number.isFinite(op.props.x) &&
-               Number.isFinite(op.props.y)) {
+               Number.isFinite(op.props.y) &&
+               // Stroke/layer adds carry x/y as offset/origin, not a hand
+               // position — including them draws a trail to (0,0).
+               !(op.type === 'add' &&
+                 (op.kind === 'stroke' || op.kind === 'layer'))) {
       track.points.push({ x: op.props.x, y: op.props.y });
     }
   }
@@ -148,7 +152,9 @@ const MOODS = [
   { id: 'paper', name: 'Paper', emoji: '🤍', dark: false, vars: {} },
   { id: 'midnight', name: 'Midnight', emoji: '🌌', dark: true, vars: {
     '--background': '#070812', '--card': '#12122b', '--muted': '#1b1b38',
-    '--border': '#2a2a52', '--dot': '#33335e', '--accent': '#1e1e40' } },
+    '--border': '#2a2a52', '--dot': '#33335e', '--accent': '#1e1e40',
+    '--foreground': '#f4f4ff', '--muted-foreground': '#a5a5c8',
+    '--primary': '#ff0fa3', '--primary-foreground': '#ffffff', '--input': '#2a2a52' } },
   { id: 'sunset', name: 'Sunset', emoji: '🌇', dark: false, vars: {
     '--background': '#fff4e8', '--card': '#fffaf2', '--muted': '#ffe8d2',
     '--border': '#f3d3ae', '--dot': '#eec39a', '--accent': '#ffe3c4' } },
@@ -157,7 +163,9 @@ const MOODS = [
     '--border': '#c2dcbc', '--dot': '#a9cda0', '--accent': '#e2f0dc' } },
   { id: 'neon', name: 'Neon', emoji: '💜', dark: true, vars: {
     '--background': '#0d0217', '--card': '#1c0533', '--muted': '#2a0a4a',
-    '--border': '#45157a', '--dot': '#5b21b6', '--accent': '#330b5c' } },
+    '--border': '#45157a', '--dot': '#5b21b6', '--accent': '#330b5c',
+    '--foreground': '#fdf4ff', '--muted-foreground': '#c4b5fd',
+    '--primary': '#ff0fa3', '--primary-foreground': '#ffffff', '--input': '#45157a' } },
   { id: 'candy', name: 'Candy', emoji: '🍬', dark: false, vars: {
     '--background': '#fff0f7', '--card': '#fff8fc', '--muted': '#ffe0f0',
     '--border': '#fbc7e2', '--dot': '#f49ac8', '--accent': '#ffe6f4' } },

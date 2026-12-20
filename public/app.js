@@ -1246,6 +1246,9 @@ async function exportSvgClone(){
   clone.querySelector('#handles')?.remove();
   clone.querySelector('#cursors')?.remove();
   clone.querySelector('#guides')?.remove();
+  clone.querySelector('#ghosts')?.remove();
+  clone.querySelector('#magicLayer')?.remove();
+  clone.querySelectorAll('.shape').forEach((n) => { n.style.transform = ''; n.classList.remove('merge-flash'); });
   // Built-in stickers are external SVG files; embed them so exported
   // SVG/PNG files are self-contained and stickers do not disappear.
   for(const image of clone.querySelectorAll('image')){

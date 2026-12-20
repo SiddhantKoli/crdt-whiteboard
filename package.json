@@ -20,7 +20,8 @@
     "screenshot:playground": "node scripts/playground-screenshot.js",
     "screenshot:together": "node scripts/together-screenshot.js",
     "screenshot:welcome": "node scripts/welcome-screenshot.js",
-    "screenshot:arcade": "node scripts/arcade-screenshot.js"
+    "screenshot:arcade": "node scripts/arcade-screenshot.js",
+    "screenshot:finale": "node scripts/finale-screenshot.js"
   },
   "license": "MIT",
   "dependencies": {

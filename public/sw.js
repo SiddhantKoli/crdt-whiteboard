@@ -2,9 +2,9 @@
 /* App-shell cache for installable PWA + fast repeat loads.
    Network-first for HTML so deploys land; cache-first for assets.
    Board data never goes through here (WebSocket + localStorage). */
-const CACHE = 'crdt-whiteboard-shell-v7';
+const CACHE = 'crdt-whiteboard-shell-v8';
 const SHELL = ['/', '/style.css', '/app.js', '/studio.js', '/studio-ui.js',
-  '/brushes.js', '/wow.js', '/wow-ui.js', '/encore.js', '/encore-ui.js', '/playground.js', '/playground-ui.js', '/together.js', '/together-ui.js', '/qr.js', '/welcome.js', '/welcome-ui.js', '/arcade.js', '/arcade-ui.js', '/custom-stickers.js', '/crdt.js', '/logo.svg', '/logo.png',
+  '/brushes.js', '/wow.js', '/wow-ui.js', '/encore.js', '/encore-ui.js', '/playground.js', '/playground-ui.js', '/together.js', '/together-ui.js', '/qr.js', '/welcome.js', '/welcome-ui.js', '/arcade.js', '/arcade-ui.js', '/finale.js', '/finale-ui.js', '/custom-stickers.js', '/crdt.js', '/logo.svg', '/logo.png',
   '/manifest.webmanifest'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

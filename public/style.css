@@ -721,3 +721,55 @@ body.spectating #board { cursor: default; }
 .share-url { word-break: break-all; font-size: 12.5px; text-align: center;
   color: var(--muted-foreground); }
 @media (prefers-reduced-motion: reduce) { #tourCard { animation: none; } }
+
+/* Arcade: games bar, blind board, colour lab, badges, weather */
+#arcadeBar {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  top: 14px; z-index: 43; display: flex; align-items: center; gap: 10px;
+  padding: 9px 14px; border-radius: 999px; max-width: calc(100vw - 20px);
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+  font-size: 14px; font-weight: 650; flex-wrap: wrap; justify-content: center;
+}
+#arcadeBar.hidden { display: none; }
+.arcade-clock { font-size: 19px; font-weight: 850; font-variant-numeric: tabular-nums; }
+body.arcade-blind #shapes, body.arcade-blind #onion,
+body.arcade-blind #handles { opacity: 0 !important; }
+.arcade-score { font-size: 52px; font-weight: 900; letter-spacing: -.03em;
+  margin: 4px 0; background: linear-gradient(90deg, #ff0fa3, #007dff);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.arcade-score span { font-size: 20px; font-weight: 700; }
+.arcade-swatches { display: flex; gap: 8px; margin: 10px 0; }
+.arcade-swatch { flex: 1; min-height: 64px; border-radius: 14px; cursor: pointer;
+  border: 1px solid var(--border); display: flex; align-items: flex-end;
+  justify-content: center; padding: 6px 2px; transition: transform .15s ease; }
+.arcade-swatch:hover { transform: translateY(-2px) scale(1.02); }
+.arcade-swatch span { font-size: 10.5px; font-weight: 750; color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,.55); }
+.arcade-fav { margin: 8px 0; font-size: 13px; font-weight: 650; }
+.arcade-fav .arcade-swatch { min-height: 40px; }
+.arcade-badges { display: grid; gap: 8px; margin-top: 10px; }
+.arcade-badge { display: flex; gap: 12px; align-items: center;
+  padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--card); }
+.arcade-badge.locked { opacity: .62; }
+.arcade-badge.earned { border-color: color-mix(in srgb, #ff0fa3 45%, var(--border)); }
+.arcade-badge-icon { font-size: 28px; line-height: 1; }
+.arcade-badge div { display: grid; gap: 2px; flex: 1; }
+.arcade-badge small { color: var(--muted-foreground); font-size: 12px; }
+.arcade-progress { height: 6px; border-radius: 99px; background: var(--accent);
+  overflow: hidden; display: block; }
+.arcade-progress i { display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #ff0fa3, #007dff); }
+#weatherCanvas { position: absolute; inset: 0; z-index: 30;
+  pointer-events: none; }
+#weatherCanvas.hidden { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .arcade-swatch { transition: none; }
+  .arcade-swatch:hover { transform: none; }
+}
+@media (max-width: 640px) {
+  .arcade-swatch span { display: none; }
+  .arcade-swatch { min-height: 52px; }
+}

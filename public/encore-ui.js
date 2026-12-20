@@ -261,6 +261,9 @@ const MOOD_VARS = ['--background', '--card', '--muted', '--border',
 function applyMood(id, announce = true) {
   const mood = Encore.moodById(id);
   encoreState.mood = mood.id;
+  // Theme swaps are instant: per-button colour transitions otherwise
+  // leave header buttons unreadable mid-fade.
+  document.body.classList.add('no-transitions');
   for (const v of MOOD_VARS) {
     if (mood.vars[v]) document.body.style.setProperty(v, mood.vars[v]);
     else document.body.style.removeProperty(v);
@@ -268,6 +271,9 @@ function applyMood(id, announce = true) {
   document.body.classList.toggle('dark', mood.dark);
   document.body.dataset.mood = mood.id;
   try { localStorage.setItem('crdt-whiteboard:mood', mood.id); } catch (e) {}
+  void document.body.offsetHeight;
+  requestAnimationFrame(() =>
+    document.body.classList.remove('no-transitions'));
   if (announce) toast(`${mood.emoji} ${mood.name} mood`);
   return mood;
 }

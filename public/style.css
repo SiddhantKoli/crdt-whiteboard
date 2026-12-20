@@ -617,3 +617,4 @@ kbd { background: var(--muted); border: 1px solid var(--border); border-bottom-w
   border: 1px solid var(--border); vertical-align: -4px; margin-right: 5px; }
 .mood-row { flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { .magic-spark { animation: none; } }
+.no-transitions, .no-transitions * { transition: none !important; }

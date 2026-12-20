@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-20 — Finale (wheel / keyboard pen / zen / postcard)
+- Prompt wheel 🎡: twelve colourful wedges (cat astronaut, popcorn
+  volcano, chai-sharing moon…); spin for a drawing idea. Same room
+  + spin number = same wedge, so friends can spin along. Reduced
+  motion lands instantly with no spin animation.
+- Keyboard drawing ⌨️: draw with no mouse at all — arrows/WASD move
+  the pen ring (Shift strides), Space puts the pen down/up, C cycles
+  colour, Esc finishes. Strokes are ordinary CRDT ops through the
+  same path as the mouse, so friends and offline merge see no
+  difference; watch-only guests are turned away kindly.
+- Zen focus 🧘: every toolbar and header melts away, leaving just
+  the drawing and a slow breathing ring (4s in, 4s out; still under
+  reduced motion). Esc brings the world back.
+- Keepsake postcard 🖼️: the whole board framed pink-to-blue with
+  your caption, room and date — postcard 1600×1000, phone wallpaper
+  1080×1920, or square. Fit, never cropped or stretched; made
+  on-device, board untouched. Plus a confetti cannon 🎉 (rests
+  under reduced motion, sprinkle on low quality).
+- Whole layer behind `?finale=0`; wheel/zen/postcard/confetti write
+  zero CRDT ops. Tests 93/93; `npm run screenshot:finale` proves the
+  wheel landing on its prompt with a frozen op log, a keyboard
+  stroke arriving on a second client, zen hiding the chrome, the
+  phone postcard downloading, confetti, and the feature flag.
+
 ## 2026-12-20 — Arcade (games / colour lab / achievements / weather)
 - Blind draw 🙈: 60-second challenge where the whole board hides
   while you draw (friends still watch your strokes appear live),

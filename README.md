@@ -24,6 +24,7 @@ npm run screenshot:studio    # layers + kaleidoscope + reactions + time-lapse pr
 npm run screenshot:wow       # time-travel branch + pictionary + highlight reel proof
 npm run screenshot:encore    # ghosts + merge viz + living + magic + moods + DNA proof
 npm run screenshot:arcade    # blind draw + one-line + colour lab + badges + weather proof
+npm run screenshot:finale    # prompt wheel + keyboard pen + zen + postcard proof
 npm run fps        # frame times on a 600-element board
 node scripts/cursor-fps.js  # two-client remote-cursor smoothness
 ```
@@ -180,7 +181,18 @@ Achievements**: eight badges with progress, remembered across
 boards; **🌦️ Ambience weather**: snow/rain/petals/fireflies/stars
 over your screen only. Behind `?arcade=0`; the layer writes zero
 CRDT ops, reduced-motion and low-quality safe.
+**Finale 🎉** — **🎡 Prompt wheel**: spin twelve wedges for a drawing
+idea (same room + spin = same wedge for friends); **⌨️ Keyboard
+drawing**: arrows/WASD + Space draws real strokes with no mouse at
+all, C cycles colour; **🧘 Zen focus**: all chrome melts away, just
+the drawing and a breathing ring; **🖼️ Keepsake postcard**: the
+board framed pink-to-blue with a caption, as a postcard, phone
+wallpaper or square PNG; **🎉 Confetti cannon** for celebrations.
+Behind `?finale=0`; wheel/zen/postcard write zero CRDT ops,
+reduced-motion and low-quality safe.
 See ROADMAP.md / CHANGELOG.md / DEMO.md.
+![Prompt wheel landed on the unicorn wedge](screenshot-wheel.png)
+![Keepsake postcard preview, framed pink-to-blue](screenshot-postcard.png)
 ![Colour lab: harmony palette loaded into the pen](screenshot-colourlab.png)
 ![Share panel with QR invite](screenshot-share.png)
 ![Welcome tour](screenshot-tour.png)

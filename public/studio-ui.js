@@ -144,10 +144,12 @@ function openLayersPanel() {
         const i = ordered.findIndex((x) => x.id === id);
         const j = name === 'up' ? i + 1 : i - 1;
         if (j < 0 || j >= ordered.length) { toast('Already at the ' + (name === 'up' ? 'top' : 'bottom')); return; }
-        const other = ordered[j];
-        materialiseLayer(l); materialiseLayer(other);
-        emit(crdt.setProps(id, { z: other.z }));
-        emit(crdt.setProps(other.id, { z: l.z }));
+        materialiseLayer(l);
+        const beyond = ordered[name === 'up' ? j + 1 : j - 1];
+        const z = name === 'up'
+          ? Studio.layerZBetween(ordered[j].z, beyond ? beyond.z : null)
+          : Studio.layerZBetween(beyond ? beyond.z : null, ordered[j].z);
+        emit(crdt.setProps(id, { z }));
       } else if (name === 'duplicate') {
         const op = crdt.addElement('layer', { text: l.name + ' copy',
           z: Studio.layerZFor(layersNow(), 'top'), visible: true,
@@ -659,3 +661,26 @@ window.__board.studio = { openLayersPanel, openSymmetryPanel, openTimelapse,
   symState, renderGuides, layersNow, setActiveLayer,
   get activeLayerId() { return activeLayerId; },
   get opLogLength() { return opLog.length; } };
+
+addAction('Copy image', 'Copy board as PNG image', async () => {
+  try {
+    const clone = await exportSvgClone();
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve; img.onerror = reject;
+      img.src = 'data:image/svg+xml;charset=utf-8,' +
+        encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    });
+    const c = document.createElement('canvas');
+    c.width = svg.clientWidth; c.height = svg.clientHeight;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = document.body.classList.contains('dark') ? '#09090b' : '#fafafa';
+    ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    toast('Board copied as image 📋');
+  } catch (e) { toast('Copy image not supported here — use Export PNG'); }
+});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}

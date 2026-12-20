@@ -83,3 +83,11 @@ test('reactions validated; timelapse steps bounded and monotonic', () => {
   assert.deepEqual(Studio.timelapseSteps(0), []);
   assert.ok(Studio.PROMPTS.includes(Studio.surprisePrompt(() => 0.5)));
 });
+
+test('fractional layer index sits strictly between neighbours', () => {
+  assert.equal(Studio.layerZBetween(10, 20), 15);
+  assert.ok(Studio.layerZBetween(null, 20) < 20);
+  assert.ok(Studio.layerZBetween(10, null) > 10);
+  let lo = 0, hi = 10;
+  for (let i = 0; i < 40; i += 1) { const mid = Studio.layerZBetween(lo, hi); assert.ok(mid > lo && mid < hi); hi = mid; }
+});

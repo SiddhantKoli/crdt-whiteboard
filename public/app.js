@@ -134,22 +134,27 @@ function emit(op) { render(); sendOp(op); }
    ~30/sec and always flush the final position on pointerup, so the
    resting state is exact. Local replica already applied the op inside
    the CRDT call, so local feedback stays at full frame rate. */
-let lastDragEmit = 0, pendingDragOp = null, dragTimer = null;
+let lastDragEmit = 0, pendingDragOps = [], dragTimer = null;
 function emitDrag(op) {
   render();
   const now = performance.now();
-  if (now - lastDragEmit >= 33) {
-    lastDragEmit = now; pendingDragOp = null; sendOp(op); return;
+  if (now - lastDragEmit >= 33 && pendingDragOps.length === 0) {
+    lastDragEmit = now; sendOp(op); return;
   }
-  pendingDragOp = op;
+  // Queue, never overwrite: symmetry emits one points op per mirrored
+  // copy in the same tick, and dropping any of them loses stroke
+  // points on peers permanently. Throttling delays ops, never drops.
+  pendingDragOps.push(op);
   clearTimeout(dragTimer);
-  dragTimer = setTimeout(() => {
-    if (pendingDragOp) { lastDragEmit = performance.now(); sendOp(pendingDragOp); pendingDragOp = null; }
-  }, 34);
+  dragTimer = setTimeout(flushDrag, 34);
 }
 function flushDrag() {
   clearTimeout(dragTimer);
-  if (pendingDragOp) { sendOp(pendingDragOp); pendingDragOp = null; }
+  if (pendingDragOps.length) {
+    lastDragEmit = performance.now();
+    const ops = pendingDragOps; pendingDragOps = [];
+    ops.forEach(sendOp);
+  }
 }
 
 function currentViewport() {
@@ -512,6 +517,7 @@ function setTool(t) {
   document.querySelector('#brushDock').classList.toggle('hidden', t !== 'pen');
   document.body.classList.toggle('drawing', t === 'pen');
   document.querySelector('#presetBar')?.classList.toggle('hidden', t !== 'pen');
+  if (t === 'pen') document.querySelector('#empty')?.classList.add('hidden');
 }
 
 /* ---------- designer brushes ---------- */
@@ -1131,7 +1137,7 @@ $('#shareBtn').onclick = async () => {
   try { await navigator.clipboard.writeText(url); toast('Room link copied — send it to a friend'); }
   catch (e) { await editText('Room link', url); }
 };
-$('#emptyDraw').onclick = () => setTool('pen');
+$('#emptyDraw').onclick = () => { $('#empty').classList.add('hidden'); setTool('pen'); };
 $('#emptyDemo').onclick = () => {
   document.querySelectorAll('.menu-item').forEach((b) => {
     if (b.textContent === 'Seed demo shapes') b.click();
@@ -1150,7 +1156,7 @@ const MENU_GROUPS = [
     'Present frames', 'Follow presenter', 'Animation', 'Symmetry studio', 'Replay my drawing', 'Surprise prompt', 'Shortcuts', 'Command palette',
     'Flowchart template', 'Retro template', 'Design sprint template', 'Mind map template', 'Seed demo shapes', 'Send reaction', 'Save sticker to my pack', 'Report sticker']],
   ['View', ['Grid', 'Dark mode', 'Zoom +', 'Zoom -', 'Snap to grid']],
-  ['Export', ['Export JSON', 'Export SVG', 'Export PNG', 'Export PDF', 'Import']],
+  ['Export', ['Export JSON', 'Export SVG', 'Export PNG', 'Export PDF', 'Copy image', 'Import']],
 ];
 const menuEl = document.querySelector('#menu');
 const menuSections = {};

@@ -118,6 +118,15 @@ function layerZFor(layers, where) {
   return Math.max(...zs, 0) + 10;
 }
 
+/** Fractional index between two layer z values (midpoint; concurrent
+    reorders converge via LWW on each layer's own z register). */
+function layerZBetween(belowZ, aboveZ) {
+  if (belowZ == null && aboveZ == null) return 0;
+  if (belowZ == null) return aboveZ - 10;
+  if (aboveZ == null) return belowZ + 10;
+  return belowZ + (aboveZ - belowZ) / 2;
+}
+
 function isValidReaction(msg) {
   return !!msg && REACTIONS.includes(msg.emoji) &&
     msg.at && Number.isFinite(msg.at.x) && Number.isFinite(msg.at.y) &&
@@ -154,7 +163,7 @@ function surprisePrompt(rand = Math.random) {
 
 const Studio = { BLEND_MODES, REACTIONS, BASE_LAYER_ID, SYMMETRY_MODES,
   clampSeg, symmetryPoints, symmetryGuides, layerList, elementLayer,
-  renderOrder, layerZFor, isValidReaction, timelapseSteps,
+  renderOrder, layerZFor, layerZBetween, isValidReaction, timelapseSteps,
   PROMPTS, surprisePrompt };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = Studio;

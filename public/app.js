@@ -1510,8 +1510,10 @@ function drawMinimap(){
   // Viewport rectangle: what this screen currently sees.
   const stage=document.querySelector('#stage').getBoundingClientRect();
   ctx.globalAlpha=1; ctx.strokeStyle='#7c3aed'; ctx.lineWidth=1.6;
-  ctx.strokeRect(X(-panX/zoom),Y(-panY/zoom),
-    (stage.width/zoom)*scale,(stage.height/zoom)*scale);
+  const vx=X(-panX/zoom), vy=Y(-panY/zoom);
+  const vw=(stage.width/zoom)*scale, vh=(stage.height/zoom)*scale;
+  const cx0=Math.max(1,vx), cy0=Math.max(1,vy);
+  ctx.strokeRect(cx0,cy0,Math.min(179,vx+vw)-cx0,Math.min(109,vy+vh)-cy0);
 }
 setInterval(()=>{ if(!minimapDirty) return; minimapDirty=false; drawMinimap(); },400);
 minimap.addEventListener('pointerdown',(e)=>{

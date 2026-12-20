@@ -149,7 +149,8 @@ function room(name) {
 
 const PROP_KEYS = new Set(['x', 'y', 'w', 'h', 'x2', 'y2', 'text', 'color', 'fill',
   'z', 'rotation', 'opacity', 'strokeWidth', 'fontSize', 'locked', 'deleted',
-  'stickerId', 'packId', 'alt', 'assetData', 'assetHash']);
+  'stickerId', 'packId', 'alt', 'assetData', 'assetHash',
+  'brush', 'brushSize', 'resolved']);
 const CATALOG_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function isValidProps(props) {
   if (!props || typeof props !== 'object' || Array.isArray(props)) return false;

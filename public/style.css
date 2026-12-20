@@ -408,13 +408,13 @@ header {
 body.drawing #hint { display: none; }
 #brushList { display: flex; gap: 4px; }
 .brush-btn {
-  width: 58px; padding: 6px 2px 4px; border: 0; border-radius: 14px;
+  width: 62px; padding: 6px 2px 4px; border: 0; border-radius: 14px;
   background: transparent; cursor: pointer; color: var(--muted-foreground);
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   transition: background .12s ease, color .12s ease, transform .12s ease;
 }
 .brush-btn svg { width: 44px; height: 22px; overflow: visible; }
-.brush-btn span { font-size: 10px; font-weight: 650; letter-spacing: .01em; }
+.brush-btn span { font-size: 9.5px; white-space: nowrap; font-weight: 650; letter-spacing: .01em; }
 .brush-btn:hover { background: var(--accent); color: var(--foreground); transform: translateY(-1px); }
 .brush-btn.active { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--shadow-md); }
 .dock-sep { width: 1px; align-self: stretch; background: var(--border); margin: 2px 0; }
@@ -457,7 +457,7 @@ body.drawing #hint { display: none; }
 body.presenting #toolbar, body.presenting #hint, body.presenting .minimap { display: none; }
 
 /* Zoom sits left of the minimap instead of underneath it. */
-#zoombar { right: 208px; }
+#zoombar { right: 14px; bottom: 138px; }
 .minimap { cursor: pointer; }
 @media (max-width: 900px) {
   #brushPreview, .dock-label { display: none; }

@@ -25,6 +25,22 @@ test('isValidOp accepts well-formed ops, rejects junk', () => {
     points: [{ pid: 'pt:a:1', x: 1, y: 2 }], stamp: { clock: 2, actor: 'a' } }, 100), true);
   assert.equal(isValidOp({ opId: 'op:a:2', id: 'el:a:1', type: 'points',
     points: [{ pid: 'pt:a:1', x: NaN, y: 2 }], stamp: { clock: 2, actor: 'a' } }, 100), false);
+  // Designer brush + frame + resolved-comment ops must pass the relay,
+  // or peers see orphan default rectangles instead of strokes.
+  assert.equal(isValidOp({ ...good, kind: 'stroke',
+    props: { brush: 'watercolor', brushSize: 22, opacity: 0.55 } }, 100), true);
+  assert.equal(isValidOp({ ...good, kind: 'stroke',
+    props: { brush: 'spray-can' } }, 100), false);
+  assert.equal(isValidOp({ ...good, kind: 'frame',
+    props: { x: 0, y: 0, w: 640, h: 400, text: 'Intro' } }, 100), true);
+  assert.equal(isValidOp({ ...good, type: 'set', kind: undefined,
+    props: { resolved: true } }, 100), true);
+  assert.equal(isValidOp({ opId: 'op:a:3', id: 'el:a:1', type: 'points',
+    points: [{ pid: 'pt:a:1', x: 1, y: 2, p: 0.8 }],
+    stamp: { clock: 3, actor: 'a' } }, 100), true);
+  assert.equal(isValidOp({ opId: 'op:a:3', id: 'el:a:1', type: 'points',
+    points: [{ pid: 'pt:a:1', x: 1, y: 2, p: 9 }],
+    stamp: { clock: 3, actor: 'a' } }, 100), false);
 });
 
 test('sanitizePeer strips markup; colour is server-assigned, not client-picked', () => {

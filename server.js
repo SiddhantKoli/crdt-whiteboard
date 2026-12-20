@@ -12,11 +12,12 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 const crypto = require('crypto');
 const { LIMITS: CUSTOM_LIMITS, isValidAssetData } = require('./public/custom-stickers');
+const Studio = require('./public/studio');
 
 const PORT = process.env.PORT || 4173;
 const PUBLIC = path.join(__dirname, 'public');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-  '.svg': 'image/svg+xml', '.png': 'image/png' };
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -150,7 +151,7 @@ function room(name) {
 const PROP_KEYS = new Set(['x', 'y', 'w', 'h', 'x2', 'y2', 'text', 'color', 'fill',
   'z', 'rotation', 'opacity', 'strokeWidth', 'fontSize', 'locked', 'deleted',
   'stickerId', 'packId', 'alt', 'assetData', 'assetHash',
-  'brush', 'brushSize', 'resolved']);
+  'brush', 'brushSize', 'resolved', 'layerId', 'blend', 'visible']);
 const CATALOG_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function isValidProps(props) {
   if (!props || typeof props !== 'object' || Array.isArray(props)) return false;
@@ -165,6 +166,9 @@ function isValidProps(props) {
     if ((k === 'stickerId' || k === 'packId') &&
         (typeof v !== 'string' || v.length > 80 || !CATALOG_ID.test(v))) return false;
     if (k === 'brush' && !['pencil','pen','marker','brush','crayon','watercolor'].includes(v)) return false;
+    if (k === 'blend' && !Studio.BLEND_MODES.includes(v)) return false;
+    if (k === 'layerId' && (typeof v !== 'string' || v.length > 128)) return false;
+    if (k === 'visible' && typeof v !== 'boolean') return false;
     if (k === 'alt' && (typeof v !== 'string' || v.length > 120)) return false;
     if (k === 'assetData' && !isValidAssetData(v)) return false;
     if (k === 'assetHash' && (typeof v !== 'string' || !/^[a-f0-9]{64}$/.test(v))) return false;
@@ -186,7 +190,7 @@ function isValidOp(op, rawLength) {
         Number.isFinite(pt.x) && Number.isFinite(pt.y) &&
         (pt.p == null || (Number.isFinite(pt.p) && pt.p >= 0 && pt.p <= 1)));
   }
-  if (op.kind && !['rect', 'ellipse', 'line', 'arrow', 'text', 'sticky', 'comment', 'stroke', 'sticker', 'frame']
+  if (op.kind && !['rect', 'ellipse', 'line', 'arrow', 'text', 'sticky', 'comment', 'stroke', 'sticker', 'frame', 'layer']
     .includes(op.kind)) return false;
   if (!isValidProps(op.props)) return false;
   if (op.props && op.props.assetData) {
@@ -264,6 +268,14 @@ wss.on('connection', (ws, req) => {
       const seen = new Set(msg.seen);
       ws.send(JSON.stringify({ type: 'sync',
         ops: r.ops.filter((o) => !seen.has(o.opId)) }));
+    } else if (msg.type === 'reaction' && Studio.isValidReaction(msg)) {
+      // Ephemeral joy: validated emoji + finite position, rate-limited
+      // with presence so a script cannot flood the room with bursts.
+      const now = Date.now();
+      if (now - (ws.reactionAt || 0) < 120) return;
+      ws.reactionAt = now;
+      broadcast(r, ws, { type: 'reaction', emoji: msg.emoji,
+        at: { x: msg.at.x, y: msg.at.y }, peer: ws.peer });
     } else if (msg.type === 'presence') {
       const c = msg.cursor;
       const cursor = c && Number.isFinite(c.x) && Number.isFinite(c.y)
@@ -371,5 +383,5 @@ if (require.main === module) {
     process.on(sig, () => server.close(() => process.exit(0)));
   }
 }
-module.exports = { isValidOp, sanitizePeer, server, rooms, blockedAssetHashes,
+module.exports = { isValidOp, sanitizePeer, server, rooms, blockedAssetHashes, Studio,
   PRESENCE_COLORS, choosePresenceColor };

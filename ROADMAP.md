@@ -1,0 +1,46 @@
+# Roadmap — creative studio loop (2026-12-20)
+
+Goal: a stranger opens the Render link on a phone, draws instantly,
+invites a friend by link, uses layers + symmetry/kaleidoscope, sends
+reactions, watches a time-lapse, and exports — no confusion, lag, bugs.
+Loop runs until 17:00 IST; feature freeze 16:30, then polish/README/deploy.
+
+## Shipped before this loop
+- From-scratch CRDT (per-field LWW, tombstones, grow-only stroke points),
+  offline queue + merge, live cursors (pink/blue join-order colours).
+- Designer brushes (pencil/pen/marker/brush/crayon/watercolor, pressure,
+  taper, grain), stroke eraser, frames + presenter/follow, stop-motion
+  (onion skin, playback, WebM + sprite export), comments + resolve,
+  templates, minimap, PDF/PNG/SVG/JSON export, 16 sticker packs +
+  private custom packs with moderation, dark mode, zoom/pan.
+
+## This iteration (shipped, see CHANGELOG)
+1. **Layers** — CRDT layer elements: add/rename/duplicate/merge-down/
+   delete/reorder, visibility, lock, opacity, blend modes, thumbnails.
+   Elements carry `layerId`; render order = layer order, then z.
+2. **Symmetry + kaleidoscope** — mirror V/H, quad, radial 2–32,
+   kaleidoscope mirror toggle + rotation, movable centre, ghost guides.
+   Every brush; each mirrored copy is its own CRDT stroke.
+3. **Reactions** — floating emoji bar + hotkeys, animated bursts at the
+   cursor, synced to all users (ephemeral, rate-limited), presenter-safe.
+4. **Time-lapse** — replay the CRDT op log with play/pause, scrubber,
+   speed control, one-click "Replay my drawing", WebM export.
+5. **Feel-good** — command palette (Ctrl/Cmd+K), shortcut cheat-sheet (?),
+   surprise prompt + confetti, recent/custom colours, brush presets.
+
+## Next (priority order)
+- Symmetry for shapes/text/stickers (currently strokes).
+- Time-lapse GIF/MP4 export; per-user "my strokes only" replay filter.
+- Share dialog: QR code, view-only links; presence follow-user.
+- PWA manifest + offline shell; pinch-zoom / two-finger pan/undo,
+  palm rejection.
+- Onboarding tour + template gallery landing; daily challenge, games.
+- Image upload elements + filters; gradient fills; text effects.
+- Board persistence compaction; CI; bundle/lazy-load audit.
+- E2E: draw → sync → export; 10-user load smoke.
+
+## Guardrails
+- Never leave main broken; tests + screenshot proof before merge.
+- Actual granular commits, author Siddhant Koli, IST timestamps.
+- Render live state verified as outside visitor; push ≠ live.
+- Blocked >15 min: note it here and move on.

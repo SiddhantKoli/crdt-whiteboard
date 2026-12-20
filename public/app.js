@@ -82,6 +82,7 @@ function connect() {
       toast('A reported sticker was removed from this room');
       render();
     }
+    else if (msg.type === 'reaction') { if (typeof showReaction === 'function') showReaction(msg.emoji, msg.at, msg.peer); }
     else if (msg.type === 'presence-self') {
       // Server-assigned identity for this room (colour by join order).
       me.color = safeColor(msg.peer.color);
@@ -133,22 +134,27 @@ function emit(op) { render(); sendOp(op); }
    ~30/sec and always flush the final position on pointerup, so the
    resting state is exact. Local replica already applied the op inside
    the CRDT call, so local feedback stays at full frame rate. */
-let lastDragEmit = 0, pendingDragOp = null, dragTimer = null;
+let lastDragEmit = 0, pendingDragOps = [], dragTimer = null;
 function emitDrag(op) {
   render();
   const now = performance.now();
-  if (now - lastDragEmit >= 33) {
-    lastDragEmit = now; pendingDragOp = null; sendOp(op); return;
+  if (now - lastDragEmit >= 33 && pendingDragOps.length === 0) {
+    lastDragEmit = now; sendOp(op); return;
   }
-  pendingDragOp = op;
+  // Queue, never overwrite: symmetry emits one points op per mirrored
+  // copy in the same tick, and dropping any of them loses stroke
+  // points on peers permanently. Throttling delays ops, never drops.
+  pendingDragOps.push(op);
   clearTimeout(dragTimer);
-  dragTimer = setTimeout(() => {
-    if (pendingDragOp) { lastDragEmit = performance.now(); sendOp(pendingDragOp); pendingDragOp = null; }
-  }, 34);
+  dragTimer = setTimeout(flushDrag, 34);
 }
 function flushDrag() {
   clearTimeout(dragTimer);
-  if (pendingDragOp) { sendOp(pendingDragOp); pendingDragOp = null; }
+  if (pendingDragOps.length) {
+    lastDragEmit = performance.now();
+    const ops = pendingDragOps; pendingDragOps = [];
+    ops.forEach(sendOp);
+  }
 }
 
 function currentViewport() {
@@ -200,7 +206,9 @@ function renderPeers() {
    renders into one animation frame and cache the snapshot so pointer
    handlers don't re-sort the whole board on every mousemove. */
 let renderQueued = false, snapshotCache = null, boardDirty = true;
+let replaySnapshot = null;
 function snapshot() {
+  if (replaySnapshot) return replaySnapshot;
   if (!snapshotCache) snapshotCache = crdt.snapshot();
   return snapshotCache;
 }
@@ -284,7 +292,7 @@ function buildNode(s) {
       const g = el('g', common);
       const pts = (s.points || []).map((pt) => ({ ...pt, x: pt.x + s.x, y: pt.y + s.y }));
       const brush = BrushEngine.getBrush(s.brush);
-      g.style.mixBlendMode = brush.blend;
+      g.style.mixBlendMode = (s._blend && s._blend !== 'normal') ? s._blend : brush.blend;
       for (const layer of BrushEngine.strokeLayers(pts, s.brush, s.brushSize || brush.defaultSize)) {
         g.appendChild(el('path', layer.kind === 'fill'
           ? { d: layer.d, fill: safeColor(s.color), opacity: layer.opacity * s.opacity }
@@ -297,7 +305,8 @@ function buildNode(s) {
     if (node) {
       if (node.tagName === 'g') node.querySelectorAll('*')
         .forEach((child) => child.setAttribute('data-id', s.id));
-      node.setAttribute('opacity', s.kind === 'stroke' ? 1 : s.opacity);
+      node.setAttribute('opacity', (s.kind === 'stroke' ? 1 : s.opacity) * (s._layerOpacity == null ? 1 : s._layerOpacity));
+      if (s._blend && s._blend !== 'normal' && s.kind !== 'stroke') node.style.mixBlendMode = s._blend;
       if (s.rotation) node.setAttribute('transform',
         `rotate(${s.rotation} ${s.x + s.w / 2} ${s.y + s.h / 2})`);
     }
@@ -313,7 +322,7 @@ function shapeSig(s) {
   if (s.kind === 'stroke') {
     const pts = s.points || [];
     const last = pts[pts.length - 1];
-    return `stroke|${pts.length}|${last ? last.x + ',' + last.y + ',' + last.p : ''}|${s.color}|${s.opacity}|${s.brush}|${s.brushSize}|${s.x},${s.y}|${s.id === selected}`;
+    return `stroke|${pts.length}|${last ? last.x + ',' + last.y + ',' + last.p : ''}|${s.color}|${s.opacity}|${s.brush}|${s.brushSize}|${s.x},${s.y}|${s._layerOpacity}|${s._blend}|${s.id === selected}`;
   }
   return JSON.stringify(s) + '|' + (s.id === selected);
 }
@@ -322,7 +331,11 @@ function renderBoard() {
   const items = snapshot();
   const seen = new Set();
   const order = [];
-  for (const s of items) {
+  const ordered = (typeof Studio !== 'undefined')
+    ? Studio.renderOrder(items).map(({ item, layer }) =>
+        ({ ...item, _layerOpacity: layer.opacity, _blend: layer.blend }))
+    : items;
+  for (const s of ordered) {
     seen.add(s.id); order.push(s.id);
     const sig = shapeSig(s);
     const cached = nodeCache.get(s.id);
@@ -345,7 +358,7 @@ function renderBoard() {
     }
     renderedOrder = order;
   }
-  $('#empty').classList.toggle('hidden', items.length > 0);
+  $('#empty').classList.toggle('hidden', items.some((i) => i.kind !== 'layer'));
   const selectedItem = items.find((item) => item.id === selected);
   $('#stickerReport').classList.toggle('hidden',
     !(selectedItem && selectedItem.kind === 'sticker' && selectedItem.assetHash));
@@ -503,6 +516,8 @@ function setTool(t) {
   svg.classList.toggle('selecting', t === 'select');
   document.querySelector('#brushDock').classList.toggle('hidden', t !== 'pen');
   document.body.classList.toggle('drawing', t === 'pen');
+  document.querySelector('#presetBar')?.classList.toggle('hidden', t !== 'pen');
+  if (t === 'pen') document.querySelector('#empty')?.classList.add('hidden');
 }
 
 /* ---------- designer brushes ---------- */
@@ -673,8 +688,7 @@ svg.addEventListener('pointermove', (e) => {
         p: BrushEngine.pressureFromEvent(ev, speed) });
     }
     if (drag.pendingPoints.length >= 6) {
-      emitDrag(crdt.addPoints(drag.id, drag.pendingPoints));
-      drag.pendingPoints = [];
+      flushPenPoints(drag);
     } else if (drag.pendingPoints.length) render();
   } else if (drag.mode === 'erase') {
     eraseStrokesAt(p);
@@ -687,7 +701,7 @@ svg.addEventListener('pointerdown', (e) => {
     selected = hitId || null; render(); sendPresence(p);
     if (hitId) {
       const s = getEl(hitId);
-      if (s && s.locked) return;
+      if (s && (s.locked || (typeof layerLockedFor === 'function' && layerLockedFor(s)))) { if (s.locked || layerLockedFor(s)) toast('Locked — unlock in Layers to move'); return; }
       drag = { mode: 'move', id: hitId, start: p, orig: { ...s } };
       if (s.kind === 'frame') {
         drag.contained = snapshot().filter((item) => {
@@ -712,14 +726,24 @@ svg.addEventListener('pointerdown', (e) => {
   }
   if (tool === 'pen') {
     if (eraserOn) { drag = { mode: 'erase' }; eraseStrokesAt(p); return; }
-    const op = crdt.addElement('stroke', { x: 0, y: 0, color: ink,
-      brush: brushState.id, brushSize: brushState.size,
-      opacity: brushState.opacity / 100, z: Date.now() % 100000 });
-    emit(op); selected = op.id;
-    drag = { mode: 'pen', id: op.id, seq: 0, pendingPoints: [],
+    if (typeof activeLayerLocked === 'function' && activeLayerLocked()) {
+      toast('Active layer is locked — unlock it in Layers'); return;
+    }
+    const copies = (typeof symmetryCopies === 'function') ? symmetryCopies(p) : [p];
+    const rainbow = ['#e11d48','#ea580c','#f59e0b','#16a34a','#0891b2','#007dff','#7c3aed','#ff0fa3'];
+    const ids = copies.map((cp, i) => {
+      const op = crdt.addElement('stroke', { x: 0, y: 0,
+        color: (typeof symState !== 'undefined' && symState.rainbow)
+          ? rainbow[i % rainbow.length] : ink,
+        brush: brushState.id, brushSize: brushState.size,
+        opacity: brushState.opacity / 100, z: Date.now() % 100000 });
+      emit(op); return op.id;
+    });
+    selected = ids[0];
+    drag = { mode: 'pen', id: ids[0], ids, seq: 0, pendingPoints: [],
       lastPoint: p, lastTime: performance.now() };
-    emit(crdt.addPoints(op.id, [{ x: p.x, y: p.y, seq: 0,
-      p: BrushEngine.pressureFromEvent(e, 0.1) }]));
+    copies.forEach((cp, i) => emit(crdt.addPoints(ids[i], [{ x: cp.x, y: cp.y, seq: 0,
+      p: BrushEngine.pressureFromEvent(e, 0.1) }])));
     return;
   }
   const isFrame = tool === 'frame';
@@ -735,7 +759,7 @@ svg.addEventListener('pointerdown', (e) => {
 function eraseStrokesAt(p) {
   const radius = 20 / (typeof zoom !== 'undefined' ? zoom : 1);
   for (const s of snapshot()) {
-    if (s.kind !== 'stroke' || s.locked) continue;
+    if (s.kind !== 'stroke' || s.locked || (typeof layerLockedFor === 'function' && layerLockedFor(s))) continue;
     const hit = (s.points || []).some((pt) =>
       Math.hypot(pt.x + s.x - p.x, pt.y + s.y - p.y) < radius + (s.brushSize || 4) / 2);
     if (hit) { emit(crdt.deleteElement(s.id)); if (selected === s.id) selected = null; }
@@ -751,7 +775,7 @@ addEventListener('pointerup', () => {
     }
   }
   if (drag && drag.mode === 'pen' && drag.pendingPoints.length) {
-    emit(crdt.addPoints(drag.id, drag.pendingPoints));
+    flushPenPoints(drag);
   }
   flushDrag(); drag = null;
 });
@@ -1113,7 +1137,7 @@ $('#shareBtn').onclick = async () => {
   try { await navigator.clipboard.writeText(url); toast('Room link copied — send it to a friend'); }
   catch (e) { await editText('Room link', url); }
 };
-$('#emptyDraw').onclick = () => setTool('pen');
+$('#emptyDraw').onclick = () => { $('#empty').classList.add('hidden'); setTool('pen'); };
 $('#emptyDemo').onclick = () => {
   document.querySelectorAll('.menu-item').forEach((b) => {
     if (b.textContent === 'Seed demo shapes') b.click();
@@ -1129,10 +1153,10 @@ const MENU_GROUPS = [
   ['Arrange', ['Bring to front', 'Send to back', 'Rotate', 'Fade', 'Stroke width',
     'Align left', 'Align top', 'Text larger', 'Text smaller']],
   ['Board', ['Share room link', 'Rename me', 'Layers', 'Search', 'Stats', 'History', 'Comments',
-    'Present frames', 'Follow presenter', 'Animation',
+    'Present frames', 'Follow presenter', 'Animation', 'Symmetry studio', 'Replay my drawing', 'Surprise prompt', 'Shortcuts', 'Command palette',
     'Flowchart template', 'Retro template', 'Design sprint template', 'Mind map template', 'Seed demo shapes', 'Send reaction', 'Save sticker to my pack', 'Report sticker']],
   ['View', ['Grid', 'Dark mode', 'Zoom +', 'Zoom -', 'Snap to grid']],
-  ['Export', ['Export JSON', 'Export SVG', 'Export PNG', 'Export PDF', 'Import']],
+  ['Export', ['Export JSON', 'Export SVG', 'Export PNG', 'Export PDF', 'Copy image', 'Import']],
 ];
 const menuEl = document.querySelector('#menu');
 const menuSections = {};
@@ -1221,6 +1245,7 @@ async function exportSvgClone(){
   const clone=svg.cloneNode(true); clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
   clone.querySelector('#handles')?.remove();
   clone.querySelector('#cursors')?.remove();
+  clone.querySelector('#guides')?.remove();
   // Built-in stickers are external SVG files; embed them so exported
   // SVG/PNG files are self-contained and stickers do not disappear.
   for(const image of clone.querySelectorAll('image')){
@@ -1280,6 +1305,7 @@ function applyZoom(){
   const t=`translate(${panX},${panY}) scale(${zoom})`;
   shapesG.setAttribute('transform',t);
   document.querySelector('#onion')?.setAttribute('transform',t);
+  document.querySelector('#guides')?.setAttribute('transform',t);
   cursorsG.setAttribute('transform',t);
   document.querySelector('#handles').setAttribute('transform',t);
   $('#zoomLevel').textContent=Math.round(zoom*100)+'%';
@@ -1320,13 +1346,7 @@ addEventListener('keydown',(e)=>{
     e.preventDefault(); crdt.duplicateElement(selected).forEach(emit); }
 });
 
-addAction('Layers','List elements',()=>{
-  const items=crdt.snapshot().slice().reverse();
-  showPanel('<h3>Layers ('+items.length+')</h3><ul>'+items.map(s=>
-    `<li data-layer="${escapeHtml(s.id)}">${escapeHtml(s.kind)}${s.text?' — '+escapeHtml(s.text):''}${s.locked?' · locked':''}</li>`).join('')+'</ul>');
-  document.querySelectorAll('[data-layer]').forEach(li=>li.onclick=()=>{
-    selected=li.dataset.layer; render(); });
-});
+addAction('Layers','Layers: visibility, lock, opacity, blend',()=>openLayersPanel());
 
 addAction('Search','Find text',async()=>{
   const q=((await editText('Search text',''))||'').toLowerCase(); if(!q) return;
@@ -1442,14 +1462,7 @@ svg.addEventListener('pointermove',(e)=>{
   }
 });
 
-addAction('Send reaction','Send a reaction',()=>{
-  const burst=document.createElement('div');
-  burst.textContent='👏'; burst.className='reaction-burst';
-  document.querySelector('#stage').appendChild(burst);
-  requestAnimationFrame(()=>{ burst.style.transform='translateY(-90px) scale(1.5)'; burst.style.opacity='0'; });
-  setTimeout(()=>burst.remove(),1300);
-  if(online) ws.send(JSON.stringify({type:'presence',cursor:null,selection:selected,reaction:'👏'}));
-});
+addAction('Send reaction','Send a reaction',()=>sendReaction('👏'));
 
 addAction('Save sticker to my pack','Save selected custom sticker privately',async()=>{
   const s=getEl(selected);
@@ -1504,7 +1517,7 @@ function drawMinimap(){
   minimapView={minX,minY,scale};
   const X=(x)=>6+(x-minX)*scale, Y=(y)=>6+(y-minY)*scale;
   for(const s of items){
-    if(s.kind==='text'||s.kind==='comment') continue;
+    if(s.kind==='text'||s.kind==='comment'||s.kind==='layer') continue;
     const b=elementBounds(s);
     ctx.globalAlpha=s.kind==='frame'?0.25:0.8; ctx.fillStyle=s.color;
     ctx.beginPath();

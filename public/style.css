@@ -489,3 +489,107 @@ body.presenting #toolbar, body.presenting #hint, body.presenting .minimap { disp
 .anim-controls label { display: flex; align-items: center; gap: 8px;
   font-size: 12.5px; font-weight: 600; color: var(--muted-foreground); }
 .anim-controls input[type="range"] { flex: 1; accent-color: var(--primary); }
+
+/* ---------- studio: layers / symmetry / reactions / timelapse ---------- */
+.layer-actions { margin-bottom: 10px; }
+.layer-list { display: grid; gap: 8px; }
+.layer-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  padding: 7px; border: 1px solid var(--border);
+  border-radius: 12px; background: var(--card);
+}
+.layer-row.active { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+.layer-thumb { width: 44px; height: 30px; border-radius: 7px; border: 1px solid var(--border); background: var(--background); }
+.layer-name { flex: 1 1 84px; border: 0; background: transparent; text-align: left; cursor: pointer;
+  font-weight: 650; font-size: 12.5px; display: grid; gap: 1px; min-width: 0; }
+.layer-name span { font-weight: 500; color: var(--muted-foreground); font-size: 11px; }
+.layer-row > button:not(.layer-name) { border: 0; background: transparent; cursor: pointer;
+  width: 26px; height: 28px; border-radius: 7px; font-size: 13px; }
+.layer-row > button:hover { background: var(--accent); }
+.layer-opacity, .layer-blend { flex: 1 1 46%; display: flex; align-items: center;
+  gap: 7px; font-size: 11px; font-weight: 600; color: var(--muted-foreground); }
+.layer-opacity input { flex: 1; accent-color: var(--primary); }
+.layer-blend select { flex: 1; height: 28px; border: 1px solid var(--input);
+  border-radius: 8px; background: var(--card); color: var(--foreground); font: inherit; }
+#panel { width: min(384px, calc(100vw - 28px)); }
+.sym-modes { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+.sym-guide { stroke: #ff0fa3; stroke-width: 1.4; stroke-dasharray: 7 7; opacity: .55; }
+.sym-centre { fill: #ff0fa3; stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 2px 6px rgba(255,15,163,.5)); }
+.sym-label { font-size: 12px; font-weight: 700; fill: #ff0fa3; pointer-events: none; }
+#reactionBar {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 18;
+  display: flex; gap: 2px; padding: 5px 7px; border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  border: 1px solid var(--border); box-shadow: var(--shadow-md);
+}
+#reactionBar button { border: 0; background: transparent; cursor: pointer;
+  font-size: 19px; width: 36px; height: 36px; border-radius: 50%;
+  transition: transform .12s cubic-bezier(.2,.9,.3,1.6), background .12s; }
+#reactionBar button:hover { transform: translateY(-3px) scale(1.25); background: var(--accent); }
+#reactionBar button:active { transform: scale(.9); }
+.reaction-float { position: absolute; z-index: 35; pointer-events: none;
+  animation: reaction-rise 1.9s ease-out forwards; will-change: transform, opacity; }
+@keyframes reaction-rise {
+  0% { transform: translate(0, 0) scale(.4); opacity: 0; }
+  15% { opacity: 1; transform: translate(calc(var(--drift) * .2), -34px) scale(1.15); }
+  100% { transform: translate(var(--drift), -190px) scale(1) rotate(14deg); opacity: 0; }
+}
+#timelapseBar {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 26;
+  display: flex; align-items: center; gap: 9px; padding: 9px 13px;
+  width: min(92vw, 620px); border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+  font-size: 12.5px; font-weight: 600;
+}
+#timelapseBar input[type="range"] { flex: 1; accent-color: #ff0fa3; }
+#timelapseBar button, #timelapseBar select { border: 0; background: var(--accent);
+  border-radius: 999px; height: 32px; padding: 0 12px; cursor: pointer; font: inherit; }
+body.replaying #toolbar, body.replaying #brushDock, body.replaying #hint { display: none; }
+#presetBar {
+  position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 15;
+  display: flex; gap: 5px; padding: 5px; border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border); box-shadow: var(--shadow-md);
+  max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none;
+}
+#presetBar button { border: 0; background: transparent; cursor: pointer; white-space: nowrap;
+  padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 650; color: var(--muted-foreground); }
+#presetBar button:hover { background: var(--primary); color: var(--primary-foreground); }
+#commandPalette {
+  position: absolute; inset: 0; z-index: 45; display: flex; flex-direction: column;
+  align-items: center; padding-top: 12vh; background: rgba(9,9,11,.42);
+  backdrop-filter: blur(3px);
+}
+#commandPalette input { width: min(92vw, 520px); height: 50px; padding: 0 17px;
+  border: 1px solid var(--border); border-radius: 15px 15px 0 0;
+  background: var(--card); color: var(--foreground); font: inherit; font-size: 15px; }
+.palette-list { width: min(92vw, 520px); max-height: 46vh; overflow: auto;
+  background: var(--card); border: 1px solid var(--border); border-top: 0;
+  border-radius: 0 0 15px 15px; padding: 6px; box-shadow: var(--shadow-lg); }
+.palette-list button { display: block; width: 100%; text-align: left; border: 0;
+  background: transparent; padding: 10px 12px; border-radius: 9px; cursor: pointer; font: inherit; }
+.palette-list button:hover { background: var(--accent); }
+.palette-list p { padding: 12px; color: var(--muted-foreground); }
+.confetti { position: absolute; top: -14px; z-index: 34; width: 9px; height: 14px;
+  border-radius: 2px; pointer-events: none; animation: confetti-fall 2.2s ease-in forwards; }
+@keyframes confetti-fall {
+  to { transform: translate(var(--drift), 105vh) rotate(var(--spin)); opacity: .15; }
+}
+.prompt-text { font-size: 17px !important; font-weight: 700; color: var(--foreground) !important;
+  line-height: 1.4 !important; }
+.shortcut-list li { white-space: normal !important; }
+kbd { background: var(--muted); border: 1px solid var(--border); border-bottom-width: 2px;
+  border-radius: 6px; padding: 1px 6px; font: 600 11.5px ui-monospace, monospace; }
+.custom-color { width: 24px; height: 24px; border: 0; padding: 0; background: none; cursor: pointer; }
+@media (max-width: 760px) {
+  #panel { width: auto; }
+  #reactionBar { top: 8px; }
+  #reactionBar button { width: 33px; height: 33px; font-size: 17px; }
+  #presetBar { bottom: calc(150px + env(safe-area-inset-bottom)); }
+  #timelapseBar { bottom: calc(84px + env(safe-area-inset-bottom)); flex-wrap: wrap;
+    border-radius: 20px; justify-content: center; }
+}

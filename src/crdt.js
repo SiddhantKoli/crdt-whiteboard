@@ -85,6 +85,14 @@ class WhiteboardCRDT {
     });
   }
 
+  /** Add an element with a caller-chosen id (e.g. materialising the
+      implicit base layer so it can be renamed/reordered like any layer). */
+  addNamedElement(id, kind, props = {}) {
+    const stamp = this._nextStamp();
+    return this._emit({ opId: this._newId('op'), type: 'add', id, kind,
+      props: { deleted: false, ...props }, stamp });
+  }
+
   setProps(id, props) {
     const stamp = this._nextStamp();
     return this._emit({ opId: this._newId('op'), type: 'set', id, props, stamp });
@@ -174,6 +182,8 @@ class WhiteboardCRDT {
         assetHash: get('assetHash', ''),
         brush: get('brush', 'pen'), brushSize: get('brushSize', 4),
         resolved: get('resolved', false),
+        layerId: get('layerId', ''), blend: get('blend', 'normal'),
+        visible: get('visible', true),
       };
       if (el.kind === 'stroke') {
         item.points = [...el.points.values()]

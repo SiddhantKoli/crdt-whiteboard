@@ -1,0 +1,28 @@
+# Demo script (2 minutes)
+
+Live: https://crdt-whiteboard.onrender.com/ — add `?room=demo&name=You`.
+Open the same room in a second window/phone for the collaboration beats.
+
+1. **Draw instantly** — pick the pen, try Neon / Glow / Chalk presets in
+   the brush dock. Pressure taper works with stylus; mouse simulates it.
+2. **Kaleidoscope** — menu → *Symmetry studio* → Kaleidoscope, 12
+   segments, rainbow copies on. Draw one petal; a mandala blooms.
+   Alt-click to move the centre, drag the pink dot.
+3. **Layers** — menu → *Layers*. Add a layer, draw on it, hide/show it,
+   drop opacity, try blend = multiply. Reorder with ↑/↓.
+4. **Reactions** — tap 🔥 in the top bar (or Shift+2). It bursts at your
+   cursor on every screen, presenter mode included.
+5. **Stop-motion** — add 3 frames (F), draw a bouncing ball with onion
+   skin (menu → *Animation*), play it, export WebM.
+6. **Time-lapse** — menu → *Replay my drawing*. Scrub, change speed,
+   export the WebM. This replays the actual CRDT op log.
+7. **Offline merge** — hit *Go offline* in one window, draw in both,
+   reconnect. Everything merges; no stroke is lost.
+8. **Share/export** — Share copies the room link (no signup). Export
+   PNG/SVG/PDF, or *Copy image* straight to the clipboard.
+9. **Power moves** — Ctrl/Cmd+K command palette, `?` shortcuts,
+   *Surprise prompt* when stuck.
+
+Talking points: from-scratch CRDT (per-field LWW registers, tombstone
+deletes, grow-only stroke points), idempotent + commutative apply,
+property-tested convergence, dumb relay server, presence is ephemeral.

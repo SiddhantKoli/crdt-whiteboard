@@ -174,6 +174,8 @@ class WhiteboardCRDT {
         assetHash: get('assetHash', ''),
         brush: get('brush', 'pen'), brushSize: get('brushSize', 4),
         resolved: get('resolved', false),
+        layerId: get('layerId', ''), blend: get('blend', 'normal'),
+        visible: get('visible', true),
       };
       if (el.kind === 'stroke') {
         item.points = [...el.points.values()]

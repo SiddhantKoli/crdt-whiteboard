@@ -593,3 +593,14 @@ kbd { background: var(--muted); border: 1px solid var(--border); border-bottom-w
   #timelapseBar { bottom: calc(84px + env(safe-area-inset-bottom)); flex-wrap: wrap;
     border-radius: 20px; justify-content: center; }
 }
+
+/* WOW: pictionary panel + wider replay bar */
+.pic-label { display: grid; gap: 6px; font-size: 12.5px; font-weight: 650;
+  color: var(--muted-foreground); margin: 10px 0; }
+.pic-label textarea, .pic-label input, .pic-label select {
+  font: inherit; color: var(--foreground); background: var(--card);
+  border: 1px solid var(--input); border-radius: 10px; padding: 9px 11px; }
+.pic-timer { font-size: 20px !important; font-weight: 800; color: #ff0fa3 !important; }
+.pic-chain li { white-space: normal !important; margin: 6px 0; }
+#timelapseBar { width: min(96vw, 760px); flex-wrap: wrap; justify-content: center; }
+@media (max-width: 760px) { #timelapseBar { border-radius: 22px; } }

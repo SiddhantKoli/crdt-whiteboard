@@ -695,3 +695,29 @@ body.spectating #board { cursor: default; }
   .jam-track i { transition: none; }
 }
 @media (max-width: 640px) { .jam-track { display: none; } }
+
+/* Welcome: tour card, share QR, daily challenge (local/render) */
+#tourCard {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  z-index: 44; width: min(420px, calc(100vw - 24px));
+  padding: 20px 22px; border-radius: 20px; text-align: center;
+  background: var(--card);
+  border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+  animation: tour-in .35s cubic-bezier(.2,.9,.3,1.2);
+}
+#tourCard.hidden { display: none; }
+@keyframes tour-in { from { opacity: 0; transform: translate(-50%, -46%) scale(.97); } }
+.tour-icon { font-size: 40px; line-height: 1.1; }
+#tourCard h3 { font-size: 19px; font-weight: 800; letter-spacing: -.01em; margin: 8px 0 6px; }
+#tourCard p { color: var(--muted-foreground); line-height: 1.55; font-size: 14.5px; }
+.tour-dots { display: flex; gap: 6px; justify-content: center; margin: 14px 0; }
+.tour-dots i { width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+.tour-dots i.on { width: 22px; background: linear-gradient(90deg, #ff0fa3, #007dff); }
+.tour-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.share-toggle { display: flex; gap: 8px; margin: 10px 0 14px; flex-wrap: wrap; }
+.qr-wrap { display: flex; justify-content: center; margin: 6px 0 10px; }
+.qr-code { width: min(240px, 70vw); height: auto; border-radius: 14px;
+  border: 1px solid var(--border); box-shadow: var(--shadow-lg); }
+.share-url { word-break: break-all; font-size: 12.5px; text-align: center;
+  color: var(--muted-foreground); }
+@media (prefers-reduced-motion: reduce) { #tourCard { animation: none; } }

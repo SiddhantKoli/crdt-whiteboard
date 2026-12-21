@@ -858,3 +858,11 @@ body.finale-zen #pocketBar, body.finale-zen #presetBar {
   }
   #zoombar { bottom: calc(154px + env(safe-area-inset-bottom)); }
 }
+@media (max-width: 760px) {
+  #toolbar .tool { width: 32px; height: 40px; }
+  #toolbar .swatch { width: 24px; height: 24px; }
+  #brushDock, #panel, #stickerPanel, #zoombar {
+    bottom: calc(104px + env(safe-area-inset-bottom));
+  }
+  #presetBar { bottom: calc(232px + env(safe-area-inset-bottom)); }
+}

@@ -70,7 +70,7 @@ function tgRenderJamBar(phase) {
 }
 function startJam(durationSec = 90) {
   if (tgJam) stopJam(false);
-  const round = Math.floor(Date.now() / 60000); // same minute = same round
+  const round = Together.jamRound(Date.now()); // same 5-min round = same prompt
   tgJam = {
     round,
     prompt: Together.jamPrompt(room, round),
@@ -88,7 +88,7 @@ function startJam(durationSec = 90) {
     tgRenderJamBar(phase);
     if (phase.phase === 'finished') stopJam(true);
   }, 250);
-  toast(`🎸 Jam started — draw ${tgJam.prompt}! Friends starting now get the same prompt`);
+  toast(`🎸 Jam started — draw ${tgJam.prompt}! Friends starting in this round get the same prompt`);
   tgHaptic('place');
   return tgJam.prompt;
 }
@@ -127,6 +127,28 @@ svg.addEventListener('pointerdown', (e) => {
 }, true);
 svg.addEventListener('dblclick', (e) => {
   if (tgState.spectating) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+// Watch-only must cover keyboard and toolbar too, not just pointer:
+// Delete/Backspace and undo/redo used to mutate the board while
+// spectating, and menu actions (clear board, templates) still ran.
+addEventListener('keydown', (e) => {
+  if (!tgState.spectating) return;
+  if (e.target && e.target.matches &&
+      e.target.matches('input, textarea, [contenteditable]')) return;
+  if (Together.spectatorBlockedKey(e)) {
+    e.stopPropagation(); e.preventDefault();
+    toast('👀 Spectator mode — join in to edit');
+  }
+}, true);
+document.addEventListener('click', (e) => {
+  if (!tgState.spectating) return;
+  const t = e.target;
+  if (t.closest && (t.closest('#spectateBar') || t.closest('#reactionBar'))) return;
+  if (t.closest && (t.closest('[data-tool]') || t.closest('#deleteBtn') ||
+      t.closest('.menu-item'))) {
+    e.stopPropagation(); e.preventDefault();
+    toast('👀 Spectator mode — join in to edit');
+  }
 }, true);
 function tgFollowAction() {
   const cursors = [...peers.values()].map((p) => p.cursor).filter(Boolean);
@@ -223,6 +245,11 @@ function teleportSelected() {
     tgHaptic('error');
     return null;
   }
+  if (item.locked) {
+    toast('🔒 That item is locked — unlock it before teleporting');
+    tgHaptic('error');
+    return null;
+  }
   const plan = Together.teleportPlan(item, tgPortals);
   if (!plan) return null;
   emit(crdt.move(plan.id, plan.x, plan.y)); // ordinary CRDT move
@@ -311,7 +338,7 @@ function openTogether() {
       <button class="btn btn-outline" data-tg="tree">🌱 Family tree</button>
       <button class="btn ${tgState.haptics ? 'btn-primary' : 'btn-outline'}" data-tg="haptics">📳 Haptics ${tgState.haptics ? 'on' : 'off'}</button>
     </div></div>
-    <p>Jam prompts match for friends who start in the same minute.
+    <p>Jam prompts match for friends who start in the same 5-minute round.
     Teleporting is one ordinary move everyone sees; portals themselves
     are only on your screen. Disable this layer with
     <code>?together=0</code>.</p>`);

@@ -110,3 +110,18 @@ test('finale postcard: layout fits without cropping or stretching', () => {
   assert.ok(Finale.confettiCount({ lowQuality: true }) <
     Finale.confettiCount({}));
 });
+
+test('finale: postcard bounds ignore frames/hidden/empty, handle rotation+long text', () => {
+  assert.equal(Finale.contentBounds([{ kind: 'frame', x: 0, y: 0, w: 640, h: 400 }]), null);
+  assert.equal(Finale.contentBounds([
+    { kind: 'layer', id: 'L1', visible: false },
+    { kind: 'rect', x: 5000, y: 5000, w: 10, h: 10, layerId: 'L1' },
+  ]), null);
+  const rot = Finale.contentBounds([{ kind: 'rect', x: 0, y: 0, w: 400, h: 20, rotation: 90 }], 0);
+  assert.ok(rot.h > 390 && rot.w < 130, `rotated bounds ${JSON.stringify(rot)}`);
+  const txt = Finale.contentBounds([{ kind: 'text', x: 0, y: 0, w: 180, h: 40, text: 'x'.repeat(60), fontSize: 26 }], 0);
+  assert.ok(txt.w > 900);
+  const big = Finale.contentBounds([{ kind: 'stroke', x: 0, y: 0,
+    points: Array.from({ length: 300000 }, (_, i) => ({ x: i % 100, y: i % 50 })) }]);
+  assert.ok(big && big.w >= 120);
+});

@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-21 — Stream C bug fixes (animation/export/arcade/finale/playground)
+- Stop-motion frames no longer shift/clip under pan-zoom; onion
+  ghosts and portals stay out of exports; PNG/PDF/SVG exports get
+  real dimensions; mixed frame sizes letterbox instead of stretching.
+- Branch/remix seeding chunks long strokes, paces ops under the
+  server rate bucket, uses deterministic point ids, and never
+  discards the seed; restored boards keep their history in
+  time-travel/branch/highlight; scrub reaches op 0.
+- Highlight/time-lapse exports cannot wedge the board on failure,
+  share no longer also downloads, exiting replay cancels export.
+- Playground: gravity floor/scope/timer fixed (pocket mode, hidden
+  and off-screen items, stale timers), Keep respects concurrent
+  moves, pocket Colour never recolours your last stroke, audio
+  voices cannot drone, light/audio only fire while really drawing.
+- Arcade/finale/welcome: blind draw hides minimap/cursors too,
+  scores count only your strokes, spectator keyboard pen rechecks,
+  keyboard pen stays on screen, wheel cannot double-spin, timers
+  keep keyboard focus, postcard bounds/caption fixed, tour does
+  not interrupt, daily streak survives past 120 days.
+- Tests 96/96 (3 new regression tests).
+
 ## 2026-12-20 — Finale (wheel / keyboard pen / zen / postcard)
 - Prompt wheel 🎡: twelve colourful wedges (cat astronaut, popcorn
   volcano, chai-sharing moon…); spin for a drawing idea. Same room

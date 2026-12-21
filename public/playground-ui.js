@@ -18,7 +18,12 @@ const pgLowQuality = params.get('quality') === 'low' ||
 const pgState = { light: false, audio: false, pocket: false,
   gravity: false, gravitySettled: false };
 function pgHaptic(pattern) {
+  if (pgReducedMotion) return;
   try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+}
+function pgDrawingActive() {
+  return tool === 'pen' && !(typeof eraserOn !== 'undefined' && eraserOn) &&
+    !(typeof activeLayerLocked === 'function' && activeLayerLocked());
 }
 function pgBoardPos(e) {
   const r = svg.getBoundingClientRect();
@@ -38,7 +43,12 @@ function pgVisibleRect() {
   for (const sel of ['#brushDock', '#presetBar', '#pocketBar']) {
     const dock = document.querySelector(sel);
     if (dock && !dock.classList.contains('hidden')) {
-      floorClient = Math.min(floorClient, dock.getBoundingClientRect().top);
+      const dr = dock.getBoundingClientRect();
+      const cs = getComputedStyle(dock);
+      if (cs.display !== 'none' && cs.visibility !== 'hidden' &&
+          dr.height > 0 && dr.top > r.top) {
+        floorClient = Math.min(floorClient, dr.top);
+      }
     }
   }
   return { left: -px / z, top: -py / z,
@@ -74,7 +84,7 @@ function pgSpawnTrail(p, speed) {
   if (!pgTrailRaf) pgTrailRaf = requestAnimationFrame(pgTrailTick);
 }
 svg.addEventListener('pointermove', (e) => {
-  if (!pgState.light || !(e.buttons & 1)) { pgLastTrail = null; return; }
+  if (!pgState.light || !(e.buttons & 1) || !pgDrawingActive()) { pgLastTrail = null; return; }
   const p = pgBoardPos(e);
   const now = performance.now();
   if (pgLastTrail) {
@@ -119,7 +129,7 @@ function pgPaintBodies() {
     const dRot = b.rot - (o.rotation || 0);
     node.style.transform =
       `translate(${(b.x - o.x).toFixed(1)}px, ${(b.y - o.y).toFixed(1)}px)` +
-      (Math.abs(dRot) > 0.05 ? ` rotate(${dRot.toFixed(1)}deg)` : '');
+      ` rotate(${b.rot.toFixed(1)}deg)`;
   }
 }
 function pgClearPhysicsPaint() {
@@ -129,6 +139,7 @@ function pgClearPhysicsPaint() {
   }
 }
 function pgSettlePhysics() {
+  clearTimeout(pgSafetyTimer);
   pgState.gravity = false;
   pgState.gravitySettled = true;
   pgPhysicsRaf = null;
@@ -150,6 +161,8 @@ function pgSettlePhysics() {
   panel.querySelector('[data-pg="putback"]').onclick = () => {
     putBackPhysics(); panel.classList.add('hidden');
   };
+  const closeBtn = panel.querySelector('.panel-close');
+  if (closeBtn) closeBtn.onclick = () => { putBackPhysics(); panel.classList.add('hidden'); };
 }
 function pgPhysicsTick(now) {
   if (!pgState.gravity) { pgPhysicsRaf = null; return; }
@@ -168,9 +181,18 @@ function pgPhysicsTick(now) {
   if (Playground.allSleeping(pgBodies)) { pgSettlePhysics(); return; }
   pgPhysicsRaf = requestAnimationFrame(pgPhysicsTick);
 }
+let pgSafetyTimer = null;
 function dropStickers(fling = false) {
+  clearTimeout(pgSafetyTimer);
+  const rect = pgVisibleRect();
+  const hidden = new Set(snapshot()
+    .filter((i) => i.kind === 'layer' && i.visible === false).map((i) => i.id));
   const items = snapshot().filter((i) =>
-    (i.kind === 'sticker' || i.kind === 'sticky') && !i.locked);
+    (i.kind === 'sticker' || i.kind === 'sticky') && !i.locked &&
+    !(i.layerId && hidden.has(i.layerId)) &&
+    !(typeof layerLockedFor === 'function' && layerLockedFor(i)) &&
+    i.x + (Math.abs(i.w) || 80) > rect.left && i.x < rect.right &&
+    i.y + (Math.abs(i.h) || 80) > rect.top && i.y < rect.floor + 200);
   if (!items.length) {
     toast('No stickers or sticky notes to drop yet 🧲 place a sticker first');
     return 0;
@@ -198,13 +220,22 @@ function dropStickers(fling = false) {
   if (!pgPhysicsRaf) pgPhysicsRaf = requestAnimationFrame(pgPhysicsTick);
   toast(fling ? '🧲 Fling! Stickers everywhere' : '🧲 Gravity on — watch them fall');
   // Safety: never animate forever on a huge board.
-  setTimeout(() => {
-    if (pgState.gravity) { pgState.gravity = false; pgSettlePhysics(); }
+  const gen = (pgState.gravityGen = (pgState.gravityGen || 0) + 1);
+  pgSafetyTimer = setTimeout(() => {
+    if (pgState.gravity && pgState.gravityGen === gen && !document.hidden) {
+      pgState.gravity = false; pgSettlePhysics();
+    }
   }, 8000);
   return items.length;
 }
 function keepPhysics() {
-  const plan = Playground.commitPlan(pgOriginals, pgBodies);
+  const now = new Map(snapshot().map((i) => [i.id, i]));
+  const plan = Playground.commitPlan(pgOriginals, pgBodies).filter((p) => {
+    const cur = now.get(p.id);
+    const orig = pgOriginals.find((o) => o.id === p.id);
+    return cur && orig && Math.abs((cur.x || 0) - (orig.x || 0)) < 1 &&
+      Math.abs((cur.y || 0) - (orig.y || 0)) < 1;
+  });
   pgClearPhysicsPaint();
   for (const p of plan) {
     emit(crdt.move(p.id, p.x, p.y));
@@ -221,6 +252,7 @@ function keepPhysics() {
   return plan.length;
 }
 function putBackPhysics() {
+  clearTimeout(pgSafetyTimer);
   pgClearPhysicsPaint();
   pgBodies = []; pgOriginals = [];
   pgState.gravity = false;
@@ -268,6 +300,7 @@ function setAudio(on) {
     return false;
   }
   pgState.audio = on;
+  if (!on && typeof pgStopVoice === 'function') pgStopVoice();
   if (on) {
     setTool('pen');
     // A friendly two-note hello so you know it works, quietly.
@@ -280,7 +313,8 @@ function setAudio(on) {
   return on;
 }
 svg.addEventListener('pointerdown', (e) => {
-  if (!pgState.audio || tool !== 'pen') return;
+  if (!pgState.audio || !pgDrawingActive()) return;
+  pgStopVoice();
   const ctx = pgEnsureAudio();
   if (!ctx) return;
   const p = pgBoardPos(e);
@@ -330,17 +364,22 @@ function pgStopVoice() {
 }
 addEventListener('pointerup', pgStopVoice);
 addEventListener('pointercancel', pgStopVoice);
+addEventListener('blur', pgStopVoice);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pgStopVoice(); });
+let pgPlayingUntil = 0;
 function playDrawing() {
+  if (performance.now() < pgPlayingUntil) { toast('Already playing 🎶'); return 0; }
   if (!pgEnsureAudio()) { toast('Audio is not available here 🎵'); return 0; }
   const rect = pgVisibleRect();
   const plan = Playground.melodyPlan(snapshot(), {
-    slices: pgLowQuality ? 20 : 32, height: rect.height });
+    slices: pgLowQuality ? 20 : 32, height: rect.height, top: rect.top });
   const notes = plan.filter((n) => !n.rest);
   if (!notes.length) {
     toast('Draw something first, then I will play it 🎶');
     return 0;
   }
   const stepSec = pgLowQuality ? 0.24 : 0.18;
+  pgPlayingUntil = performance.now() + (plan.length * stepSec + 0.4) * 1000;
   for (const n of notes) {
     pgNote(n.freq, 0.2, Playground.panForX(n.x - rect.left, rect.width),
       n.at * stepSec, 0.34);
@@ -380,12 +419,17 @@ pgPocketBar.addEventListener('click', (e) => {
   else if (action === 'exit') setPocket(false);
   else if (action === 'colour') {
     const next = Playground.nextInk(ink, palette);
-    const swatch = document.querySelector(`.swatch[data-color="${next}"]`);
-    if (swatch) swatch.click(); else ink = next;
+    ink = next; // next ink only — never recolour the selected element
+    document.querySelectorAll('.swatch').forEach((s) => {
+      s.classList.toggle('active', s.dataset.color === next);
+      s.setAttribute('aria-pressed', String(s.dataset.color === next));
+    });
+    if (typeof renderBrushPreview === 'function') renderBrushPreview();
     pgSyncPocketInk();
     toast('Colour changed 🎨');
   }
 });
+addEventListener('resize', () => { if (pgState.pocket) setPocket(true); });
 function setPocket(on) {
   pgState.pocket = on;
   const layout = Playground.pocketLayout(innerWidth);
@@ -394,10 +438,11 @@ function setPocket(on) {
   pgPocketBar.classList.toggle('hidden', !on);
   pgPocketBar.style.height = layout.barHeight + 'px';
   pgSyncPocketInk();
-  if (on) {
+  if (on && !setPocket._wasOn) {
     setTool('pen');
     toast('📱 Pocket mode — big one-thumb bar, Exit brings everything back');
-  } else toast('Pocket mode off');
+  } else if (!on && setPocket._wasOn) toast('Pocket mode off');
+  setPocket._wasOn = on;
   pgHaptic(12);
   return on;
 }
@@ -449,7 +494,9 @@ addAction('Play my drawing 🎶', 'Hear your strokes as a melody, left to right'
 addAction('Pocket mode 📱', 'Big one-thumb bar for phones',
   () => setPocket(!pgState.pocket));
 
-if (!localStorage.getItem('crdt-whiteboard:playground-seen')) {
+let pgSeen = true;
+try { pgSeen = !!localStorage.getItem('crdt-whiteboard:playground-seen'); } catch (e) {}
+if (!pgSeen) {
   try { localStorage.setItem('crdt-whiteboard:playground-seen', '1'); } catch (e) {}
   setTimeout(() => toast('🎪 New: Light painting 🌠, Gravity drop 🧲, Audio brushes 🎵, Pocket mode 📱 — menu → Playground'), 2600);
 }

@@ -62,6 +62,9 @@ function stepPhysics(bodies, dtMs, bounds) {
   const right = bounds.right == null ? Infinity : bounds.right;
   return (bodies || []).map((b) => {
     if (b.sleeping) return { ...b };
+    if (![b.x, b.y, b.vx, b.vy, b.rot].every(Number.isFinite)) {
+      return { ...b, vx: 0, vy: 0, vrot: 0, sleeping: true };
+    }
     let { x, y, vx, vy, rot, vrot } = b;
     vy += GRAVITY * dt;
     x += vx * dt;
@@ -70,7 +73,7 @@ function stepPhysics(bodies, dtMs, bounds) {
     // Walls: bounce back in, lose a little spin.
     if (x < left) { x = left; vx = Math.abs(vx) * RESTITUTION; vrot *= 0.6; }
     if (x + b.w > right) {
-      x = right - b.w; vx = -Math.abs(vx) * RESTITUTION; vrot *= 0.6;
+      x = Math.max(left, right - b.w); vx = -Math.abs(vx) * RESTITUTION; vrot *= 0.6;
     }
     let sleeping = false;
     if (y + b.h >= floor) {
@@ -111,7 +114,7 @@ function commitPlan(originals, bodies, minMovePx = 2) {
     const dRot = ((b.rot - (o.rotation || 0)) % 360 + 360) % 360;
     if (Math.hypot(dx, dy) >= minMovePx || (dRot > 1 && dRot < 359)) {
       plan.push({ id: b.id, x: Math.round(b.x), y: Math.round(b.y),
-        rotation: Math.round(((b.rot % 360) + 360) % 360) });
+        rotation: Math.round(((b.rot % 360) + 360) % 360) % 360 });
     }
   }
   return plan;
@@ -154,8 +157,8 @@ function melodyPlan(items, opts = {}) {
     }
   }
   if (!pts.length) return [];
-  const minX = Math.min(...pts.map((p) => p.x));
-  const maxX = Math.max(...pts.map((p) => p.x));
+  let minX = Infinity, maxX = -Infinity;
+  for (const p of pts) { if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x; }
   const span = Math.max(1, maxX - minX);
   const best = new Array(slices).fill(null);
   for (const p of pts) {
@@ -163,7 +166,7 @@ function melodyPlan(items, opts = {}) {
     if (!best[i] || p.y < best[i].y) best[i] = p; // highest point sings
   }
   return best.map((p, i) => p
-    ? { at: i, rest: false, ...noteForY(p.y, height), x: p.x, y: p.y }
+    ? { at: i, rest: false, ...noteForY(p.y - (opts.top || 0), height), x: p.x, y: p.y }
     : { at: i, rest: true });
 }
 

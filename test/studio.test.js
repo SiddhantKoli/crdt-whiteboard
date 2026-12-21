@@ -81,6 +81,8 @@ test('reactions validated; timelapse steps bounded and monotonic', () => {
   assert.ok(steps.length <= 240 && steps[steps.length - 1] === 5000);
   assert.ok(steps.every((s, i) => i === 0 || s > steps[i - 1]));
   assert.deepEqual(Studio.timelapseSteps(0), []);
+  assert.equal(steps[0], 0, 'scrub can reach the very start');
+  assert.deepEqual(Studio.timelapseSteps(1), [0, 1]);
   assert.ok(Studio.PROMPTS.includes(Studio.surprisePrompt(() => 0.5)));
 });
 

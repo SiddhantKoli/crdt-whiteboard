@@ -757,6 +757,12 @@ svg.addEventListener('pointermove', (e) => {
   }
 });
 svg.addEventListener('pointerdown', (e) => {
+  const spectating = params.get('spectate') === '1' ||
+    document.body.classList.contains('spectating');
+  if (spectating && tool !== 'select') {
+    toast('👀 Watch-only — join with the draw link to touch the board');
+    return;
+  }
   const p = pos(e);
   const hitId = e.target.dataset && e.target.dataset.id;
   if (tool === 'select') {
@@ -764,6 +770,7 @@ svg.addEventListener('pointerdown', (e) => {
     if (hitId) {
       const s = getEl(hitId);
       if (s && (s.locked || (typeof layerLockedFor === 'function' && layerLockedFor(s)))) { if (s.locked || layerLockedFor(s)) toast('Locked — unlock in Layers to move'); return; }
+      if (spectating) return;
       drag = { mode: 'move', id: hitId, start: p, orig: { ...s } };
       if (s.kind === 'frame') {
         drag.contained = snapshot().filter((item) => {
@@ -1318,6 +1325,11 @@ async function exportSvgClone(){
   clone.querySelector('#ghosts')?.remove();
   clone.querySelector('#magicLayer')?.remove();
   clone.querySelector('#lightTrail')?.remove();
+  clone.querySelector('#onion')?.remove();
+  clone.querySelector('#portals')?.remove();
+  const ew = svg.clientWidth || 960, eh = svg.clientHeight || 600;
+  clone.setAttribute('width', ew); clone.setAttribute('height', eh);
+  if (!clone.getAttribute('viewBox')) clone.setAttribute('viewBox', `0 0 ${ew} ${eh}`);
   clone.querySelectorAll('.shape').forEach((n) => { n.style.transform = ''; n.classList.remove('merge-flash'); n.classList.remove('physics-body'); });
   // Built-in stickers are external SVG files; embed them so exported
   // SVG/PNG files are self-contained and stickers do not disappear.
@@ -1343,7 +1355,8 @@ addAction('Import','Import CRDT JSON',()=>{
     const doc=WhiteboardCRDT.deserialize(me.id,text);
     for(const s of doc.snapshot()){ const {id,points,...props}=s;
       const op=crdt.addElement(s.kind,props); emit(op);
-      if(points&&points.length) emit(crdt.addPoints(op.id,points.map((p,i)=>({...p,seq:i,p:p.p})))); } };
+      if(points&&points.length) for(let i=0;i<points.length;i+=400)
+        emit(crdt.addPoints(op.id,points.slice(i,i+400).map((p,j)=>({...p,seq:i+j,p:p.p})))); } };
   input.click();
 });
 
@@ -1383,6 +1396,7 @@ function applyZoom(){
   document.querySelector('#guides')?.setAttribute('transform',t);
   cursorsG.setAttribute('transform',t);
   document.querySelector('#handles').setAttribute('transform',t);
+  document.querySelector('#lightTrail')?.setAttribute('transform',t);
   $('#zoomLevel').textContent=Math.round(zoom*100)+'%';
   try { minimapDirty = true; } catch (e) {}
 }
@@ -1646,12 +1660,13 @@ addAction('Text smaller','Smaller text',()=>{ const s=getEl(selected);
 addAction('Export PNG','Download PNG',async()=>{
   const clone=await exportSvgClone();
   const img=new Image();
+  img.onerror=()=>toast('PNG export failed — try Export SVG instead');
   img.onload=()=>{ const c=document.createElement('canvas');
     c.width=svg.clientWidth; c.height=svg.clientHeight;
     const ctx=c.getContext('2d'); ctx.fillStyle='#f6f7fb'; ctx.fillRect(0,0,c.width,c.height);
-    ctx.drawImage(img,0,0);
+    ctx.drawImage(img,0,0,c.width,c.height);
     const a=document.createElement('a'); a.href=c.toDataURL('image/png');
-    a.download='board.png'; a.click(); };
+    a.download='board.png'; a.click(); toast('PNG downloaded'); };
   img.src='data:image/svg+xml;charset=utf-8,'+
     encodeURIComponent(new XMLSerializer().serializeToString(clone));
 });
@@ -1843,6 +1858,7 @@ function makePdf(jpeg, imgW, imgH) {
 addAction('Export PDF', 'Download PDF', async () => {
   const clone = await exportSvgClone();
   const img = new Image();
+  img.onerror = () => toast('PDF export failed — try Export PNG instead');
   img.onload = () => {
     const c = document.createElement('canvas');
     c.width = svg.clientWidth * 2; c.height = svg.clientHeight * 2;
@@ -1850,6 +1866,7 @@ addAction('Export PDF', 'Download PDF', async () => {
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
     ctx.drawImage(img, 0, 0, c.width, c.height);
     c.toBlob(async (blob) => {
+      if (!blob) { toast('PDF export failed — try Export PNG instead'); return; }
       const jpeg = new Uint8Array(await blob.arrayBuffer());
       const a = document.createElement('a');
       a.href = URL.createObjectURL(makePdf(jpeg, c.width, c.height));
@@ -1863,13 +1880,17 @@ addAction('Export PDF', 'Download PDF', async () => {
 
 /* ---------- stop-motion animation (frames = animation frames) ---------- */
 let onionOn = false, animFps = 8, playing = false, playTimer = null;
-const frameContents = (frame) => snapshot().filter((item) => {
-  if (item.id === frame.id || item.kind === 'frame') return false;
-  const b = elementBounds(item);
-  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-  return cx >= frame.x && cx <= frame.x + Math.abs(frame.w) &&
-    cy >= frame.y - 40 && cy <= frame.y + Math.abs(frame.h);
-});
+const frameContents = (frame) => {
+  const hidden = new Set(snapshot()
+    .filter((i) => i.kind === 'layer' && i.visible === false).map((i) => i.id));
+  return snapshot().filter((item) => {
+    if (item.id === frame.id || item.kind === 'frame' || item.kind === 'layer') return false;
+    if (item.layerId && hidden.has(item.layerId)) return false;
+    const b = elementBounds(item);
+    return b.x < frame.x + Math.abs(frame.w) && b.x + b.w > frame.x &&
+      b.y < frame.y + Math.abs(frame.h) && b.y + b.h > frame.y;
+  });
+};
 function currentAnimFrame() {
   const frames = sortedFrames();
   if (!frames.length) return null;
@@ -1917,10 +1938,11 @@ async function frameImage(frame, width = 960) {
     if (frameIds.has(n.getAttribute('data-id'))) n.remove();
   });
   clone.querySelector('#onion')?.remove();
-  const w = Math.abs(frame.w), h = Math.abs(frame.h);
+  clone.querySelector('#shapes')?.removeAttribute('transform');
+  const w = Math.max(1, Math.abs(frame.w)), h = Math.max(1, Math.abs(frame.h));
   clone.setAttribute('viewBox', `${frame.x} ${frame.y} ${w} ${h}`);
   clone.setAttribute('width', width);
-  clone.setAttribute('height', Math.round(width * h / w));
+  clone.setAttribute('height', Math.max(1, Math.min(4096, Math.round(width * h / w))));
   const bg = document.createElementNS(SVGNS, 'rect');
   bg.setAttribute('x', frame.x); bg.setAttribute('y', frame.y);
   bg.setAttribute('width', w); bg.setAttribute('height', h);
@@ -1933,6 +1955,11 @@ async function frameImage(frame, width = 960) {
       encodeURIComponent(new XMLSerializer().serializeToString(clone));
   });
   return img;
+}
+function drawImageFit(ctx, img, cw, ch) {
+  const iw = img.naturalWidth || cw, ih = img.naturalHeight || ch;
+  const s = Math.min(cw / iw, ch / ih);
+  ctx.drawImage(img, (cw - iw * s) / 2, (ch - ih * s) / 2, iw * s, ih * s);
 }
 async function playAnimation() {
   const frames = sortedFrames();
@@ -1950,7 +1977,7 @@ async function playAnimation() {
   const tick = () => {
     if (!playing) return;
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(images[i], 0, 0, canvas.width, canvas.height);
+    drawImageFit(ctx, images[i], canvas.width, canvas.height);
     document.querySelector('#playbackLabel').textContent =
       `${frames[i].text || 'Frame'} · ${i + 1} / ${frames.length} · ${animFps} fps · click or Esc to stop`;
     i = (i + 1) % images.length;
@@ -1971,13 +1998,18 @@ async function exportSpriteSheet() {
   for (const f of frames) images.push(await frameImage(f, 480));
   const cols = Math.ceil(Math.sqrt(images.length));
   const rows = Math.ceil(images.length / cols);
-  const cw = images[0].naturalWidth, ch = images[0].naturalHeight;
+  const cw = Math.max(...images.map((i) => i.naturalWidth || 480));
+  const ch = Math.max(...images.map((i) => i.naturalHeight || 300));
   const canvas = document.createElement('canvas');
   canvas.width = cols * cw; canvas.height = rows * ch;
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  images.forEach((img, i) => ctx.drawImage(img, (i % cols) * cw, Math.floor(i / cols) * ch));
+  images.forEach((img, i) => {
+    ctx.save(); ctx.translate((i % cols) * cw, Math.floor(i / cols) * ch);
+    drawImageFit(ctx, img, cw, ch); ctx.restore();
+  });
   canvas.toBlob((blob) => {
+    if (!blob) { toast('Sprite sheet export failed'); return; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'animation-sprite-sheet.png'; a.click();
     toast(`Sprite sheet exported (${frames.length} frames)`);
@@ -1995,8 +2027,11 @@ async function exportAnimationWebm() {
   const ctx = canvas.getContext('2d');
   const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
     .find((m) => MediaRecorder.isTypeSupported(m));
-  const recorder = new MediaRecorder(canvas.captureStream(animFps),
-    mime ? { mimeType: mime } : undefined);
+  if (!mime || !canvas.captureStream) {
+    toast('WebM not supported here — exporting sprite sheet instead');
+    return exportSpriteSheet();
+  }
+  const recorder = new MediaRecorder(canvas.captureStream(animFps), { mimeType: mime });
   const chunks = [];
   recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   const done = new Promise((resolve) => { recorder.onstop = resolve; });
@@ -2004,7 +2039,7 @@ async function exportAnimationWebm() {
   for (let loop = 0; loop < 2; loop++) {
     for (const img of images) {
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      drawImageFit(ctx, img, canvas.width, canvas.height);
       await new Promise((r) => setTimeout(r, 1000 / animFps));
     }
   }
@@ -2031,7 +2066,7 @@ function addAnimFrame(duplicate) {
   }
   fitFrame(getEl(op.id));
   renderOnion();
-  toast(duplicate ? 'Frame duplicated — nudge things, onion skin guides you'
+  toast(duplicate && last ? 'Frame duplicated — nudge things, onion skin guides you'
     : 'New frame — draw the next pose');
 }
 addAction('Animation', 'Stop-motion: onion skin, playback, export', () => {

@@ -680,7 +680,11 @@ syncBrushDock();
 
 $('#deleteBtn').onclick = () => {
   const s = getEl(selected);
-  if (selected && !(s && s.locked)) { emit(crdt.deleteElement(selected)); selected = null; }
+  const layerLocked = s && typeof layerLockedFor === 'function' && layerLockedFor(s);
+  if (selected && s && (s.locked || layerLocked)) {
+    toast('Locked — unlock it in Layers to delete'); return;
+  }
+  if (selected) { emit(crdt.deleteElement(selected)); selected = null; }
 };
 addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea, [contenteditable]')) return;
@@ -860,6 +864,9 @@ svg.addEventListener('dblclick', (e) => {
   const id = e.target.dataset && e.target.dataset.id;
   if (!id) return;
   const s = getEl(id);
+  if (s && (s.locked || (typeof layerLockedFor === 'function' && layerLockedFor(s)))) {
+    toast('Locked — unlock it in Layers to edit'); return;
+  }
   editText('Edit text', s.text || '').then((text) => {
     if (text != null) emit(crdt.setText(id, text));
   });

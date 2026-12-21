@@ -11,3 +11,8 @@ test('picking brush/colour/size does not restyle previous stroke', () => {
   assert.match(studioUi, /selected && tool === 'select'\) emit\(crdt\.setColor/);
   assert.doesNotMatch(app, /if \(selected\) emit\(crdt\.setColor/);
 });
+
+test('locked layer items cannot be deleted or edited', () => {
+  assert.match(app, /layerLockedFor\(s\)\) \{\n    toast\('Locked — unlock it in Layers to delete'\)/);
+  assert.match(app, /unlock it in Layers to edit/);
+});

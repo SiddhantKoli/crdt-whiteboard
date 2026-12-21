@@ -42,6 +42,11 @@ test('A1 branch: seeded board initial state equals the fork snapshot', () => {
   const strip = (items) => items.map(({ points, ...rest }) => ({
     ...rest, points: (points || []).map((p) => [p.x, p.y, p.p]) }));
   assert.deepEqual(strip(branch.snapshot()), strip(atFork));
+  // Re-seeding (slow sync / second tab) must not duplicate points.
+  for (const item of seed) {
+    if (item.points.length) branch.addPoints(item.id, item.points);
+  }
+  assert.deepEqual(strip(branch.snapshot()), strip(atFork));
   // seed carries only whitelisted props
   for (const item of seed) {
     for (const key of Object.keys(item.props)) assert.ok(Wow.SEED_PROPS.includes(key));

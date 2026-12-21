@@ -34,16 +34,23 @@ function branchFromHere() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
   if (!saved || !Array.isArray(saved.seed)) return;
-  setTimeout(() => {
-    try { localStorage.removeItem(key); } catch (e) {}
-    if (crdt.snapshot().length > 0) return; // someone already seeded/drew
-    for (const item of saved.seed) {
+  // Seed immediately, not after a delay: on a slow connection the old
+  // 900ms wait let server sync land first, then the "board not empty"
+  // check discarded the seed forever. Seed only missing items, so a
+  // room someone already drew in still receives the forked board, and
+  // deterministic point ids make a second seeding harmless.
+  const existing = new Set(crdt.snapshot().map((i) => i.id));
+  for (const item of saved.seed) {
+    if (!existing.has(item.id)) {
       emit(crdt.addNamedElement(item.id, item.kind, item.props));
-      if (item.points && item.points.length) emit(crdt.addPoints(item.id, item.points));
     }
-    confettiBurst(45);
-    toast(`Branched from “${saved.from}” at op ${saved.atCount}/${saved.totalOps} — this timeline is yours now ⑂`);
-  }, 900);
+    if (item.points && item.points.length) {
+      emit(crdt.addPoints(item.id, item.points));
+    }
+  }
+  try { localStorage.removeItem(key); } catch (e) {}
+  confettiBurst(45);
+  toast(`Branched from “${saved.from}” at op ${saved.atCount}/${saved.totalOps} — this timeline is yours now ⑂`);
 })();
 
 /* ---------- D1: auto highlight reel (9:16 vertical) ---------- */

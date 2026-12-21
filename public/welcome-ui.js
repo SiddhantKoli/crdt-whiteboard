@@ -198,9 +198,9 @@ if (params.get('spectate') !== '1' && !wlTourSeen) {
   setTimeout(() => {
     const panelOpen = !document.querySelector('#panel')?.classList.contains('hidden') ||
       !document.querySelector('#stickerPanel')?.classList.contains('hidden');
-    const busy = wlInteracted || document.body.classList.contains('spectating') || panelOpen ||
+    const boardBusy = document.body.classList.contains('spectating') ||
       (typeof snapshot === 'function' && snapshot().length > 0);
-    if (wlState.tourStep < 0 && !busy) openTour();
+    if (!wlInteracted && !panelOpen && !boardBusy && wlState.tourStep < 0) openTour();
   }, 900);
 }
 window.__board.welcome = { openShare, openTour, closeTour, openDaily,

@@ -838,6 +838,7 @@ body.finale-zen #pocketBar, body.finale-zen #presetBar {
    brush sliders and eraser in an invisible horizontal scroll. */
 @media (max-width: 760px) {
   #toolbar {
+    width: calc(100vw - 16px);
     flex-wrap: wrap; justify-content: center; overflow: visible;
     row-gap: 4px; padding: 6px 8px;
   }
@@ -846,6 +847,7 @@ body.finale-zen #pocketBar, body.finale-zen #presetBar {
   #palette { order: 20; flex-wrap: wrap; justify-content: center; }
   #deleteBtn { order: 21; }
   #brushDock {
+    width: calc(100vw - 20px);
     flex-wrap: wrap; justify-content: center; overflow: visible;
     bottom: calc(154px + env(safe-area-inset-bottom));
     row-gap: 4px; padding: 8px 10px;

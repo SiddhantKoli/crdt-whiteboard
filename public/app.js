@@ -854,9 +854,12 @@ function stickerButton(choice, customPackId = null) {
   const label = document.createElement('span');
   label.textContent = choice.name;
   wrap.append(img, label);
-  wrap.addEventListener('click', () => placeSticker(choice));
+  wrap.addEventListener('click', () => {
+    if (placeSticker(choice) && innerWidth <= 760) toggleStickerPanel(false);
+  });
   wrap.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); placeSticker(choice); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault();
+      if (placeSticker(choice) && innerWidth <= 760) toggleStickerPanel(false); }
   });
   wrap.addEventListener('dragstart', (e) => {
     e.dataTransfer.effectAllowed = 'copy';

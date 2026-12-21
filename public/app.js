@@ -17,8 +17,39 @@ const me = {
 const room = params.get('room') || 'main';
 const crdt = new WhiteboardCRDT(me.id);
 
-let ws = null, online = false, queue = [], tool = 'select', ink = '#7c3aed', manualOffline = false;
-let reconnectAttempt = 0, reconnectTimer = null;
+let ws = null, online = false, tool = 'select', ink = '#7c3aed', manualOffline = false;
+let reconnectAttempt = 0, reconnectTimer = null, retryTimer = null;
+/* Offline/unacked ops persist across refresh. Before this, going
+   offline, drawing, then refreshing restored the board locally but
+   the queued ops were gone — peers never received those strokes. */
+const QUEUE_KEY = 'crdt-whiteboard:queue:' + room;
+let queue = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+  if (Array.isArray(saved)) {
+    queue = saved.filter((op) => op && typeof op.opId === 'string');
+  }
+} catch (e) {}
+const unacked = new Map(); // opId -> op sent, awaiting server ack
+queue.forEach((op) => crdt.apply(op));
+function persistQueue() {
+  try {
+    const byId = new Map();
+    for (const op of [...unacked.values(), ...queue]) byId.set(op.opId, op);
+    localStorage.setItem(QUEUE_KEY, JSON.stringify([...byId.values()]));
+  } catch (e) {}
+}
+function enqueue(op, front = false) {
+  if (!op || queue.some((q) => q.opId === op.opId) || unacked.has(op.opId)) return;
+  if (front) queue.unshift(op); else queue.push(op);
+  persistQueue(); renderStatus();
+}
+function flushQueue() {
+  if (!online || !ws || ws.readyState !== 1 || !queue.length) return;
+  const pending = queue; queue = [];
+  pending.forEach((op) => sendOp(op));
+  persistQueue(); renderStatus();
+}
 let selected = null, drag = null, peers = new Map();
 const BUILTIN_STICKERS = new Map((window.STICKER_PACKS || [])
   .flatMap((pack) => pack.stickers.map((sticker) => [sticker.id, sticker])));
@@ -53,13 +84,17 @@ function connect() {
     `&name=${encodeURIComponent(me.name)}`);
   ws.onopen = () => {
     online = true; reconnectAttempt = 0; renderStatus();
-    const pending = queue; queue = [];
     ws.send(JSON.stringify({ type: 'hello', seen: [...crdt.seenOps] }));
-    pending.forEach((op) => ws.send(JSON.stringify({ type: 'op', op })));
+    flushQueue();
     renderStatus();
   };
   ws.onclose = () => {
-    online = false; renderStatus();
+    online = false;
+    // Sent-but-unacked ops may never have reached the server: requeue
+    // them (server dedupes by opId if they did arrive).
+    const lost = [...unacked.values()]; unacked.clear();
+    lost.reverse().forEach((op) => enqueue(op, true));
+    persistQueue(); renderStatus();
     if (!manualOffline) {
       // Exponential backoff with jitter: a restarting Render dyno should
       // not get hammered by every open tab at the same instant.
@@ -73,6 +108,21 @@ function connect() {
     const msg = JSON.parse(ev.data);
     if (msg.type === 'sync') { msg.ops.forEach((op) => crdt.apply(op)); render(); }
     else if (msg.type === 'op') { crdt.apply(msg.op); render(); }
+    else if (msg.type === 'op-ack') {
+      if (unacked.delete(msg.opId)) persistQueue();
+    }
+    else if (msg.type === 'op-rejected') {
+      const op = unacked.get(msg.opId);
+      unacked.delete(msg.opId);
+      if (op && msg.reason === 'rate-limit') {
+        enqueue(op, true);
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(flushQueue, 1100);
+      } else {
+        persistQueue();
+        if (op) toast('An edit could not sync (' + msg.reason + ')');
+      }
+    }
     else if (msg.type === 'moderation-remove') {
       blockedAssetHashes.add(msg.assetHash);
       localStorage.setItem('crdt-whiteboard:blocked-stickers',
@@ -125,8 +175,10 @@ function connect() {
   };
 }
 function sendOp(op) {
-  if (online && ws.readyState === 1) ws.send(JSON.stringify({ type: 'op', op }));
-  else { queue.push(op); renderStatus(); }
+  if (online && ws && ws.readyState === 1) {
+    unacked.set(op.opId, op); persistQueue();
+    ws.send(JSON.stringify({ type: 'op', op }));
+  } else enqueue(op);
 }
 function emit(op) { render(); sendOp(op); }
 /* Dragging fires pointermove ~60-120x/sec; broadcasting an op for each
@@ -1285,7 +1337,8 @@ try{ const saved=localStorage.getItem(LS_KEY);
     crdt.counter=doc.counter; render(); } }catch(e){}
 setInterval(()=>{ if(!boardDirty) return; boardDirty=false;
   try{localStorage.setItem(LS_KEY,crdt.serialize());}catch(e){} },2000);
-addEventListener('beforeunload',()=>{ try{localStorage.setItem(LS_KEY,crdt.serialize());}catch(e){} });
+addEventListener('beforeunload',()=>{ flushDrag(); persistQueue();
+  try{localStorage.setItem(LS_KEY,crdt.serialize());}catch(e){} });
 
 addAction('Share room link','Copy room link',async()=>{
   const url=location.origin+location.pathname+'?room='+encodeURIComponent(room);

@@ -890,3 +890,8 @@ body.finale-zen #pocketBar, body.finale-zen #presetBar {
 body.spectating #board { cursor: grab; }
 body.spectating #board.pan-dragging { cursor: grabbing; }
 @media (max-width: 760px) { #toolbar .tool-hand { height: 40px; } }
+/* Toolbar is centred in the stage below the 52px header, so adding
+   Pan never pushes Select underneath it. */
+@media (min-width: 761px) {
+  #toolbar { top: calc(52px + (100% - 52px) / 2); }
+}

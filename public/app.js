@@ -65,6 +65,15 @@ const $ = (s) => document.querySelector(s);
 const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#ff0fa3');
+// Dark board: near-black ink would vanish, so display it light. The
+// stored CRDT colour is untouched — this is render-only.
+function displayColor(c) {
+  const col = safeColor(c);
+  if (!document.body.classList.contains('dark')) return col;
+  const n = parseInt(col.slice(1), 16);
+  const lum = 0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255);
+  return lum < 45 ? '#fafafa' : col;
+}
 const svg = $('#board'), shapesG = $('#shapes'), cursorsG = $('#cursors');
 const SVGNS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}) => {
@@ -290,15 +299,15 @@ function buildNode(s) {
     const common = { class: 'shape' + (s.id === selected ? ' selected' : ''), 'data-id': s.id };
     if (s.kind === 'rect') {
       node = el('rect', { ...common, x: s.x, y: s.y, width: Math.abs(s.w), height: Math.abs(s.h),
-        rx: 14, fill: s.fill, stroke: s.color, 'stroke-width': s.strokeWidth });
+        rx: 14, fill: s.fill, stroke: displayColor(s.color), 'stroke-width': s.strokeWidth });
     } else if (s.kind === 'ellipse') {
       node = el('ellipse', { ...common, cx: s.x + s.w / 2, cy: s.y + s.h / 2,
-        rx: Math.abs(s.w) / 2, ry: Math.abs(s.h) / 2, fill: s.fill, stroke: s.color, 'stroke-width': 3 });
+        rx: Math.abs(s.w) / 2, ry: Math.abs(s.h) / 2, fill: s.fill, stroke: displayColor(s.color), 'stroke-width': 3 });
     } else if (s.kind === 'line') {
       node = el('line', { ...common, x1: s.x, y1: s.y, x2: s.x2, y2: s.y2,
-        stroke: s.color, 'stroke-width': 3, 'stroke-linecap': 'round' });
+        stroke: displayColor(s.color), 'stroke-width': 3, 'stroke-linecap': 'round' });
     } else if (s.kind === 'text') {
-      node = el('text', { ...common, x: s.x, y: s.y, fill: s.color,
+      node = el('text', { ...common, x: s.x, y: s.y, fill: displayColor(s.color),
         'font-size': s.fontSize, 'font-weight': 700 });
       node.textContent = s.text || 'Text';
     } else if (s.kind === 'sticky') {
@@ -311,7 +320,7 @@ function buildNode(s) {
     } else if (s.kind === 'arrow') {
       const g = el('g', common);
       g.appendChild(el('line', { x1: s.x, y1: s.y, x2: s.x2, y2: s.y2,
-        stroke: s.color, 'stroke-width': s.strokeWidth, 'stroke-linecap': 'round' }));
+        stroke: displayColor(s.color), 'stroke-width': s.strokeWidth, 'stroke-linecap': 'round' }));
       const ang = Math.atan2(s.y2 - s.y, s.x2 - s.x);
       const hx = s.x2 - 14 * Math.cos(ang - 0.42), hy = s.y2 - 14 * Math.sin(ang - 0.42);
       const hx2 = s.x2 - 14 * Math.cos(ang + 0.42), hy2 = s.y2 - 14 * Math.sin(ang + 0.42);
@@ -322,7 +331,7 @@ function buildNode(s) {
       g.appendChild(el('circle', { cx: s.x, cy: s.y, r: 15, fill: s.color, stroke: '#fff', 'stroke-width': 2.5 }));
       const t = el('text', { x: s.x - 6, y: s.y + 6, fill: '#fff', 'font-size': 15, 'font-weight': 800 });
       t.textContent = s.resolved ? '✓' : '!'; g.appendChild(t);
-      const label = el('text', { x: s.x + 20, y: s.y + 5, fill: s.resolved ? '#71717a' : '#14161f', 'font-size': 15, 'font-weight': 600, 'text-decoration': s.resolved ? 'line-through' : 'none' });
+      const label = el('text', { x: s.x + 20, y: s.y + 5, fill: s.resolved ? '#71717a' : displayColor('#14161f'), 'font-size': 15, 'font-weight': 600, 'text-decoration': s.resolved ? 'line-through' : 'none' });
       label.textContent = s.text || ''; g.appendChild(label); node = g;
     } else if (s.kind === 'sticker') {
       const builtin = BUILTIN_STICKERS.get(s.stickerId);
@@ -358,11 +367,11 @@ function buildNode(s) {
       const g = el('g', common);
       const pts = (s.points || []).map((pt) => ({ ...pt, x: pt.x + s.x, y: pt.y + s.y }));
       const brush = BrushEngine.getBrush(s.brush);
-      g.style.mixBlendMode = (s._blend && s._blend !== 'normal') ? s._blend : brush.blend;
+      g.style.mixBlendMode = document.body.classList.contains('dark') ? 'normal' : ((s._blend && s._blend !== 'normal') ? s._blend : brush.blend);
       for (const layer of BrushEngine.strokeLayers(pts, s.brush, s.brushSize || brush.defaultSize)) {
         g.appendChild(el('path', layer.kind === 'fill'
-          ? { d: layer.d, fill: safeColor(s.color), opacity: layer.opacity * s.opacity }
-          : { d: layer.d, fill: 'none', stroke: safeColor(s.color),
+          ? { d: layer.d, fill: displayColor(s.color), opacity: layer.opacity * s.opacity }
+          : { d: layer.d, fill: 'none', stroke: displayColor(s.color),
               'stroke-width': layer.width, 'stroke-dasharray': layer.dash || 'none',
               'stroke-linecap': 'round', opacity: layer.opacity * s.opacity }));
       }
@@ -388,9 +397,9 @@ function shapeSig(s) {
   if (s.kind === 'stroke') {
     const pts = s.points || [];
     const last = pts[pts.length - 1];
-    return `stroke|${pts.length}|${last ? last.x + ',' + last.y + ',' + last.p : ''}|${s.color}|${s.opacity}|${s.brush}|${s.brushSize}|${s.x},${s.y}|${s._layerOpacity}|${s._blend}|${s.id === selected}`;
+    return `stroke|${document.body.classList.contains('dark')}|${pts.length}|${last ? last.x + ',' + last.y + ',' + last.p : ''}|${s.color}|${s.opacity}|${s.brush}|${s.brushSize}|${s.x},${s.y}|${s._layerOpacity}|${s._blend}|${s.id === selected}`;
   }
-  return JSON.stringify(s) + '|' + (s.id === selected);
+  return JSON.stringify(s) + '|' + (s.id === selected) + '|' + document.body.classList.contains('dark');
 }
 function renderBoard() {
   minimapDirty = true;
@@ -1400,7 +1409,12 @@ let gridOn=true;
 addAction('Grid','Toggle dot grid',()=>{ gridOn=!gridOn;
   svg.querySelector('rect').setAttribute('fill',gridOn?'url(#dots)':'transparent'); });
 
-addAction('Dark mode','Toggle dark mode',()=>document.body.classList.toggle('dark'));
+try { if (localStorage.getItem('crdt-whiteboard:dark') === '1') document.body.classList.add('dark'); } catch (e) {}
+addAction('Dark mode','Toggle dark mode',()=>{
+  const on = document.body.classList.toggle('dark');
+  try { localStorage.setItem('crdt-whiteboard:dark', on ? '1' : '0'); } catch (e) {}
+  render();
+});
 
 let zoom=1, panX=0, panY=0;
 function applyZoom(){

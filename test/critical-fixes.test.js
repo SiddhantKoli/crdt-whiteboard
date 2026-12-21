@@ -16,3 +16,10 @@ test('locked layer items cannot be deleted or edited', () => {
   assert.match(app, /unlock it in Layers to delete/);
   assert.match(app, /unlock it in Layers to edit/);
 });
+
+test('dark mode keeps ink visible and persists', () => {
+  assert.match(app, /function displayColor\(c\)/);
+  assert.match(app, /lum < 45 \? '#fafafa'/);
+  assert.match(app, /crdt-whiteboard:dark/);
+  assert.match(app, /contains\('dark'\) \? 'normal'/);
+});

@@ -1214,6 +1214,7 @@ function addAction(label, title, fn) {
   return b;
 }
 function showPanel(html) {
+  if (typeof toggleStickerPanel === 'function') toggleStickerPanel(false);
   const p = document.querySelector('#panel');
   p.innerHTML = html; p.classList.remove('hidden');
   const close = document.createElement('button');

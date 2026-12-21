@@ -116,8 +116,20 @@ test('websocket: op relay, sync replay, presence sanitised', async () => {
   alice.ws.send(JSON.stringify({ type: 'op', op: good }));
   const relayed = await waitFor(bob.inbox, (m) => m.type === 'op');
   assert.equal(relayed.op.opId, 'op:a:1');
-  // Junk op must not relay.
+  // Sender gets an ack, so it can drop the op from its retry queue.
+  const ack = await waitFor(alice.inbox, (m) => m.type === 'op-ack');
+  assert.equal(ack.opId, 'op:a:1');
+  // Duplicate resend (reconnect replay) acks again, never re-relays.
+  alice.ws.send(JSON.stringify({ type: 'op', op: good }));
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(alice.inbox.filter((m) => m.type === 'op-ack').length, 2);
+  assert.equal(bob.inbox.filter((m) => m.type === 'op').length, 1);
+  // Junk op must not relay, and must be rejected explicitly (a silent
+  // drop would leave the sender's replica permanently diverged).
   alice.ws.send(JSON.stringify({ type: 'op', op: { ...good, opId: 'op:a:9', kind: 'script' } }));
+  const rejected = await waitFor(alice.inbox, (m) => m.type === 'op-rejected');
+  assert.equal(rejected.opId, 'op:a:9');
+  assert.equal(rejected.reason, 'invalid');
   alice.ws.send(JSON.stringify({ type: 'presence', cursor: { x: 'x', y: 1 }, selection: 42 }));
   const presence = await waitFor(bob.inbox, (m) => m.type === 'presence');
   assert.equal(presence.cursor, null);

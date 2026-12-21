@@ -811,8 +811,8 @@ svg.addEventListener('pointerdown', (e) => {
     const kind = tool;
     editText(kind === 'sticky' ? 'Sticky note' : kind === 'comment' ? 'Comment' : 'Text',
       kind === 'text' ? 'Hello' : '').then((text) => {
-      if (text) emit(crdt.addElement(kind, { x: p.x, y: p.y, w: 180, h: 130,
-        text, color: ink, z: Date.now() % 100000 }));
+      if (text) { const op = crdt.addElement(kind, { x: p.x, y: p.y, w: 180, h: 130,
+        text, color: ink, z: Date.now() % 100000 }); emit(op); pushUndoCreation([op.id]); }
     });
     setTool('select'); return;
   }
@@ -829,6 +829,7 @@ svg.addEventListener('pointerdown', (e) => {
       emit(op); return op.id;
     });
     selected = ids[0];
+    pushUndoCreation(ids);
     drag = { mode: 'pen', id: ids[0], ids, seq: 0, pendingPoints: [],
       lastPoint: p, lastTime: performance.now() };
     copies.forEach((cp, i) => emit(crdt.addPoints(ids[i], [{ x: cp.x, y: cp.y, seq: 0,
@@ -843,6 +844,7 @@ svg.addEventListener('pointerdown', (e) => {
     z: isFrame ? -1000 + snapshot().length : Date.now() % 100000 });
   emit(op);
   selected = op.id;
+  pushUndoCreation([op.id]);
   drag = { mode: 'create', kind: tool, id: op.id, start: p };
 });
 function eraseStrokesAt(p) {
@@ -926,6 +928,7 @@ function placeSticker(choice, point) {
   const op = crdt.addElement('sticker', props);
   selected = op.id;
   emit(op);
+  if (typeof pushUndoCreation === 'function') pushUndoCreation([op.id]);
   sendPresence(center);
   return op;
 }
@@ -1510,17 +1513,26 @@ addAction('Clear board','Delete everything (tombstones)',()=>{
 /* Undo/redo via inverse field writes (still plain CRDT ops). */
 const undoStack=[], redoStack=[];
 function snapshotFields(id){ const s=getEl(id); return s?{...s}:null; }
-addAction('Undo','Undo last selection change',()=>{
-  const item=undoStack.pop(); if(!item) return;
-  redoStack.push({id:item.id,fields:snapshotFields(item.id)});
-  const {id,points,...props}=item.fields||{deleted:true};
-  emit(crdt.setProps(item.id,props));
+function pushUndoCreation(ids){
+  undoStack.push({ids:[...ids],fieldsList:ids.map(()=>({deleted:true}))});
+  redoStack.length=0;
+}
+function applyUndoItem(item, targetStack){
+  const ids=item.ids||[item.id];
+  const fieldsList=item.fieldsList||[item.fields];
+  targetStack.push({ids,fieldsList:ids.map((id)=>snapshotFields(id))});
+  ids.forEach((id,i)=>{
+    const {id:_drop,points,kind,...props}=fieldsList[i]||{deleted:true};
+    emit(crdt.setProps(id,props));
+  });
+}
+addAction('Undo','Undo last change (including drawing)',()=>{
+  const item=undoStack.pop(); if(!item) { toast('Nothing to undo'); return; }
+  applyUndoItem(item, redoStack);
 });
 addAction('Redo','Redo',()=>{
-  const item=redoStack.pop(); if(!item||!item.fields) return;
-  undoStack.push({id:item.id,fields:snapshotFields(item.id)});
-  const {id,points,...props}=item.fields;
-  emit(crdt.setProps(item.id,props));
+  const item=redoStack.pop(); if(!item) return;
+  applyUndoItem(item, undoStack);
 });
 svg.addEventListener('pointerdown',()=>{ if(selected)
   undoStack.push({id:selected,fields:snapshotFields(selected)}); },true);

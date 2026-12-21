@@ -23,3 +23,9 @@ test('dark mode keeps ink visible and persists', () => {
   assert.match(app, /crdt-whiteboard:dark/);
   assert.match(app, /contains\('dark'\) \? 'normal'/);
 });
+
+test('undo removes a just-drawn stroke creation', () => {
+  assert.match(app, /function pushUndoCreation\(ids\)/);
+  assert.match(app, /pushUndoCreation\(ids\)/);
+  assert.match(app, /deleted:true/);
+});

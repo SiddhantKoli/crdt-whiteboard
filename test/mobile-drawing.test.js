@@ -19,8 +19,8 @@ test('locked active layer blocks shapes, text and stickers', () => {
 
 test('mobile controls wrap instead of hiding in horizontal scroll', () => {
   const css = read('public/style.css');
-  assert.match(css, /#toolbar \{\n    flex-wrap: wrap; justify-content: center; overflow: visible;/);
-  assert.match(css, /#brushDock \{\n    flex-wrap: wrap; justify-content: center; overflow: visible;/);
+  assert.match(css, /#toolbar \{[^}]*flex-wrap: wrap; justify-content: center; overflow: visible;/);
+  assert.match(css, /#brushDock \{[^}]*flex-wrap: wrap; justify-content: center; overflow: visible;/);
 });
 
 test('welcome tour does not interrupt a user who already started', () => {

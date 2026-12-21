@@ -16,24 +16,28 @@ function recordOp(op) {
 const _apply = crdt.apply.bind(crdt);
 crdt.apply = (op) => { recordOp(op); return _apply(op); };
 function timelapseOps() {
-  if (opLog.length) {
-    return [...opLog].sort((a, b) =>
-      ((a.stamp?.clock || 0) - (b.stamp?.clock || 0)) ||
-      String(a.stamp?.actor).localeCompare(String(b.stamp?.actor)) ||
-      a.opId.localeCompare(b.opId));
-  }
-  // Board restored from localStorage has state but no op log: synthesise
-  // add ops from the snapshot so replay still works.
-  const ops = [];
+  const logged = [...opLog].sort((a, b) =>
+    ((a.stamp?.clock || 0) - (b.stamp?.clock || 0)) ||
+    String(a.stamp?.actor).localeCompare(String(b.stamp?.actor)) ||
+    a.opId.localeCompare(b.opId));
+  // Elements restored from localStorage may have no ops in the log
+  // (server never saw them). Synthesise their history BEFORE the
+  // logged ops so drawing one new stroke does not erase the past.
+  const loggedAdds = new Set(logged.filter((o) => o.type === 'add').map((o) => o.id));
+  const synth = [];
   snapshot().forEach((s, i) => {
+    if (loggedAdds.has(s.id)) return;
     const { id, points, ...props } = s;
-    ops.push({ opId: 'synth:' + id, type: 'add', id, kind: s.kind, props,
-      stamp: { clock: i * 2 + 1, actor: 'replay' } });
-    if (points && points.length) ops.push({ opId: 'synth-pts:' + id,
-      type: 'points', id, stamp: { clock: i * 2 + 2, actor: 'replay' },
-      points: points.map((p, j) => ({ ...p, pid: 'synth-pt:' + id + ':' + j })) });
+    synth.push({ opId: 'synth:' + id, type: 'add', id, kind: s.kind, props,
+      stamp: { clock: -100000 + i * 2, actor: 'replay' } });
+    for (let j = 0; j < (points || []).length; j += 400) {
+      synth.push({ opId: `synth-pts:${id}:${j}`, type: 'points', id,
+        stamp: { clock: -100000 + i * 2 + 1, actor: 'replay' },
+        points: points.slice(j, j + 400).map((pt, k) =>
+          ({ ...pt, pid: pt.pid || `synth-pt:${id}:${j + k}` })) });
+    }
   });
-  return ops;
+  return [...synth, ...logged];
 }
 
 /* ---------- layers ---------- */
@@ -412,6 +416,7 @@ function openTimelapse() {
   toast('Replaying your drawing 🎬');
 }
 function closeTimelapse() {
+  tl.exportCancelled = true;
   tlStop(); replaySnapshot = null; snapshotCache = null;
   tlBar.classList.add('hidden');
   document.body.classList.remove('replaying');
@@ -428,19 +433,26 @@ tlBar.querySelector('[data-tl="speed"]').addEventListener('change', (e) => {
   if (tl.playing) tlPlay();
 });
 async function exportTimelapseWebm() {
-  if (!window.MediaRecorder) { toast('WebM export not supported in this browser'); return; }
+  if (tl.exporting) return;
+  const mime = window.MediaRecorder &&
+    ['video/webm;codecs=vp9', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
+  if (!mime) { toast('WebM export not supported in this browser'); return; }
+  tl.exporting = true; tl.exportCancelled = false;
+  try {
   tlStop();
   const canvas = document.createElement('canvas');
   canvas.width = 960; canvas.height = 600;
   const ctx = canvas.getContext('2d');
   const stream = canvas.captureStream(30);
-  const rec = new MediaRecorder(stream, { mimeType: 'video/webm' });
+  if (!canvas.captureStream) { toast('WebM export not supported in this browser'); return; }
+  const rec = new MediaRecorder(stream, { mimeType: mime });
   const chunks = [];
   rec.ondataavailable = (e) => chunks.push(e.data);
   const done = new Promise((resolve) => { rec.onstop = resolve; });
   rec.start();
   const exportSteps = Studio.timelapseSteps(tl.ops.length, 120);
   for (const count of exportSteps) {
+    if (tl.exportCancelled) break;
     const doc = new WhiteboardCRDT('replay');
     tl.ops.slice(0, count).forEach((op) => doc.apply(op));
     replaySnapshot = doc.snapshot(); snapshotCache = null; renderBoard();
@@ -457,18 +469,25 @@ async function exportTimelapseWebm() {
     await new Promise((r) => setTimeout(r, 60));
   }
   rec.stop(); await done;
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
-  a.download = 'drawing-timelapse.webm'; a.click();
-  tlSetStep(tl.steps.length - 1);
-  toast('Time-lapse exported 🎬');
+  if (!tl.exportCancelled) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+    a.download = 'drawing-timelapse.webm'; a.click();
+    tlSetStep(tl.steps.length - 1);
+    toast('Time-lapse exported 🎬');
+  }
+  } catch (e) { toast('Time-lapse export failed'); }
+  finally { tl.exporting = false; }
 }
 tlBar.querySelector('[data-tl="export"]').onclick = exportTimelapseWebm;
 addAction('Replay my drawing', 'Time-lapse replay of the whole board', openTimelapse);
 
 /* ---------- confetti + surprise prompt ---------- */
+let confettiActive = 0;
 function confettiBurst(n = 70) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (confettiActive > 240) return;
+  confettiActive += n;
   const stage = document.querySelector('#stage');
   const colors = ['#ff0fa3', '#007dff', '#f59e0b', '#16a34a', '#7c3aed', '#e11d48'];
   for (let i = 0; i < n; i += 1) {
@@ -480,7 +499,7 @@ function confettiBurst(n = 70) {
     s.style.setProperty('--drift', ((Math.random() - 0.5) * 260) + 'px');
     s.style.setProperty('--spin', (Math.random() * 720 - 360) + 'deg');
     stage.appendChild(s);
-    setTimeout(() => s.remove(), 2600);
+    setTimeout(() => { s.remove(); confettiActive -= 1; }, 2600);
   }
 }
 function surprisePromptCard() {

@@ -24,7 +24,7 @@ function branchFromHere() {
   const url = location.origin + location.pathname +
     '?room=' + encodeURIComponent(newRoom) + '&branchFrom=' + encodeURIComponent(room);
   if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
-  toast(`Branched at op ${count}/${ops.length} — new board link copied ⑂`);
+  toast(`Branched at op ${count}/${ops.length} — opening it here (seed lives in this browser) ⑂`);
   window.open(url, '_blank', 'noopener');
   return { newRoom, url, count };
 }
@@ -34,13 +34,24 @@ function branchFromHere() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
   if (!saved || !Array.isArray(saved.seed)) return;
-  setTimeout(() => {
-    try { localStorage.removeItem(key); } catch (e) {}
-    if (crdt.snapshot().length > 0) return; // someone already seeded/drew
+  setTimeout(async () => {
+    // Deterministic ids/pids make re-seeding idempotent, so seed any
+    // missing items even if someone already drew — never discard.
+    const have = new Set(crdt.snapshot().map((i) => i.id));
+    let sent = 0;
+    const pace = async () => {
+      sent += 1;
+      // Server rate bucket drops bursts silently; stay under it.
+      if (sent % 80 === 0) await new Promise((r) => setTimeout(r, 1000));
+    };
     for (const item of saved.seed) {
-      emit(crdt.addNamedElement(item.id, item.kind, item.props));
-      if (item.points && item.points.length) emit(crdt.addPoints(item.id, item.points));
+      if (!have.has(item.id)) { emit(crdt.addNamedElement(item.id, item.kind, item.props)); await pace(); }
+      const pts = item.points || [];
+      for (let i = 0; i < pts.length; i += 400) {
+        emit(crdt.addPoints(item.id, pts.slice(i, i + 400))); await pace();
+      }
     }
+    try { localStorage.removeItem(key); } catch (e) {}
     confettiBurst(45);
     toast(`Branched from “${saved.from}” at op ${saved.atCount}/${saved.totalOps} — this timeline is yours now ⑂`);
   }, 900);
@@ -52,17 +63,20 @@ async function exportHighlightReel() {
   if (highlightBusy) return;
   const ops = timelapseOps();
   if (!ops.length) { toast('Draw something first, then make a highlight reel'); return; }
-  if (!window.MediaRecorder) { toast('Highlight reel needs MediaRecorder — try Chrome/Edge'); return; }
+  const mime0 = window.MediaRecorder &&
+    ['video/webm;codecs=vp9', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
+  if (!mime0) { toast('Highlight reel needs WebM recording — try Chrome/Edge'); return; }
   highlightBusy = true;
+  try {
   tlStop();
   const plan = Wow.highlightPlan(ops, { seconds: 10, fps: 12 });
   const W = 540, H = 960;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
+  if (!canvas.captureStream) { toast('Highlight reel not supported in this browser'); return; }
   const stream = canvas.captureStream(30);
-  const mime = ['video/webm;codecs=vp9', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
-  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4_000_000 });
+  const rec = new MediaRecorder(stream, { mimeType: mime0, videoBitsPerSecond: 4_000_000 });
   const chunks = [];
   rec.ondataavailable = (e) => chunks.push(e.data);
   const done = new Promise((resolve) => { rec.onstop = resolve; });
@@ -100,7 +114,9 @@ async function exportHighlightReel() {
     const boxW = W - 48, boxH = 640;
     const scale = Math.min(boxW / bw, boxH / bh);
     ctx.save();
-    ctx.beginPath(); ctx.roundRect(24, 130, boxW, boxH, 24); ctx.clip();
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(24, 130, boxW, boxH, 24); else ctx.rect(24, 130, boxW, boxH);
+    ctx.clip();
     ctx.fillStyle = document.body.classList.contains('dark') ? '#09090b' : '#fafafa';
     ctx.fillRect(24, 130, boxW, boxH);
     ctx.drawImage(img, 24 + (boxW - bw * scale) / 2, 130 + (boxH - bh * scale) / 2,
@@ -124,15 +140,23 @@ async function exportHighlightReel() {
   const blob = new Blob(chunks, { type: 'video/webm' });
   const file = new File([blob], 'highlight-reel.webm', { type: 'video/webm' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'My drawing highlight reel' }); }
-    catch (e) { /* user cancelled share — fall through to download */ }
+    try {
+      await navigator.share({ files: [file], title: 'My drawing highlight reel' });
+      confettiBurst(60); toast('Highlight reel shared 🎬');
+      return blob;
+    } catch (e) { /* user cancelled share — fall through to download */ }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'highlight-reel.webm'; a.click();
   confettiBurst(60);
   toast('Highlight reel ready 🎬 9:16, share it anywhere');
-  highlightBusy = false;
   return blob;
+  } catch (e) {
+    toast('Highlight reel failed — board is back to normal');
+  } finally {
+    highlightBusy = false;
+    replaySnapshot = null; snapshotCache = null; renderBoard();
+  }
 }
 
 /* Branch + Highlight buttons inside the existing replay bar. */

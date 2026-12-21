@@ -151,7 +151,16 @@ function connect() {
         renderPeers(); renderCursors();
       }
     }
-    else if (msg.type === 'presence-leave') { peers.delete(msg.peer.id); renderPeers(); renderCursors(); }
+    else if (msg.type === 'presence-leave') {
+      peers.delete(msg.peer.id); renderPeers(); renderCursors();
+      if (typeof followId !== 'undefined' && followId === msg.peer.id) {
+        followId = null;
+        document.querySelectorAll('.menu-item').forEach((b) => {
+          if (b.textContent === 'Stop following') b.textContent = 'Follow presenter';
+        });
+        toast('Presenter left — stopped following');
+      }
+    }
     else if (msg.type === 'presence') {
       if (msg.peer.id === me.id) return;
       const prev = peers.get(msg.peer.id) || {};
@@ -1671,6 +1680,10 @@ function animateViewport(targetPanX, targetPanY, targetZoom) {
     panY = from.panY + (targetPanY - from.panY) * e;
     zoom = from.zoom + (targetZoom - from.zoom) * e;
     applyZoom();
+    // Followers should glide with the presenter, not jump at the end.
+    if (!step.lastPresence || now - step.lastPresence > 90) {
+      step.lastPresence = now; sendPresence();
+    }
     if (t < 1) requestAnimationFrame(step); else sendPresence();
   };
   requestAnimationFrame(step);
@@ -1721,8 +1734,13 @@ addAction('Follow presenter', 'Follow a presenter\'s viewport', function () {
     toast('Stopped following'); return;
   }
   const peersList = [...peers.values()];
-  const target = peersList.find((peer) => peer.viewport && peer.viewport.presenting) || peersList[0];
-  if (!target) { toast('Nobody else is in this room yet'); return; }
+  const target = peersList.find((peer) => peer.viewport && peer.viewport.presenting);
+  if (!target) {
+    toast(peersList.length
+      ? 'Nobody is presenting yet — ask a friend to Present frames'
+      : 'Nobody else is in this room yet');
+    return;
+  }
   followId = target.id;
   this.textContent = 'Stop following';
   if (target.viewport) applyRemoteViewport(target.viewport);

@@ -351,6 +351,8 @@ function sendReaction(emoji) {
   showReaction(emoji, at, null);
   if (online && ws && ws.readyState === 1) {
     ws.send(JSON.stringify({ type: 'reaction', emoji, at }));
+  } else {
+    toast('Offline — reaction shown only to you');
   }
 }
 addEventListener('keydown', (e) => {

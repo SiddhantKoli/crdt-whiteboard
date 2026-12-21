@@ -41,6 +41,8 @@ function arGameDelta(game) {
   let points = 0;
   for (const el of snapshot()) {
     if (el.kind !== 'stroke') continue;
+    // Only your own strokes count — friends drawing live are not you.
+    if (!el.id.startsWith(`el:${me.id}:`)) continue;
     const before = game.baseline.get(el.id);
     const now = (el.points || []).length;
     if (before === undefined) { strokes += 1; points += now; }

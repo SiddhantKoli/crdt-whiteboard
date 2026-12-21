@@ -320,11 +320,18 @@ function openWhatsNew() {
       video of your drawing, with a Drawing DNA end card.</li>
     <li><b>📞 Telephone Pictionary</b> — draw, guess, draw the guess,
       reveal how wrong it went.</li>
+    <li><b>🎡 Finale</b> — prompt wheel, keyboard drawing, zen focus,
+      keepsake postcard, confetti cannon.</li>
+    <li><b>🎮 Arcade + 🎪 Playground</b> — blind draw, one-line,
+      colour lab, light painting, gravity stickers, audio brushes,
+      pocket mode.</li>
     <li>Plus layers, kaleidoscope, reactions and replay — press
       <kbd>?</kbd> for shortcuts.</li></ul>`);
 }
 addAction("What's new ✨", 'New WOW features', openWhatsNew);
-if (!localStorage.getItem('crdt-whiteboard:wow-seen')) {
+let wowSeen = true;
+try { wowSeen = !!localStorage.getItem('crdt-whiteboard:wow-seen'); } catch (e) {}
+if (!wowSeen) {
   try { localStorage.setItem('crdt-whiteboard:wow-seen', '1'); } catch (e) {}
   setTimeout(() => toast('✨ New: Time travel ⏳ + Branch ⑂, Highlight reel 🎬, Telephone Pictionary 📞 — menu → What\'s new'), 1400);
 }

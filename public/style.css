@@ -878,3 +878,15 @@ body.finale-zen #pocketBar, body.finale-zen #presetBar {
     bottom: calc(236px + env(safe-area-inset-bottom));
   }
 }
+
+/* Pan / hand tool: labelled in the toolbar, grab while armed,
+   grabbing while dragging (shapes included). */
+.tool-hand { height: auto; min-height: 42px; padding: 4px 0 3px;
+  display: flex; flex-direction: column; gap: 0; }
+.tool-hand span { font-size: 9px; line-height: 1; font-weight: 750; }
+#board.panning, #board.panning .shape, #board.panning .sticker-shape { cursor: grab; }
+#board.pan-dragging, #board.pan-dragging .shape,
+#board.pan-dragging .sticker-shape { cursor: grabbing; }
+body.spectating #board { cursor: grab; }
+body.spectating #board.pan-dragging { cursor: grabbing; }
+@media (max-width: 760px) { #toolbar .tool-hand { height: 40px; } }

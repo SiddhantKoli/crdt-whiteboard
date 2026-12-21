@@ -610,6 +610,15 @@ $('#palette').onclick = (e) => {
 document.querySelectorAll('[data-tool]').forEach((b) => {
   b.onclick = () => setTool(b.dataset.tool);
 });
+let spacePan = false, eraserOn = false;
+function panToolActive() { return tool === 'hand' || spacePan; }
+function updatePanCursor() {
+  svg.classList.toggle('panning', panToolActive());
+  svg.classList.toggle('pan-dragging', !!(drag && drag.mode === 'pan'));
+  if (panToolActive() || (drag && drag.mode === 'pan')) svg.style.cursor = '';
+  else if (eraserOn && tool === 'pen') svg.style.cursor = 'cell';
+  else svg.style.cursor = '';
+}
 function setTool(t) {
   tool = t;
   document.querySelectorAll('[data-tool]').forEach((b) => {
@@ -621,6 +630,7 @@ function setTool(t) {
   document.body.classList.toggle('drawing', t === 'pen');
   document.querySelector('#presetBar')?.classList.toggle('hidden', t !== 'pen');
   if (t === 'pen') document.querySelector('#empty')?.classList.add('hidden');
+  updatePanCursor();
   if (typeof updateHandle === 'function') updateHandle();
 }
 
@@ -630,7 +640,6 @@ try {
   const saved = JSON.parse(localStorage.getItem('crdt-whiteboard:brush') || 'null');
   if (saved && BrushEngine.BRUSHES[saved.id]) Object.assign(brushState, saved);
 } catch (e) {}
-let eraserOn = false;
 const brushSample = Array.from({ length: 12 }, (_, i) => ({
   x: 3 + i * 3.6, y: 13 + Math.sin(i / 2.1) * 6.5, seq: i,
   p: 0.25 + Math.sin((i / 11) * Math.PI) * 0.75,
@@ -687,7 +696,7 @@ function setEraser(on) {
   const btn = document.querySelector('#eraserBtn');
   btn.classList.toggle('active', on);
   btn.setAttribute('aria-pressed', String(on));
-  svg.style.cursor = on ? 'cell' : '';
+  updatePanCursor();
 }
 document.querySelector('#brushList').innerHTML = BrushEngine.BRUSH_IDS.map((id) => {
   const b = BrushEngine.BRUSHES[id];
@@ -748,6 +757,17 @@ const pos = (e) => {
 };
 let lastPresence = 0;
 svg.addEventListener('pointermove', (e) => {
+  if (drag && drag.mode === 'pan') {
+    if (e.pointerId !== drag.pointerId) return;
+    panX = drag.origPanX + e.clientX - drag.startClientX;
+    panY = drag.origPanY + e.clientY - drag.startClientY;
+    applyZoom();
+    const now = Date.now();
+    if (online && now - lastPresence > 90) {
+      lastPresence = now; sendPresence(pos(e));
+    }
+    return;
+  }
   const p = pos(e);
   const now = Date.now();
   if (online && now - lastPresence > 16) {
@@ -805,7 +825,18 @@ svg.addEventListener('pointermove', (e) => {
     eraseStrokesAt(p);
   }
 });
+function startPan(e) {
+  if (drag) return false;
+  drag = { mode: 'pan', pointerId: e.pointerId,
+    startClientX: e.clientX, startClientY: e.clientY,
+    origPanX: panX, origPanY: panY };
+  try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+  updatePanCursor();
+  e.preventDefault();
+  return true;
+}
 svg.addEventListener('pointerdown', (e) => {
+  if (panToolActive() || e.button === 1) { startPan(e); return; }
   const spectating = params.get('spectate') === '1' ||
     document.body.classList.contains('spectating');
   if (spectating && tool !== 'select') {
@@ -885,7 +916,11 @@ function eraseStrokesAt(p) {
     if (hit) { emit(crdt.deleteElement(s.id)); if (selected === s.id) selected = null; }
   }
 }
-addEventListener('pointerup', () => {
+addEventListener('pointerup', (e) => {
+  if (drag && drag.mode === 'pan') {
+    if (e.pointerId !== drag.pointerId) return;
+    drag = null; updatePanCursor(); sendPresence(); return;
+  }
   if (drag && drag.mode === 'move' && drag.contained && drag.lastDelta) {
     const { dx, dy } = drag.lastDelta;
     for (const c of drag.contained) {
@@ -899,8 +934,17 @@ addEventListener('pointerup', () => {
   }
   flushDrag(); drag = null;
 });
-addEventListener('pointercancel', () => { flushDrag(); drag = null; });
+addEventListener('pointercancel', (e) => {
+  if (drag && drag.mode === 'pan' && e.pointerId !== drag.pointerId) return;
+  flushDrag(); drag = null; updatePanCursor();
+});
+svg.addEventListener('lostpointercapture', (e) => {
+  if (drag && drag.mode === 'pan' && e.pointerId === drag.pointerId) {
+    drag = null; updatePanCursor(); sendPresence();
+  }
+});
 svg.addEventListener('dblclick', (e) => {
+  if (panToolActive()) return;
   const id = e.target.dataset && e.target.dataset.id;
   if (!id) return;
   const s = getEl(id);
@@ -1564,7 +1608,7 @@ addAction('Redo','Redo',()=>{
   const item=redoStack.pop(); if(!item) return;
   applyUndoItem(item, undoStack);
 });
-svg.addEventListener('pointerdown',()=>{ if(selected)
+svg.addEventListener('pointerdown',(e)=>{ if(panToolActive() || e.button===1) return; if(selected)
   undoStack.push({id:selected,fields:snapshotFields(selected)}); },true);
 
 /* Resize + rotate handles for the selected element. Stickers keep their
@@ -1706,6 +1750,7 @@ minimap.addEventListener('pointerdown',(e)=>{
 
 const multiSel=new Set();
 svg.addEventListener('pointerdown',(e)=>{
+  if(panToolActive() || e.button===1) return;
   const id=e.target.dataset&&e.target.dataset.id;
   if(e.shiftKey&&id){ multiSel.has(id)?multiSel.delete(id):multiSel.add(id); }
 },true);

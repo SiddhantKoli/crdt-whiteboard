@@ -833,3 +833,26 @@ body.finale-zen #pocketBar, body.finale-zen #presetBar {
   .wheel-wrap, #promptWheel { width: 208px; height: 208px; }
   .wheel-label i { font-size: 20px; top: 10px; }
 }
+
+/* Mobile drawing controls: wrap instead of hiding palette/delete,
+   brush sliders and eraser in an invisible horizontal scroll. */
+@media (max-width: 760px) {
+  #toolbar {
+    flex-wrap: wrap; justify-content: center; overflow: visible;
+    row-gap: 4px; padding: 6px 8px;
+  }
+  #toolbar .tool, #toolbar .swatch { flex: 0 0 auto; }
+  #toolbar .sep { display: none; }
+  #palette { order: 20; flex-wrap: wrap; justify-content: center; }
+  #deleteBtn { order: 21; }
+  #brushDock {
+    flex-wrap: wrap; justify-content: center; overflow: visible;
+    bottom: calc(154px + env(safe-area-inset-bottom));
+    row-gap: 4px; padding: 8px 10px;
+  }
+  #brushList { flex-wrap: wrap; justify-content: center; }
+  #panel, #stickerPanel {
+    bottom: calc(154px + env(safe-area-inset-bottom));
+  }
+  #zoombar { bottom: calc(154px + env(safe-area-inset-bottom)); }
+}

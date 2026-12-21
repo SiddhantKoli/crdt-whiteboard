@@ -716,6 +716,9 @@ svg.addEventListener('pointerdown', (e) => {
     }
     return;
   }
+  if (typeof activeLayerLocked === 'function' && activeLayerLocked()) {
+    toast('Active layer is locked — unlock it in Layers'); return;
+  }
   if (tool === 'sticky' || tool === 'comment' || tool === 'text') {
     const kind = tool;
     editText(kind === 'sticky' ? 'Sticky note' : kind === 'comment' ? 'Comment' : 'Text',
@@ -727,9 +730,6 @@ svg.addEventListener('pointerdown', (e) => {
   }
   if (tool === 'pen') {
     if (eraserOn) { drag = { mode: 'erase' }; eraseStrokesAt(p); return; }
-    if (typeof activeLayerLocked === 'function' && activeLayerLocked()) {
-      toast('Active layer is locked — unlock it in Layers'); return;
-    }
     const copies = (typeof symmetryCopies === 'function') ? symmetryCopies(p) : [p];
     const rainbow = ['#e11d48','#ea580c','#f59e0b','#16a34a','#0891b2','#007dff','#7c3aed','#ff0fa3'];
     const ids = copies.map((cp, i) => {
@@ -808,6 +808,9 @@ function registerStickerChoice(choice) {
   return key;
 }
 function placeSticker(choice, point) {
+  if (typeof activeLayerLocked === 'function' && activeLayerLocked()) {
+    toast('Active layer is locked — unlock it in Layers'); return null;
+  }
   const aspect = Math.max(.25, Math.min(4, choice.aspect || 1));
   let w = 168, h = w / aspect;
   if (h > 220) { h = 220; w = h * aspect; }

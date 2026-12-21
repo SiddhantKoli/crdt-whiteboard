@@ -567,7 +567,9 @@ $('#palette').onclick = (e) => {
     s.classList.toggle('active', s.dataset.color === c);
     s.setAttribute('aria-pressed', String(s.dataset.color === c));
   });
-  if (selected) emit(crdt.setColor(selected, c));
+  // Picking a colour for the NEXT stroke must not recolour the last one:
+  // only restyle when the user explicitly selected an element.
+  if (selected && tool === 'select') emit(crdt.setColor(selected, c));
   if (typeof renderBrushPreview === 'function') renderBrushPreview();
 };
 document.querySelectorAll('[data-tool]').forEach((b) => {
@@ -642,7 +644,7 @@ function selectBrush(id) {
   brushState.opacity = Math.round(b.defaultOpacity * 100);
   setEraser(false); syncBrushDock();
   const s = getEl(selected);
-  if (s && s.kind === 'stroke') emit(crdt.setProps(selected,
+  if (tool === 'select' && s && s.kind === 'stroke') emit(crdt.setProps(selected,
     { brush: id, brushSize: brushState.size, opacity: brushState.opacity / 100 }));
 }
 function setEraser(on) {
@@ -669,7 +671,7 @@ document.querySelector('#brushOpacity').addEventListener('input', (e) => {
 for (const id of ['#brushSize', '#brushOpacity']) {
   document.querySelector(id).addEventListener('change', () => {
     const s = getEl(selected);
-    if (s && s.kind === 'stroke') emit(crdt.setProps(selected,
+    if (tool === 'select' && s && s.kind === 'stroke') emit(crdt.setProps(selected,
       { brushSize: brushState.size, opacity: brushState.opacity / 100 }));
   });
 }

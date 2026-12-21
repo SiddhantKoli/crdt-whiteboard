@@ -650,7 +650,7 @@ customColor.title = 'Custom colour'; customColor.setAttribute('aria-label', 'Cus
 customColor.value = ink;
 customColor.addEventListener('input', () => {
   ink = customColor.value; renderBrushPreview();
-  if (selected) emit(crdt.setColor(selected, ink));
+  if (selected && tool === 'select') emit(crdt.setColor(selected, ink));
 });
 customColor.addEventListener('change', () => rememberColor(customColor.value));
 document.querySelector('#palette').appendChild(customColor);

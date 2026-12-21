@@ -695,6 +695,12 @@ svg.addEventListener('pointermove', (e) => {
   }
 });
 svg.addEventListener('pointerdown', (e) => {
+  const spectating = params.get('spectate') === '1' ||
+    document.body.classList.contains('spectating');
+  if (spectating && tool !== 'select') {
+    toast('👀 Watch-only — join with the draw link to touch the board');
+    return;
+  }
   const p = pos(e);
   const hitId = e.target.dataset && e.target.dataset.id;
   if (tool === 'select') {
@@ -702,6 +708,7 @@ svg.addEventListener('pointerdown', (e) => {
     if (hitId) {
       const s = getEl(hitId);
       if (s && (s.locked || (typeof layerLockedFor === 'function' && layerLockedFor(s)))) { if (s.locked || layerLockedFor(s)) toast('Locked — unlock in Layers to move'); return; }
+      if (spectating) return;
       drag = { mode: 'move', id: hitId, start: p, orig: { ...s } };
       if (s.kind === 'frame') {
         drag.contained = snapshot().filter((item) => {

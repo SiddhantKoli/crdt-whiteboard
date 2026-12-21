@@ -735,7 +735,9 @@ body.spectating #board { cursor: default; }
 #arcadeBar.hidden { display: none; }
 .arcade-clock { font-size: 19px; font-weight: 850; font-variant-numeric: tabular-nums; }
 body.arcade-blind #shapes, body.arcade-blind #onion,
-body.arcade-blind #handles { opacity: 0 !important; }
+body.arcade-blind #handles, body.arcade-blind #cursors,
+body.arcade-blind #guides, body.arcade-blind .minimap,
+body.arcade-blind #lightTrail { opacity: 0 !important; }
 .arcade-score { font-size: 52px; font-weight: 900; letter-spacing: -.03em;
   margin: 4px 0; background: linear-gradient(90deg, #ff0fa3, #007dff);
   -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -811,7 +813,9 @@ body.arcade-blind #handles { opacity: 0 !important; }
   margin: -8px 0 0 -8px; }
 #keyboardRing.hidden { display: none; }
 body.finale-zen header, body.finale-zen #toolbar, body.finale-zen #hint,
-body.finale-zen .minimap, body.finale-zen #brushDock,
+body.finale-zen .minimap, body.finale-zen #brushDock, body.finale-zen #empty,
+body.finale-zen #tourCard, body.finale-zen #arcadeBar,
+body.finale-zen #keyboardBar, body.finale-zen #weatherCanvas,
 body.finale-zen #pocketBar, body.finale-zen #presetBar {
   display: none !important; }
 #zenRing { width: 34px; height: 34px; border-radius: 50%; flex: none;

@@ -134,7 +134,8 @@ function closeTour(finished) {
 /* ---------- daily challenge 📅 ---------- */
 function wlDoneDays() {
   try {
-    return JSON.parse(localStorage.getItem('crdt-whiteboard:daily-done') || '[]');
+    const v = JSON.parse(localStorage.getItem('crdt-whiteboard:daily-done') || '[]');
+    return Array.isArray(v) ? v : [];
   } catch (e) { return []; }
 }
 function openDaily() {
@@ -164,7 +165,7 @@ function openDaily() {
   const doneBtn = panel.querySelector('[data-wl="daily-done"]');
   if (doneBtn) {
     doneBtn.onclick = () => {
-      const next = Welcome.recordChallengeDay(wlDoneDays(), challenge.day);
+      const next = Welcome.recordChallengeDay(wlDoneDays(), Welcome.dateKey());
       try {
         localStorage.setItem('crdt-whiteboard:daily-done', JSON.stringify(next));
       } catch (e) {}
@@ -187,10 +188,14 @@ addAction('Welcome tour 🌈', 'The 30-second tour of the board',
   () => openTour());
 
 // First visit (and not a watch-only guest): say hello properly.
-if (params.get('spectate') !== '1' &&
-    !localStorage.getItem('crdt-whiteboard:tour-seen')) {
+let wlTourSeen = true;
+try { wlTourSeen = !!localStorage.getItem('crdt-whiteboard:tour-seen'); } catch (e) {}
+if (params.get('spectate') !== '1' && !wlTourSeen) {
   setTimeout(() => {
-    if (wlState.tourStep < 0) openTour();
+    const panelOpen = !document.querySelector('#panel').classList.contains('hidden');
+    const busy = document.body.classList.contains('spectating') || panelOpen ||
+      (typeof snapshot === 'function' && snapshot().length > 0);
+    if (wlState.tourStep < 0 && !busy) openTour();
   }, 900);
 }
 window.__board.welcome = { openShare, openTour, closeTour, openDaily,

@@ -52,6 +52,12 @@ function openWheel() {
   return fnState.lastSpin;
 }
 function spinWheel() {
+  if (fnState.spinning) return fnState.lastSpin;
+  fnState.spinning = true;
+  const spinBtn = document.querySelector('#panel [data-fn="spin"]');
+  const drawBtn0 = document.querySelector('#panel [data-fn="draw"]');
+  if (spinBtn) spinBtn.disabled = true;
+  if (drawBtn0) drawBtn0.disabled = true;
   fnState.spins += 1;
   const result = Finale.spinWheel(room, fnState.spins,
     { turns: fnReducedMotion ? 0 : 5 });
@@ -68,6 +74,8 @@ function spinWheel() {
     disc.style.transform = `rotate(${fnState.rotation}deg)`;
   }
   const reveal = () => {
+    fnState.spinning = false;
+    if (spinBtn) spinBtn.disabled = false;
     if (promptEl) {
       promptEl.textContent =
         `${result.segment.icon} ${result.segment.prompt}`;
@@ -101,18 +109,23 @@ function fnKbRender() {
   fnKbBar.classList.toggle('hidden', !kb.on);
   fnKbRing.classList.toggle('hidden', !kb.on);
   if (!kb.on) return;
-  fnKbBar.innerHTML = `<span>⌨️ Keyboard pen <b>${kb.penDown ? 'DOWN ✏️' : 'up'}</b>
-    — arrows/WASD move (Shift = stride), <b>Space</b> pen down/up,
-    <b>C</b> next colour, <b>Esc</b> done</span>
-    <button class="btn btn-outline" data-fn="kb-exit">Done</button>`;
-  fnKbBar.querySelector('[data-fn="kb-exit"]').onclick = () =>
-    setKeyboardDrawing(false);
+  if (!fnKbBar.querySelector('[data-fn="kb-exit"]')) {
+    fnKbBar.innerHTML = `<span id="kbStatus"></span>
+      <button class="btn btn-outline" data-fn="kb-exit">Done</button>`;
+    fnKbBar.querySelector('[data-fn="kb-exit"]').onclick = () =>
+      setKeyboardDrawing(false);
+  }
+  fnKbBar.querySelector('#kbStatus').innerHTML =
+    `⌨️ Keyboard pen <b>${kb.penDown ? 'DOWN ✏️' : 'up'}</b>` +
+    ' — arrows/WASD move (Shift = stride), <b>Space</b> pen down/up,' +
+    ' <b>C</b> next colour, <b>Esc</b> done';
   fnKbRing.style.left = `${kb.x * zoom + panX}px`;
   fnKbRing.style.top = `${kb.y * zoom + panY}px`;
   fnKbRing.classList.toggle('pen-down', kb.penDown);
   fnKbRing.style.borderColor = ink;
 }
 function fnKbPenToggle() {
+  if (fnSpectating()) { setKeyboardDrawing(false); return false; }
   const kb = fnState.kb;
   if (!kb.penDown) {
     if (typeof activeLayerLocked === 'function' && activeLayerLocked()) {
@@ -135,8 +148,13 @@ function fnKbPenToggle() {
   return kb.penDown;
 }
 function fnKbMove(key, shift) {
+  if (fnSpectating()) { setKeyboardDrawing(false); return null; }
   const kb = fnState.kb;
-  const next = Finale.keyboardStep({ x: kb.x, y: kb.y }, key, { shift });
+  const stage = document.querySelector('#stage');
+  const bounds = { minX: -panX / zoom, minY: -panY / zoom,
+    maxX: (stage.clientWidth - panX) / zoom,
+    maxY: (stage.clientHeight - panY) / zoom };
+  const next = Finale.keyboardStep({ x: kb.x, y: kb.y }, key, { shift, bounds });
   if (!next) return null;
   if (kb.penDown && kb.strokeId) {
     const pts = Finale.pointsBetween({ x: kb.x, y: kb.y }, next, 4)
@@ -201,8 +219,9 @@ fnZen.innerHTML = `<span id="zenRing" aria-hidden="true"></span>
   <button class="btn btn-outline" data-fn="zen-exit">Exit zen</button>`;
 document.querySelector('#stage').appendChild(fnZen);
 let fnZenTimer = null;
+let fnZenStart = 0;
 function fnZenTick() {
-  const phase = Finale.breathingPhase(Date.now() / 1000,
+  const phase = Finale.breathingPhase((Date.now() - fnZenStart) / 1000,
     { reducedMotion: fnReducedMotion });
   const ring = document.querySelector('#zenRing');
   const label = document.querySelector('#zenLabel');
@@ -215,6 +234,7 @@ function setZen(on) {
   fnZen.classList.toggle('hidden', !fnState.zen);
   if (fnState.zen) {
     document.querySelector('#panel').classList.add('hidden');
+    fnZenStart = Date.now();
     fnZenTick();
     if (fnZenTimer) clearInterval(fnZenTimer);
     fnZenTimer = setInterval(fnZenTick, 250);
@@ -255,7 +275,7 @@ document.addEventListener('keydown', (e) => {
     }
     const moved = fnKbMove(
       e.key.length === 1 ? e.key.toLowerCase() : e.key, e.shiftKey);
-    if (moved) { e.preventDefault(); e.stopPropagation(); }
+    e.preventDefault(); e.stopPropagation();
     return;
   }
   if (fnState.zen && e.key === 'Escape') {
@@ -280,13 +300,11 @@ async function generatePostcard(format, caption) {
   ctx.fillRect(0, 0, layout.width, layout.height);
   const f = layout.frame;
   ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.roundRect(f.x, f.y, f.w, f.h, 36);
-  ctx.fill();
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(f.x, f.y, f.w, f.h, 36);
-  ctx.clip();
+  const rr = () => { ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(f.x, f.y, f.w, f.h, 36);
+    else ctx.rect(f.x, f.y, f.w, f.h); };
+  rr(); ctx.fill();
+  ctx.save(); rr(); ctx.clip();
   ctx.fillStyle = '#f6f7fb';
   ctx.fillRect(f.x, f.y, f.w, f.h);
   if (bounds && typeof exportSvgClone === 'function') {
@@ -315,10 +333,15 @@ async function generatePostcard(format, caption) {
       layout.width / 2, f.y + f.h / 2);
   }
   ctx.restore();
-  const text = String(caption || 'Drawn together 💖').slice(0, 60);
+  const text = [...String(caption || 'Drawn together 💖')].slice(0, 60).join('');
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
-  ctx.font = `800 ${Math.round(layout.width * 0.034)}px ui-sans-serif, system-ui, sans-serif`;
+  let capSize = Math.round(layout.width * 0.034);
+  ctx.font = `800 ${capSize}px ui-sans-serif, system-ui, sans-serif`;
+  while (ctx.measureText(text).width > layout.width * 0.9 && capSize > 14) {
+    capSize -= 2;
+    ctx.font = `800 ${capSize}px ui-sans-serif, system-ui, sans-serif`;
+  }
   ctx.fillText(text, layout.width / 2,
     f.y + f.h + layout.captionH * 0.52);
   ctx.globalAlpha = 0.85;
@@ -342,7 +365,7 @@ async function openPostcard() {
     <div class="share-toggle">${chips}</div>
     <label class="finale-caption">Caption
       <input id="postcardCaption" type="text" maxlength="60"
-        value="Drawn together 💖"></label>
+        value="${escapeHtml(fnState.postcardCaption || 'Drawn together 💖')}"></label>
     <img id="postcardPreview" class="postcard-preview"
       alt="Preview of your framed board postcard">
     <div class="anim-controls"><div class="row mood-row">
@@ -352,7 +375,10 @@ async function openPostcard() {
   const panel = document.querySelector('#panel');
   const refresh = async () => {
     const caption = panel.querySelector('#postcardCaption').value;
-    const card = await generatePostcard(fnState.postcardFormat, caption);
+    fnState.postcardCaption = caption;
+    let card;
+    try { card = await generatePostcard(fnState.postcardFormat, caption); }
+    catch (e) { toast('Postcard failed — try Refresh preview'); return null; }
     const preview = panel.querySelector('#postcardPreview');
     if (preview) preview.src = card.dataUrl;
     return card;
@@ -368,6 +394,7 @@ async function openPostcard() {
     .addEventListener('change', refresh);
   panel.querySelector('[data-fn="download"]').onclick = async () => {
     const card = await refresh();
+    if (!card) return;
     const a = document.createElement('a');
     a.href = card.dataUrl;
     a.download = `postcard-${room}.png`;

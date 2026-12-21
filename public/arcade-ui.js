@@ -50,7 +50,15 @@ function arGameDelta(game) {
 }
 function arRenderBar() {
   const game = arState.game;
-  if (!game) { arBar.classList.add('hidden'); return; }
+  if (!game) { arBar.classList.add('hidden'); arBar._game = null; return; }
+  if (arBar._game === game && !arBar.classList.contains('hidden')) {
+    const clock = arBar.querySelector('.arcade-clock');
+    if (clock && game.deadline) {
+      clock.textContent = `${Math.max(0, Math.ceil((game.deadline - Date.now()) / 1000))}s`;
+    }
+    return; // never rebuild buttons under keyboard focus
+  }
+  arBar._game = game;
   const left = game.deadline
     ? Math.max(0, Math.ceil((game.deadline - Date.now()) / 1000)) : null;
   arBar.innerHTML = `<span>${game.kind === 'blind' ? '🙈 Blind draw' : '〰️ One line'}:
@@ -69,7 +77,13 @@ function startGame(kind) {
     toast('👀 Watch-only guests cannot play — join in first');
     return null;
   }
+  if (typeof replaySnapshot !== 'undefined' && replaySnapshot) {
+    toast('Exit time-travel replay before starting a game');
+    return null;
+  }
   cancelGame(true);
+  if (typeof symState !== 'undefined') symState.mode = 'off';
+  if (typeof setEraser === 'function') setEraser(false);
   const prompt = Arcade.pickPrompt(`${room}#${kind}#${Date.now()}`);
   arState.game = { kind, prompt, startedAt: Date.now(),
     deadline: kind === 'blind' ? Date.now() + 60000 : null,
@@ -171,7 +185,8 @@ function arSetInk(color) {
   return color;
 }
 function arSwatches(colors, source) {
-  return `<div class="arcade-swatches">${colors.map((c) =>
+  const safe = (colors || []).filter((c) => /^#[0-9a-f]{6}$/i.test(c));
+  return `<div class="arcade-swatches">${safe.map((c) =>
     `<button class="arcade-swatch" data-ar-swatch="${c}" data-ar-source="${source}"
       style="background:${c}" title="Use ${c}" aria-label="Use colour ${c}">
       <span>${c}</span></button>`).join('')}</div>`;
@@ -180,7 +195,9 @@ function openColourLab() {
   const palette = Arcade.generatePalette(arState.paletteSeed,
     arState.paletteStyle);
   const board = Arcade.boardPalette(snapshot());
-  const favourites = arStore('crdt-whiteboard:palettes') || [];
+  const favourites = (Array.isArray(arStore('crdt-whiteboard:palettes'))
+    ? arStore('crdt-whiteboard:palettes') : [])
+    .filter((f) => f && Array.isArray(f.colors));
   const styleChips = Object.entries(Arcade.PALETTE_STYLES).map(([id, s]) =>
     `<button class="btn ${id === arState.paletteStyle ? 'btn-primary' : 'btn-outline'}"
       data-ar-style="${id}">${s.label}</button>`).join('');
@@ -190,6 +207,10 @@ function openColourLab() {
     <div class="share-toggle">${styleChips}</div>
     ${arSwatches(palette.colors, 'lab')}
     <p class="share-url">seed “${escapeHtml(arState.paletteSeed)}” · ${palette.label}</p>
+    <label class="finale-caption">Friend's seed
+      <input id="arSeedInput" type="text" placeholder="Paste a seed to match">
+    </label>
+    <button class="btn btn-outline" data-ar="use-seed">Use this seed</button>
     <div class="anim-controls"><div class="row mood-row">
       <button class="btn btn-primary" data-ar="shuffle">🎲 Shuffle colours</button>
       <button class="btn btn-outline" data-ar="copy-palette">🔗 Copy hex codes</button>
@@ -207,6 +228,10 @@ function openColourLab() {
   panel.querySelectorAll('[data-ar-swatch]').forEach((b) => {
     b.onclick = () => arSetInk(b.dataset.arSwatch);
   });
+  panel.querySelector('[data-ar="use-seed"]').onclick = () => {
+    const v = panel.querySelector('#arSeedInput').value.trim();
+    if (v) { arState.paletteSeed = v.slice(0, 40); openColourLab(); }
+  };
   panel.querySelector('[data-ar="shuffle"]').onclick = () => {
     arState.paletteSeed = Math.random().toString(36).slice(2, 8);
     openColourLab();
@@ -217,7 +242,8 @@ function openColourLab() {
     catch (e) { toast(text); }
   };
   panel.querySelector('[data-ar="save-palette"]').onclick = () => {
-    const list = arStore('crdt-whiteboard:palettes') || [];
+    const list = Array.isArray(arStore('crdt-whiteboard:palettes'))
+      ? arStore('crdt-whiteboard:palettes') : [];
     list.unshift({ label: `${palette.label} · ${arState.paletteSeed}`,
       colors: palette.colors });
     arStore('crdt-whiteboard:palettes', list.slice(0, 6));
@@ -229,7 +255,8 @@ function openColourLab() {
 
 /* ---------- achievements 🏆 ---------- */
 function checkAchievements(announce) {
-  const unlocked = arStore('crdt-whiteboard:achievements') || [];
+  const unlocked = Array.isArray(arStore('crdt-whiteboard:achievements'))
+    ? arStore('crdt-whiteboard:achievements') : [];
   const result = Arcade.evaluateAchievements(
     Arcade.boardStats(snapshot()), unlocked);
   if (result.newlyEarned.length) {
@@ -339,6 +366,10 @@ function openWeather() {
   });
 }
 
+addEventListener('resize', () => {
+  if (arState.weather) setWeather(arState.weather);
+});
+setInterval(() => checkAchievements(true), 8000);
 addAction('Arcade games 🎮', 'Blind draw and one-line drawing challenges',
   () => openGames());
 addAction('Colour lab 🎨', 'Harmony palettes, board colours, saved palettes',

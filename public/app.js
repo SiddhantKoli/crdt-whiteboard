@@ -294,6 +294,28 @@ function render() {
   renderQueued = true;
   requestAnimationFrame(() => { renderQueued = false; renderBoard(); });
 }
+// Word-wrap SVG text into tspans (SVG <text> never wraps on its own,
+// so long notes used to spill hundreds of px outside the sticky).
+function wrapLines(text, maxChars) {
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  const lines = []; let line = '';
+  for (const w of words) {
+    const chunks = w.length > maxChars
+      ? w.match(new RegExp('.{1,' + maxChars + '}', 'g')) : [w];
+    for (const chunk of chunks) {
+      if (line && (line + ' ' + chunk).length > maxChars) { lines.push(line); line = chunk; }
+      else line = line ? line + ' ' + chunk : chunk;
+    }
+  }
+  if (line) lines.push(line);
+  return lines.length ? lines : [''];
+}
+function appendWrapped(t, text, x, maxChars, lineHeight) {
+  wrapLines(text, maxChars).forEach((ln, i) => {
+    const ts = el('tspan', { x, dy: i === 0 ? 0 : lineHeight });
+    ts.textContent = ln; t.appendChild(ts);
+  });
+}
 function buildNode(s) {
     let node;
     const common = { class: 'shape' + (s.id === selected ? ' selected' : ''), 'data-id': s.id };
@@ -309,14 +331,18 @@ function buildNode(s) {
     } else if (s.kind === 'text') {
       node = el('text', { ...common, x: s.x, y: s.y, fill: displayColor(s.color),
         'font-size': s.fontSize, 'font-weight': 700 });
-      node.textContent = s.text || 'Text';
+      appendWrapped(node, s.text || 'Text', s.x,
+        Math.max(8, Math.floor((Math.abs(s.w) || 260) / (s.fontSize * 0.55))),
+        s.fontSize * 1.25);
     } else if (s.kind === 'sticky') {
       const g = el('g', common);
       g.appendChild(el('rect', { x: s.x, y: s.y, width: Math.abs(s.w), height: Math.abs(s.h),
         rx: 6, fill: '#fde68a', stroke: '#f59e0b', 'stroke-width': 2 }));
       const t = el('text', { x: s.x + 14, y: s.y + 34, fill: '#78350f',
         'font-size': 18, 'font-weight': 700 });
-      t.textContent = s.text || 'Note'; g.appendChild(t); node = g;
+      appendWrapped(t, s.text || 'Note', s.x + 14,
+        Math.max(6, Math.floor((Math.abs(s.w) - 28) / 10)), 23);
+      g.appendChild(t); node = g;
     } else if (s.kind === 'arrow') {
       const g = el('g', common);
       g.appendChild(el('line', { x1: s.x, y1: s.y, x2: s.x2, y2: s.y2,
@@ -332,7 +358,7 @@ function buildNode(s) {
       const t = el('text', { x: s.x - 6, y: s.y + 6, fill: '#fff', 'font-size': 15, 'font-weight': 800 });
       t.textContent = s.resolved ? '✓' : '!'; g.appendChild(t);
       const label = el('text', { x: s.x + 20, y: s.y + 5, fill: s.resolved ? '#71717a' : displayColor('#14161f'), 'font-size': 15, 'font-weight': 600, 'text-decoration': s.resolved ? 'line-through' : 'none' });
-      label.textContent = s.text || ''; g.appendChild(label); node = g;
+      appendWrapped(label, s.text || '', s.x + 20, 34, 19); g.appendChild(label); node = g;
     } else if (s.kind === 'sticker') {
       const builtin = BUILTIN_STICKERS.get(s.stickerId);
       const src = s.assetData || (builtin && builtin.src);

@@ -29,3 +29,9 @@ test('undo removes a just-drawn stroke creation', () => {
   assert.match(app, /pushUndoCreation\(ids\)/);
   assert.match(app, /deleted:true/);
 });
+
+test('sticky/text/comment wrap instead of spilling', () => {
+  assert.match(app, /function wrapLines\(text, maxChars\)/);
+  assert.match(app, /appendWrapped\(t, s\.text \|\| 'Note'/);
+  assert.match(app, /appendWrapped\(label/);
+});

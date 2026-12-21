@@ -978,6 +978,7 @@ svg.addEventListener('dblclick', (e) => {
 /* Exposed for the two-client verification script. */
 window.__board = { crdt, me, emit, connect, placeSticker, toggleStickerPanel, get customPacks() { return customPacks; },
   get online() { return online; }, get queueLength() { return queue.length; },
+  get tool() { return tool; }, get viewport() { return currentViewport(); },
   cursorState() { return [...peers.values()].map((p) => ({
     id: p.id, name: p.name, color: p.color,
     target: p.cursor, display: p.display, seenAt: p.seenAt })); } };

@@ -76,7 +76,7 @@ flush, and pen points are batched.
 
 ## Keyboard
 
-`V` select · `R` rectangle · `O` ellipse · `L` line · `A` arrow · `K` stickers ·
+`H` pan/hand (or hold `Space`, middle-drag) · `V` select · `R` rectangle · `O` ellipse · `L` line · `A` arrow · `K` stickers ·
 `P` draw (designer brushes) · `E` stroke eraser · `[`/`]` brush size · `F` frame ·
 `T` text · `S` sticky · `C` comment · `Del` delete ·
 arrows nudge (Shift = ×10) · `Ctrl/Cmd+D` duplicate ·

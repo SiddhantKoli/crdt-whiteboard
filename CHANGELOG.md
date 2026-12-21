@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-21 — Pan / Hand tool
+- Clear labelled ✋ Pan button in the toolbar (and pocket bar):
+  drag the canvas with mouse or touch, grab/grabbing cursors,
+  `H` shortcut, hold `Space` for temporary pan from any tool,
+  middle-drag pans too. Spectators get a Pan button in the watch
+  bar and auto-follow pauses for 30s after a manual pan. Zoom
+  buttons and click-to-jump minimap share the same pan state.
+  Panning is view-only: it writes zero CRDT ops.
+
 ## 2026-12-21 — Stream C bug fixes (animation/export/arcade/finale/playground)
 - Stop-motion frames no longer shift/clip under pan-zoom; onion
   ghosts and portals stay out of exports; PNG/PDF/SVG exports get

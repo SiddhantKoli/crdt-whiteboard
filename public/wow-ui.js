@@ -34,16 +34,23 @@ function branchFromHere() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
   if (!saved || !Array.isArray(saved.seed)) return;
-  setTimeout(() => {
-    try { localStorage.removeItem(key); } catch (e) {}
-    if (crdt.snapshot().length > 0) return; // someone already seeded/drew
-    for (const item of saved.seed) {
+  // Seed immediately, not after a delay: on a slow connection the old
+  // 900ms wait let server sync land first, then the "board not empty"
+  // check discarded the seed forever. Seed only missing items, so a
+  // room someone already drew in still receives the forked board, and
+  // deterministic point ids make a second seeding harmless.
+  const existing = new Set(crdt.snapshot().map((i) => i.id));
+  for (const item of saved.seed) {
+    if (!existing.has(item.id)) {
       emit(crdt.addNamedElement(item.id, item.kind, item.props));
-      if (item.points && item.points.length) emit(crdt.addPoints(item.id, item.points));
     }
-    confettiBurst(45);
-    toast(`Branched from “${saved.from}” at op ${saved.atCount}/${saved.totalOps} — this timeline is yours now ⑂`);
-  }, 900);
+    if (item.points && item.points.length) {
+      emit(crdt.addPoints(item.id, item.points));
+    }
+  }
+  try { localStorage.removeItem(key); } catch (e) {}
+  confettiBurst(45);
+  toast(`Branched from “${saved.from}” at op ${saved.atCount}/${saved.totalOps} — this timeline is yours now ⑂`);
 })();
 
 /* ---------- D1: auto highlight reel (9:16 vertical) ---------- */
@@ -162,6 +169,7 @@ function picLoad() {
 }
 function picStopTimer() { clearInterval(picTimerInt); picTimerInt = null; }
 function openPictionary() {
+  picStopTimer(); // a running turn timer must not advance the lobby
   const saved = picLoad();
   const names = [me.name, ...[...peers.values()].map((p) => p.name)];
   if (names.length < 3) names.push('Friend', 'Guest');
@@ -216,8 +224,11 @@ function picShowStep() {
   if (!pic || pic.step >= pic.chain.length) return picReveal();
   const turn = pic.chain[pic.step];
   const isDraw = turn.action === 'draw';
+  // Skipped/timed-out guesses are placeholders, not drawing prompts.
+  const realGuesses = pic.guesses.filter(
+    (g) => g && g !== '(skipped)' && g !== '(ran out of time)' && g !== '(no guess)');
   const shown = pic.step === 0 ? pic.prompt
-    : (isDraw ? pic.guesses[pic.guesses.length - 1] : null);
+    : (isDraw ? (realGuesses[realGuesses.length - 1] || pic.prompt) : null);
   if (isDraw) picFrameFor(pic.step);
   else picFrameFor(pic.step - 1);
   showPanel(`<h3>📞 Turn ${pic.step + 1}/${pic.chain.length} — ${escapeHtml(turn.player)}</h3>
@@ -234,7 +245,10 @@ function picShowStep() {
     </div></div>`);
   if (isDraw) setTool('pen');
   const panel = document.querySelector('#panel');
+  const stepAtStart = pic.step;
   const advance = (guess) => {
+    // Timer and click can race at zero; only advance this turn once.
+    if (!pic || pic.step !== stepAtStart) return;
     picStopTimer();
     if (!isDraw) pic.guesses.push(guess || '(no guess)');
     pic.step += 1; picSave(); picShowStep();
@@ -259,7 +273,9 @@ function picShowStep() {
 function picReveal() {
   picStopTimer();
   if (!pic) return;
-  const finalGuess = pic.guesses[pic.guesses.length - 1] || '';
+  const realGuesses = pic.guesses.filter(
+    (g) => g && g !== '(skipped)' && g !== '(ran out of time)' && g !== '(no guess)');
+  const finalGuess = realGuesses[realGuesses.length - 1] || '';
   const matched = Wow.guessMatches(pic.prompt, finalGuess);
   const rows = pic.chain.map((turn, i) => {
     const guessIdx = Math.floor(i / 2);

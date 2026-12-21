@@ -31,6 +31,9 @@ function jamHash(str) {
   }
   return h >>> 0;
 }
+/* 5-minute rounds: with 1-minute rounds, friends starting a jam 20s
+   apart across a minute boundary got different prompts. */
+function jamRound(now) { return Math.floor((now || 0) / 300000); }
 function jamPrompt(room, round) {
   const idx = jamHash(`${room || 'main'}#${round || 1}`) % JAM_PROMPTS.length;
   return JAM_PROMPTS[idx];
@@ -65,6 +68,26 @@ function jamScore(beforeIds, items) {
 /* Watch-only view that follows the action: focus = weighted centroid
    of live peer cursors (weight 3, they are where hands are) and the
    newest elements (weight 1). Pan puts that focus mid-screen. */
+/* Real centre of an item. Strokes carry absolute points and x/y is
+   only a render offset, so x+w/2 pointed at empty board near origin
+   and spectator/portal picked the wrong place for drawings. */
+function itemCentre(item) {
+  if (item && Array.isArray(item.points) && item.points.length) {
+    let minX = Infinity; let maxX = -Infinity;
+    let minY = Infinity; let maxY = -Infinity;
+    for (const p of item.points) {
+      if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+      minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+      minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+    }
+    if (Number.isFinite(minX)) {
+      return { x: (item.x || 0) + (minX + maxX) / 2,
+        y: (item.y || 0) + (minY + maxY) / 2 };
+    }
+  }
+  return { x: (item.x || 0) + (Math.abs(item.w) || 0) / 2,
+    y: (item.y || 0) + (Math.abs(item.h) || 0) / 2 };
+}
 function activityFocus(items, cursors) {
   let sx = 0; let sy = 0; let w = 0;
   for (const c of cursors || []) {
@@ -75,9 +98,8 @@ function activityFocus(items, cursors) {
     .filter((i) => i && !i.deleted && Number.isFinite(i.x))
     .slice(-8);
   for (const i of recent) {
-    sx += (i.x + (Math.abs(i.w) || 0) / 2);
-    sy += (i.y + (Math.abs(i.h) || 0) / 2);
-    w += 1;
+    const c = itemCentre(i);
+    sx += c.x; sy += c.y; w += 1;
   }
   if (!w) return null;
   return { x: sx / w, y: sy / w };
@@ -96,9 +118,15 @@ function spectatorPan(focus, viewport, zoom) {
    element centre's offset from the entry ring, so things come out
    the other side in the same relative spot — and teleporting twice
    returns exactly where you started (tested). */
-function portalCentre(item) {
-  return { x: (item.x || 0) + (Math.abs(item.w) || 0) / 2,
-    y: (item.y || 0) + (Math.abs(item.h) || 0) / 2 };
+function portalCentre(item) { return itemCentre(item); }
+/* Keys a spectator must not use to mutate the board (watch-only was
+   only enforced for pointer input; Delete/undo still worked). */
+function spectatorBlockedKey(e) {
+  if (!e || !e.key) return false;
+  if (e.key === 'Delete' || e.key === 'Backspace') return true;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && ['z', 'y'].includes(String(e.key).toLowerCase())) return true;
+  return false;
 }
 function nearestPortal(point, portals) {
   if (!portals || portals.length < 2) return -1;
@@ -183,8 +211,8 @@ function shouldTick(lastAt, now, minGapMs = 90) {
   return (now || 0) - (lastAt || 0) >= minGapMs;
 }
 
-const Together = { JAM_PROMPTS, jamPrompt, jamPhase, jamScore,
-  activityFocus, spectatorPan,
+const Together = { JAM_PROMPTS, jamRound, jamPrompt, jamPhase, jamScore,
+  itemCentre, activityFocus, spectatorPan, spectatorBlockedKey,
   portalCentre, nearestPortal, teleportPlan,
   remixRoomName, recordLineage, lineageChain,
   HAPTIC_PATTERNS, hapticPattern, shouldTick };

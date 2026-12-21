@@ -196,14 +196,35 @@ class WhiteboardCRDT {
     return out;
   }
 
-  serialize() { return this.canonical(); }
+  serialize() {
+    // Counter must survive a refresh: set/delete ops leave no element
+    // id behind, so scanning elements alone can still reuse an opId
+    // peers have seen (and dedupe would drop the new edit).
+    return JSON.stringify({ v: 2, actor: this.actor,
+      counter: this.counter, elements: JSON.parse(this.canonical()) });
+  }
   static deserialize(actorId, json) {
     const doc = new WhiteboardCRDT(actorId);
-    for (const el of JSON.parse(json)) {
+    const parsed = JSON.parse(json);
+    const elements = Array.isArray(parsed) ? parsed : (parsed.elements || []);
+    if (!Array.isArray(parsed) && parsed.actor === doc.actor &&
+        Number.isFinite(parsed.counter)) {
+      doc.counter = Math.max(doc.counter, parsed.counter);
+    }
+    for (const el of elements) {
       const e = doc._ensure(el.id, el.kind);
       e.fields = el.fields;
       for (const p of el.points) e.points.set(p.pid, p);
       for (const f of Object.values(el.fields)) doc.clock = Math.max(doc.clock, f.clock);
+      // Restore this actor's id counter too. Otherwise a refreshed tab
+      // reuses el/op/pt ids peers have already seen, and their dedupe
+      // silently drops the new edits.
+      for (const id of [el.id, ...el.points.map((p) => p.pid)]) {
+        const m = String(id).match(/:([^:]+):(\d+)$/);
+        if (m && m[1] === doc.actor) {
+          doc.counter = Math.max(doc.counter, Number(m[2]));
+        }
+      }
     }
     return doc;
   }

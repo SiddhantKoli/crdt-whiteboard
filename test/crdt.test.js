@@ -145,8 +145,14 @@ test('serialize/deserialize round-trips canonical state', () => {
   const a = new WhiteboardCRDT('alice');
   const o = a.addElement('text', { text: 'persist me' });
   a.addPoints(o.id, [{ x: 1, y: 2, seq: 0 }]);
+  a.setProps(o.id, { x: 5 }); a.setProps(o.id, { x: 6 });
   const b = WhiteboardCRDT.deserialize('bob', a.serialize());
   assert.equal(b.canonical(), a.canonical());
+  // Same actor after a refresh must not reuse ids peers already saw.
+  const restored = WhiteboardCRDT.deserialize('alice', a.serialize());
+  const next = restored.addElement('rect', {});
+  assert.ok(![o.id, o.opId].includes(next.id));
+  assert.ok(next.id.endsWith(':' + (a.counter + 2)) || restored.counter > a.counter);
 });
 
 test('duplicate of missing element returns null; restore undeletes', () => {

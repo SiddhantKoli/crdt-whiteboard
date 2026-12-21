@@ -256,14 +256,34 @@ wss.on('connection', (ws, req) => {
       ws.bucket.tokens = Math.min(240, ws.bucket.tokens + (now - ws.bucket.last) / 1000 * 90);
       ws.bucket.last = now;
       const cost = msg.op && msg.op.props && msg.op.props.assetData ? 30 : 1;
-      if (ws.bucket.tokens < cost) return;
+      if (ws.bucket.tokens < cost) {
+        // Never drop silently: the sender already applied this op
+        // locally, so a silent drop permanently diverges replicas.
+        // Reject explicitly so the client requeues and retries.
+        if (msg.op && typeof msg.op.opId === 'string') {
+          ws.send(JSON.stringify({ type: 'op-rejected',
+            opId: msg.op.opId, reason: 'rate-limit' }));
+        }
+        return;
+      }
       ws.bucket.tokens -= cost;
     }
     if (msg.type === 'op' && isValidOp(msg.op, raw.length)) {
-      if (!r.ops.some((o) => o.opId === msg.op.opId)) {
-        if (r.ops.length < MAX_OPS_PER_ROOM) { r.ops.push(msg.op); persist(roomName, r); }
+      if (r.ops.some((o) => o.opId === msg.op.opId)) {
+        ws.send(JSON.stringify({ type: 'op-ack', opId: msg.op.opId }));
+      } else if (r.ops.length >= MAX_OPS_PER_ROOM) {
+        ws.send(JSON.stringify({ type: 'op-rejected',
+          opId: msg.op.opId, reason: 'room-full' }));
+      } else {
+        r.ops.push(msg.op); persist(roomName, r);
+        broadcast(r, ws, { type: 'op', op: msg.op });
+        ws.send(JSON.stringify({ type: 'op-ack', opId: msg.op.opId }));
       }
-      broadcast(r, ws, { type: 'op', op: msg.op });
+    } else if (msg.type === 'op') {
+      if (msg.op && typeof msg.op.opId === 'string') {
+        ws.send(JSON.stringify({ type: 'op-rejected',
+          opId: msg.op.opId, reason: 'invalid' }));
+      }
     } else if (msg.type === 'hello' && Array.isArray(msg.seen) && msg.seen.length <= 100000) {
       const seen = new Set(msg.seen);
       ws.send(JSON.stringify({ type: 'sync',

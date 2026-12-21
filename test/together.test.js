@@ -110,3 +110,25 @@ test('haptics: off is truly off, patterns exist, ticks throttle', () => {
   assert.equal(Together.shouldTick(1000, 1050), false);
   assert.equal(Together.shouldTick(1000, 1200), true);
 });
+
+test('jam round: starts across a minute boundary share a prompt', () => {
+  const t = 300000 * 10 + 59000; // 59s into a minute, inside one round
+  assert.equal(Together.jamRound(t), Together.jamRound(t + 20000));
+});
+
+test('stroke centre comes from points, not default w/h at origin', () => {
+  const stroke = { id: 's', kind: 'stroke', x: 0, y: 0, w: 120, h: 80,
+    points: [{ x: 700, y: 400 }, { x: 900, y: 600 }] };
+  assert.deepEqual(Together.itemCentre(stroke), { x: 800, y: 500 });
+  const plan = Together.teleportPlan(stroke,
+    [{ x: 200, y: 200 }, { x: 800, y: 500 }]);
+  assert.equal(plan.from, 1, 'nearest portal is the one by the drawing');
+});
+
+test('spectator blocked keys cover delete and undo/redo only', () => {
+  assert.equal(Together.spectatorBlockedKey({ key: 'Delete' }), true);
+  assert.equal(Together.spectatorBlockedKey({ key: 'Backspace' }), true);
+  assert.equal(Together.spectatorBlockedKey({ key: 'z', ctrlKey: true }), true);
+  assert.equal(Together.spectatorBlockedKey({ key: 'z' }), false);
+  assert.equal(Together.spectatorBlockedKey({ key: 'Escape' }), false);
+});

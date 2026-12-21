@@ -47,7 +47,11 @@ function branchSeed(items) {
     if (props.deleted === undefined) props.deleted = false;
     return {
       id: item.id, kind: item.kind, props,
+      // Deterministic point ids: seeding the same branch/remix twice
+      // (slow sync, two tabs) unions by pid instead of duplicating
+      // every stroke point.
       points: (item.points || []).map((p, i) => ({
+        pid: 'seed-pt:' + item.id + ':' + i,
         x: p.x, y: p.y, seq: i, p: p.p != null ? p.p : 0.5 })),
     };
   });

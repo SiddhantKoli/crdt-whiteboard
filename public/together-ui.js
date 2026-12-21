@@ -115,15 +115,26 @@ let tgSpectateTimer = null;
 const tgSpectateBar = document.createElement('div');
 tgSpectateBar.id = 'spectateBar';
 tgSpectateBar.className = 'hidden';
-tgSpectateBar.innerHTML = `<span>👀 Watching — the view follows the drawing</span>
+tgSpectateBar.innerHTML = `<span>👀 Watching — drag to pan, view follows the drawing</span>
+  <button class="btn btn-outline" data-spectate="pan" aria-pressed="true" title="Pan / hand — drag the canvas (H, or hold Space)">✋ Pan</button>
   <button class="btn btn-primary" data-spectate="join">Join in ✏️</button>`;
 document.querySelector('#stage').appendChild(tgSpectateBar);
 tgSpectateBar.querySelector('[data-spectate="join"]').onclick =
   () => setSpectator(false);
+const tgPanBtn = tgSpectateBar.querySelector('[data-spectate="pan"]');
+function tgSyncPanBtn() {
+  tgPanBtn.setAttribute('aria-pressed', String(tool === 'hand'));
+  tgPanBtn.classList.toggle('btn-primary', tool === 'hand');
+  tgPanBtn.classList.toggle('btn-outline', tool !== 'hand');
+}
+tgPanBtn.onclick = () => { setTool(tool === 'hand' ? 'select' : 'hand'); tgSyncPanBtn(); };
 // While spectating, board input is swallowed before app.js sees it —
 // a spectator can never accidentally draw, move or delete anything.
 svg.addEventListener('pointerdown', (e) => {
-  if (tgState.spectating) { e.stopPropagation(); e.preventDefault(); }
+  // Pan is view-only, so spectators may always drag the canvas.
+  const panning = (typeof panToolActive === 'function' && panToolActive()) ||
+    e.button === 1;
+  if (tgState.spectating && !panning) { e.stopPropagation(); e.preventDefault(); }
 }, true);
 svg.addEventListener('dblclick', (e) => {
   if (tgState.spectating) { e.stopPropagation(); e.preventDefault(); }
@@ -143,14 +154,24 @@ addEventListener('keydown', (e) => {
 document.addEventListener('click', (e) => {
   if (!tgState.spectating) return;
   const t = e.target;
-  if (t.closest && (t.closest('#spectateBar') || t.closest('#reactionBar'))) return;
+  if (t.closest && (t.closest('#spectateBar') || t.closest('#reactionBar') ||
+      t.closest('[data-tool="hand"]'))) return;
   if (t.closest && (t.closest('[data-tool]') || t.closest('#deleteBtn') ||
       t.closest('.menu-item'))) {
     e.stopPropagation(); e.preventDefault();
     toast('👀 Spectator mode — join in to edit');
   }
 }, true);
+let tgManualPanUntil = 0;
+addEventListener('pointerup', () => {
+  if (tgState.spectating && typeof drag !== 'undefined' &&
+      drag && drag.mode === 'pan') tgManualPanUntil = Date.now() + 30000;
+}, true);
 function tgFollowAction() {
+  tgSyncPanBtn();
+  // Never fight a spectator who is panning by hand (30s grace).
+  if (Date.now() < tgManualPanUntil ||
+      (typeof drag !== 'undefined' && drag && drag.mode === 'pan')) return;
   const cursors = [...peers.values()].map((p) => p.cursor).filter(Boolean);
   const focus = Together.activityFocus(snapshot(), cursors);
   if (!focus) return;
@@ -173,10 +194,12 @@ function setSpectator(on) {
   tgSpectateBar.classList.toggle('hidden', !on);
   clearInterval(tgSpectateTimer);
   if (on) {
+    setTool('hand'); tgSyncPanBtn();
     tgFollowAction();
     tgSpectateTimer = setInterval(tgFollowAction, 900);
     toast('👀 Spectator mode — watch only, the view follows your friends');
   } else {
+    if (tool === 'hand') setTool('select');
     toast('✏️ You are drawing again');
   }
   tgHaptic('tap');

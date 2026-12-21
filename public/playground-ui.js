@@ -399,6 +399,7 @@ pgPocketBar.setAttribute('aria-label', 'Pocket mode');
 pgPocketBar.innerHTML = `
   <button data-pocket="draw" aria-label="Draw">✏️<span>Draw</span></button>
   <button data-pocket="select" aria-label="Select">👆<span>Select</span></button>
+  <button data-pocket="pan" aria-label="Pan / hand">✋<span>Pan</span></button>
   <button data-pocket="colour" aria-label="Next colour"><i id="pocketInk"></i><span>Colour</span></button>
   <button data-pocket="sticker" aria-label="Stickers">⭐<span>Stickers</span></button>
   <button data-pocket="play" aria-label="Play my drawing">🎶<span>Play</span></button>
@@ -415,6 +416,7 @@ pgPocketBar.addEventListener('click', (e) => {
   const action = btn.dataset.pocket;
   if (action === 'draw') setTool('pen');
   else if (action === 'select') setTool('select');
+  else if (action === 'pan') setTool('hand');
   else if (action === 'sticker') toggleStickerPanel();
   else if (action === 'play') playDrawing();
   else if (action === 'exit') setPocket(false);

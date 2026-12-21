@@ -227,6 +227,7 @@ function magicBurst(p) {
   setTimeout(() => { magicG.innerHTML = ''; }, 900);
 }
 svg.addEventListener('pointerdown', (e) => {
+  if (typeof panToolActive === 'function' && panToolActive()) return;
   if (typeof tool !== 'undefined' && tool !== 'select') return;
   magic = { start: performance.now(), at: boardPos(e),
     client: { x: e.clientX, y: e.clientY }, fired: false,

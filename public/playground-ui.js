@@ -22,6 +22,7 @@ function pgHaptic(pattern) {
   try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
 }
 function pgDrawingActive() {
+  if (typeof panToolActive === 'function' && panToolActive()) return false;
   return tool === 'pen' && !(typeof eraserOn !== 'undefined' && eraserOn) &&
     !(typeof activeLayerLocked === 'function' && activeLayerLocked());
 }

@@ -37,6 +37,6 @@ test('sticky/text/comment wrap instead of spilling', () => {
 });
 
 test('ctrl/cmd combos do not trigger single-letter tools', () => {
-  assert.match(app, /if \(e\.ctrlKey \|\| e\.metaKey \|\| e\.altKey\) return;\n  if \(e\.key === 'Delete'/);
+  assert.match(app, /if \(e\.ctrlKey \|\| e\.metaKey \|\| e\.altKey\) return;[\s\S]{0,900}?if \(e\.key === 'Delete'/);
   assert.match(studioUi, /e\.ctrlKey \|\| e\.metaKey \|\| e\.altKey/);
 });

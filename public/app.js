@@ -735,8 +735,20 @@ addEventListener('keydown', (e) => {
   // Ctrl/Cmd/Alt combos belong to the browser/app shortcuts (copy,
   // select-all, save...), never to single-letter tool switching.
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  // Hold Space = temporary Pan/Hand from any tool. Buttons/fields keep
+  // their native Space behaviour, presenter keeps Space = next frame,
+  // and keyboard drawing (finale, capture phase) owns Space while on.
+  if (e.key === ' ') {
+    if (drag || (typeof presenting !== 'undefined' && presenting)) return;
+    if (e.target.matches('button, select, a, [role="button"]') ||
+        document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    if (!e.repeat) { spacePan = true; updatePanCursor(); }
+    return;
+  }
+  if (drag) return; // never switch tools mid-drag
   if (e.key === 'Delete' || e.key === 'Backspace') $('#deleteBtn').click();
-  const map = { v: 'select', r: 'rect', o: 'ellipse', l: 'line', t: 'text', p: 'pen', s: 'sticky', a: 'arrow', c: 'comment', f: 'frame' };
+  const map = { v: 'select', h: 'hand', r: 'rect', o: 'ellipse', l: 'line', t: 'text', p: 'pen', s: 'sticky', a: 'arrow', c: 'comment', f: 'frame' };
   if (e.key.toLowerCase() === 'k') toggleStickerPanel();
   if (e.key.toLowerCase() === 'e') { setTool('pen'); setEraser(!eraserOn); }
   if (e.key === '[' || e.key === ']') {
@@ -746,6 +758,13 @@ addEventListener('keydown', (e) => {
     syncBrushDock();
   }
   if (map[e.key.toLowerCase()]) setTool(map[e.key.toLowerCase()]);
+});
+
+addEventListener('keyup', (e) => {
+  if (e.key === ' ' && spacePan) { spacePan = false; updatePanCursor(); }
+});
+addEventListener('blur', () => {
+  if (spacePan) { spacePan = false; updatePanCursor(); }
 });
 
 const pos = (e) => {

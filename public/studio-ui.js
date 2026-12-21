@@ -261,6 +261,7 @@ function renderGuides() {
 }
 let centrePickArmed = false;
 svg.addEventListener('pointerdown', (e) => {
+  if (typeof panToolActive === 'function' && panToolActive()) return;
   if (centrePickArmed || (e.altKey && symState.mode !== 'off')) {
     e.stopPropagation(); e.preventDefault();
     symState.centre = pos(e); centrePickArmed = false; saveSym(); renderGuides();
@@ -578,6 +579,7 @@ function openShortcuts() {
     <li><kbd>Ctrl/Cmd+K</kbd> command palette</li>
     <li><kbd>?</kbd> this cheat-sheet</li>
     <li><kbd>P</kbd> draw · <kbd>E</kbd> eraser · <kbd>[</kbd><kbd>]</kbd> brush size</li>
+    <li><kbd>H</kbd> pan / hand · hold <kbd>Space</kbd> temporary pan · middle-drag pans too</li>
     <li><kbd>V</kbd> select · <kbd>R</kbd> rect · <kbd>O</kbd> ellipse · <kbd>L</kbd> line · <kbd>A</kbd> arrow</li>
     <li><kbd>F</kbd> frame · <kbd>T</kbd> text · <kbd>S</kbd> sticky · <kbd>C</kbd> comment · <kbd>K</kbd> stickers</li>
     <li><kbd>Shift+1…8</kbd> send reaction ❤️🔥👏😂😮🎉⭐🙌</li>

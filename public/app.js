@@ -518,6 +518,7 @@ function setTool(t) {
   document.body.classList.toggle('drawing', t === 'pen');
   document.querySelector('#presetBar')?.classList.toggle('hidden', t !== 'pen');
   if (t === 'pen') document.querySelector('#empty')?.classList.add('hidden');
+  if (typeof updateHandle === 'function') updateHandle();
 }
 
 /* ---------- designer brushes ---------- */
@@ -715,6 +716,9 @@ svg.addEventListener('pointerdown', (e) => {
     }
     return;
   }
+  if (typeof activeLayerLocked === 'function' && activeLayerLocked()) {
+    toast('Active layer is locked — unlock it in Layers'); return;
+  }
   if (tool === 'sticky' || tool === 'comment' || tool === 'text') {
     const kind = tool;
     editText(kind === 'sticky' ? 'Sticky note' : kind === 'comment' ? 'Comment' : 'Text',
@@ -726,9 +730,6 @@ svg.addEventListener('pointerdown', (e) => {
   }
   if (tool === 'pen') {
     if (eraserOn) { drag = { mode: 'erase' }; eraseStrokesAt(p); return; }
-    if (typeof activeLayerLocked === 'function' && activeLayerLocked()) {
-      toast('Active layer is locked — unlock it in Layers'); return;
-    }
     const copies = (typeof symmetryCopies === 'function') ? symmetryCopies(p) : [p];
     const rainbow = ['#e11d48','#ea580c','#f59e0b','#16a34a','#0891b2','#007dff','#7c3aed','#ff0fa3'];
     const ids = copies.map((cp, i) => {
@@ -807,6 +808,9 @@ function registerStickerChoice(choice) {
   return key;
 }
 function placeSticker(choice, point) {
+  if (typeof activeLayerLocked === 'function' && activeLayerLocked()) {
+    toast('Active layer is locked — unlock it in Layers'); return null;
+  }
   const aspect = Math.max(.25, Math.min(4, choice.aspect || 1));
   let w = 168, h = w / aspect;
   if (h > 220) { h = 220; w = h * aspect; }
@@ -850,9 +854,12 @@ function stickerButton(choice, customPackId = null) {
   const label = document.createElement('span');
   label.textContent = choice.name;
   wrap.append(img, label);
-  wrap.addEventListener('click', () => placeSticker(choice));
+  wrap.addEventListener('click', () => {
+    if (placeSticker(choice) && innerWidth <= 760) toggleStickerPanel(false);
+  });
   wrap.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); placeSticker(choice); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault();
+      if (placeSticker(choice) && innerWidth <= 760) toggleStickerPanel(false); }
   });
   wrap.addEventListener('dragstart', (e) => {
     e.dataTransfer.effectAllowed = 'copy';
@@ -1207,6 +1214,7 @@ function addAction(label, title, fn) {
   return b;
 }
 function showPanel(html) {
+  if (typeof toggleStickerPanel === 'function') toggleStickerPanel(false);
   const p = document.querySelector('#panel');
   p.innerHTML = html; p.classList.remove('hidden');
   const close = document.createElement('button');
@@ -1423,7 +1431,7 @@ rotateIcon.textContent='↻';
 handlesG.append(rotateLine,handle,rotateHandle,rotateIcon);
 function updateHandle() {
   const s = getEl(selected);
-  const hidden = !s || s.kind === 'stroke' || s.kind === 'text';
+  const hidden = tool !== 'select' || !s || s.kind === 'stroke' || s.kind === 'text';
   for (const node of [handle,rotateHandle,rotateIcon,rotateLine]) {
     if (hidden) node.setAttribute('display', 'none');
     else node.removeAttribute('display');
@@ -1437,10 +1445,10 @@ function updateHandle() {
   rotateHandle.setAttribute('cx',cx); rotateHandle.setAttribute('cy',top-42);
   rotateIcon.setAttribute('x',cx); rotateIcon.setAttribute('y',top-37);
 }
-handle.addEventListener('pointerdown',(e)=>{ e.stopPropagation();
+handle.addEventListener('pointerdown',(e)=>{ if (tool !== 'select') return; e.stopPropagation();
   const s=getEl(selected); if(!s) return;
   drag={mode:'resize',id:selected,start:pos(e),orig:{...s}}; });
-const startRotate=(e)=>{ e.stopPropagation();
+const startRotate=(e)=>{ if (tool !== 'select') return; e.stopPropagation();
   const s=getEl(selected); if(!s) return;
   drag={mode:'rotate',id:selected,orig:{...s},
     center:{x:s.x+Math.abs(s.w)/2,y:s.y+Math.abs(s.h)/2}}; };

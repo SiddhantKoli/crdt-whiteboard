@@ -189,8 +189,15 @@ addAction('Welcome tour 🌈', 'The 30-second tour of the board',
 // First visit (and not a watch-only guest): say hello properly.
 if (params.get('spectate') !== '1' &&
     !localStorage.getItem('crdt-whiteboard:tour-seen')) {
+  let wlInteracted = false;
+  const wlMark = () => { wlInteracted = true; };
+  addEventListener('pointerdown', wlMark, { capture: true, once: true });
+  addEventListener('keydown', wlMark, { capture: true, once: true });
   setTimeout(() => {
-    if (wlState.tourStep < 0) openTour();
+    const panelOpen = !document.querySelector('#panel')?.classList.contains('hidden') ||
+      !document.querySelector('#stickerPanel')?.classList.contains('hidden');
+    const boardBusy = typeof snapshot === 'function' && snapshot().length > 0;
+    if (!wlInteracted && !panelOpen && !boardBusy && wlState.tourStep < 0) openTour();
   }, 900);
 }
 window.__board.welcome = { openShare, openTour, closeTour, openDaily,

@@ -723,6 +723,9 @@ $('#deleteBtn').onclick = () => {
 };
 addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea, [contenteditable]')) return;
+  // Ctrl/Cmd/Alt combos belong to the browser/app shortcuts (copy,
+  // select-all, save...), never to single-letter tool switching.
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Delete' || e.key === 'Backspace') $('#deleteBtn').click();
   const map = { v: 'select', r: 'rect', o: 'ellipse', l: 'line', t: 'text', p: 'pen', s: 'sticky', a: 'arrow', c: 'comment', f: 'frame' };
   if (e.key.toLowerCase() === 'k') toggleStickerPanel();
@@ -1471,6 +1474,7 @@ const _pos=pos;
 
 addEventListener('keydown',(e)=>{
   if(e.target.matches('input, textarea, [contenteditable]')) return;
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
   if(e.key==='Escape'){ selected=null; render(); }
   const step=e.shiftKey?10:1; const s=getEl(selected);
   if(!s) return;

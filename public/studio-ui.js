@@ -361,6 +361,7 @@ function sendReaction(emoji) {
 }
 addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea, [contenteditable]')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.shiftKey && /^Digit[1-8]$/.test(e.code)) {
     sendReaction(Studio.REACTIONS[Number(e.code.slice(5)) - 1]);
   }

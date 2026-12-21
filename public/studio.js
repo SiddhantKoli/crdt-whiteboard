@@ -139,8 +139,8 @@ function isValidReaction(msg) {
  */
 function timelapseSteps(opCount, maxFrames = 240) {
   if (opCount <= 0) return [];
-  const frames = Math.min(opCount, maxFrames);
-  const steps = [];
+  const frames = Math.min(opCount, Math.max(1, maxFrames - 1));
+  const steps = [0];
   for (let i = 1; i <= frames; i += 1) {
     steps.push(Math.round((i / frames) * opCount));
   }

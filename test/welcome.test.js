@@ -82,7 +82,9 @@ test('welcome: streak counts back from today or yesterday, record dedupes', () =
   assert.equal(Welcome.challengeStreak([], '2026-12-20'), 0);
   assert.deepEqual(Welcome.recordChallengeDay(done, '2026-12-19'), done);
   assert.equal(Welcome.recordChallengeDay(
-    Array.from({ length: 200 }, (_, i) => `d${i}`), '2026-12-20').length, 120);
+    Array.from({ length: 200 }, (_, i) => `d${i}`), '2026-12-20').length, 201);
+  assert.equal(Welcome.challengeStreak({ nope: 1 }, '2026-12-20'), 0);
+  assert.deepEqual(Welcome.recordChallengeDay(42, '2026-12-20'), ['2026-12-20']);
 });
 
 test('welcome: share links encode the room, watch link spectates', () => {

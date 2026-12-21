@@ -107,36 +107,51 @@ function breathingPhase(seconds, opts) {
    for an empty board so the UI can say so honestly. */
 function contentBounds(elements, pad) {
   const padding = Math.max(0, pad ?? 40);
+  const hiddenLayers = new Set((elements || [])
+    .filter((el) => el && el.kind === 'layer' && el.visible === false)
+    .map((el) => el.id));
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   let found = false;
+  const grow = (x, y) => {
+    found = true;
+    if (x < minX) minX = x; if (y < minY) minY = y;
+    if (x > maxX) maxX = x; if (y > maxY) maxY = y;
+  };
   for (const el of elements || []) {
-    if (!el || el.deleted || el.kind === 'layer' || el.kind === 'comment') {
-      continue;
-    }
+    if (!el || el.deleted || el.visible === false ||
+        el.kind === 'layer' || el.kind === 'comment' || el.kind === 'frame' ||
+        (el.layerId && hiddenLayers.has(el.layerId))) continue;
     let box = null;
-    if (el.kind === 'stroke' && (el.points || []).length) {
-      const xs = el.points.map((p) => p.x + (el.x || 0));
-      const ys = el.points.map((p) => p.y + (el.y || 0));
-      box = { x: Math.min(...xs), y: Math.min(...ys),
-        w: Math.max(...xs) - Math.min(...xs),
-        h: Math.max(...ys) - Math.min(...ys) };
+    if (el.kind === 'stroke') {
+      if (!(el.points || []).length) continue;
+      for (const pt of el.points) grow(pt.x + (el.x || 0), pt.y + (el.y || 0));
+      continue;
     } else if (el.kind === 'line' || el.kind === 'arrow') {
       box = { x: Math.min(el.x, el.x2), y: Math.min(el.y, el.y2),
         w: Math.abs(el.x2 - el.x), h: Math.abs(el.y2 - el.y) };
     } else if (Number.isFinite(el.x) && Number.isFinite(el.y)) {
-      box = { x: el.x, y: el.y,
-        w: Math.abs(el.w) || 40, h: Math.abs(el.h) || 24 };
+      let w = Math.abs(el.w) || 40;
+      const h = Math.abs(el.h) || 24;
+      if (el.kind === 'text' && el.text) {
+        w = Math.max(w, String(el.text).length * (el.fontSize || 26) * 0.62);
+      }
+      box = { x: el.x, y: el.y, w, h };
     }
-    if (!box) continue;
-    found = true;
-    minX = Math.min(minX, box.x); minY = Math.min(minY, box.y);
-    maxX = Math.max(maxX, box.x + box.w); maxY = Math.max(maxY, box.y + box.h);
+    if (!box || ![box.x, box.y, box.w, box.h].every(Number.isFinite)) continue;
+    const rot = ((el.rotation || 0) * Math.PI) / 180;
+    const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+    for (const [px, py] of [[box.x, box.y], [box.x + box.w, box.y],
+        [box.x, box.y + box.h], [box.x + box.w, box.y + box.h]]) {
+      const dx = px - cx, dy = py - cy;
+      grow(cx + dx * Math.cos(rot) - dy * Math.sin(rot),
+        cy + dx * Math.sin(rot) + dy * Math.cos(rot));
+    }
   }
   if (!found) return null;
-  // A single dot still deserves a postcard, not a 1px sliver.
   const w = Math.max(120, maxX - minX);
   const h = Math.max(90, maxY - minY);
-  return { x: minX - padding, y: minY - padding,
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  return { x: cx - w / 2 - padding, y: cy - h / 2 - padding,
     w: w + padding * 2, h: h + padding * 2 };
 }
 const POSTCARD_FORMATS = {

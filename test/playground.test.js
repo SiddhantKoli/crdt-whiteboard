@@ -124,3 +124,10 @@ test('pocket mode: layout decisions and colour cycling', () => {
   assert.equal(Playground.nextInk('#333333', pal), '#111111'); // wraps
   assert.equal(Playground.nextInk('#999999', pal), '#111111'); // unknown → first
 });
+
+test('playground: melody survives huge strokes and respects view top', () => {
+  const huge = { kind: 'stroke', x: 0, y: 5000,
+    points: Array.from({ length: 200000 }, (_, i) => ({ x: i % 800, y: 10 })) };
+  const plan = Playground.melodyPlan([huge], { slices: 8, height: 600, top: 5000 });
+  assert.ok(plan.some((n) => !n.rest && n.midi > 80));
+});

@@ -84,3 +84,12 @@ test('C1 pictionary: chain alternates draw/guess, loose guess matching', () => {
   assert.ok(!Wow.guessMatches('a cat astronaut', 'a dog on a boat'));
   assert.ok(!Wow.guessMatches('a cat astronaut', ''));
 });
+
+test('wow: branch seed point ids are deterministic (double-seed is a no-op)', () => {
+  const item = { id: 's1', kind: 'stroke', x: 0, y: 0,
+    points: [{ x: 1, y: 2 }, { x: 3, y: 4 }] };
+  const a = Wow.branchSeed([item])[0].points.map((p) => p.pid);
+  const b = Wow.branchSeed([item])[0].points.map((p) => p.pid);
+  assert.deepEqual(a, b);
+  assert.ok(a.every(Boolean));
+});

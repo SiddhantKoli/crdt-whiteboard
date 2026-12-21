@@ -72,7 +72,7 @@ function dailyChallenge(key) {
 /* Consecutive-day streak ending today (or yesterday, so the streak
    is still alive before you have drawn today). */
 function challengeStreak(doneDays, today) {
-  const done = new Set(doneDays || []);
+  const done = new Set(Array.isArray(doneDays) ? doneDays : []);
   const cursor = new Date(`${today || dateKey()}T12:00:00`);
   if (!done.has(dateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
   let streak = 0;
@@ -83,8 +83,9 @@ function challengeStreak(doneDays, today) {
   return streak;
 }
 function recordChallengeDay(doneDays, day) {
-  const list = [...new Set([...(doneDays || []), day || dateKey()])].sort();
-  return list.slice(-120); // bounded: a season of streaks, not a database
+  const prev = Array.isArray(doneDays) ? doneDays : [];
+  const list = [...new Set([...prev, day || dateKey()])].sort();
+  return list.slice(-400); // bounded, but a year-plus streak survives
 }
 
 /* The two links worth sharing: draw together, or watch only. */

@@ -48,6 +48,7 @@ function branchSeed(items) {
     return {
       id: item.id, kind: item.kind, props,
       points: (item.points || []).map((p, i) => ({
+        pid: p.pid || `${item.id}:seed:${i}`,
         x: p.x, y: p.y, seq: i, p: p.p != null ? p.p : 0.5 })),
     };
   });

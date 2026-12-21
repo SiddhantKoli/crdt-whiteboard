@@ -229,3 +229,14 @@ test('moderation policy disables public unreviewed sharing; report removes by ha
   assert.equal(res.status, 202);
   assert.equal((await res.json()).status, 'removed-pending-review');
 });
+
+test('websocket: oversized frame drops only that socket, server survives', async () => {
+  const ws = new WebSocket(base.replace('http', 'ws') + '/?room=big-frame&id=x&name=x');
+  await new Promise((resolve, reject) => { ws.on('open', resolve); ws.on('error', reject); });
+  const closed = new Promise((resolve) => ws.on('close', resolve));
+  ws.send('x'.repeat(500000)); // > maxPayload (384KB)
+  await closed;
+  const res = await fetch(base + '/health');
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).ok, true);
+});

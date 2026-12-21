@@ -84,7 +84,12 @@ function connect() {
     `&name=${encodeURIComponent(me.name)}`);
   ws.onopen = () => {
     online = true; reconnectAttempt = 0; renderStatus();
-    ws.send(JSON.stringify({ type: 'hello', seen: [...crdt.seenOps] }));
+    // Server already sends full sync on connect; hello only trims it.
+    // Cap it: seenOps on a big board exceeds maxPayload and the frame
+    // would get this socket dropped (full sync dedupes anyway).
+    if (crdt.seenOps.size <= 2000) {
+      ws.send(JSON.stringify({ type: 'hello', seen: [...crdt.seenOps] }));
+    }
     flushQueue();
     renderStatus();
   };

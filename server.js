@@ -214,6 +214,9 @@ function sanitizePeer(params) {
 }
 const MAX_OPS_PER_ROOM = 50000;
 const wss = new WebSocketServer({ server, maxPayload: CUSTOM_LIMITS.maxAssetDataChars + 65536 });
+// An oversized frame (or any socket error) must kill only that socket,
+// never the whole server and every room in it.
+wss.on('error', () => {});
 wss.on('connection', (ws, req) => {
   const params = new URL(req.url, 'http://x').searchParams;
   const roomName = String(params.get('room') || 'main').slice(0, 80);
@@ -232,6 +235,7 @@ wss.on('connection', (ws, req) => {
   ws.bucket = { tokens: 240, last: Date.now() }; // op rate limit
   ws.presenceAt = 0;
   r.clients.add(ws);
+  ws.on('error', () => { try { ws.terminate(); } catch (e) {} });
   ws.send(JSON.stringify({ type: 'sync', ops: r.ops }));
   // Tell the joiner their own assigned colour, and who is already here
   // (with their colours) — previously a joiner only learned about

@@ -518,6 +518,7 @@ function setTool(t) {
   document.body.classList.toggle('drawing', t === 'pen');
   document.querySelector('#presetBar')?.classList.toggle('hidden', t !== 'pen');
   if (t === 'pen') document.querySelector('#empty')?.classList.add('hidden');
+  if (typeof updateHandle === 'function') updateHandle();
 }
 
 /* ---------- designer brushes ---------- */
@@ -1423,7 +1424,7 @@ rotateIcon.textContent='↻';
 handlesG.append(rotateLine,handle,rotateHandle,rotateIcon);
 function updateHandle() {
   const s = getEl(selected);
-  const hidden = !s || s.kind === 'stroke' || s.kind === 'text';
+  const hidden = tool !== 'select' || !s || s.kind === 'stroke' || s.kind === 'text';
   for (const node of [handle,rotateHandle,rotateIcon,rotateLine]) {
     if (hidden) node.setAttribute('display', 'none');
     else node.removeAttribute('display');
@@ -1437,10 +1438,10 @@ function updateHandle() {
   rotateHandle.setAttribute('cx',cx); rotateHandle.setAttribute('cy',top-42);
   rotateIcon.setAttribute('x',cx); rotateIcon.setAttribute('y',top-37);
 }
-handle.addEventListener('pointerdown',(e)=>{ e.stopPropagation();
+handle.addEventListener('pointerdown',(e)=>{ if (tool !== 'select') return; e.stopPropagation();
   const s=getEl(selected); if(!s) return;
   drag={mode:'resize',id:selected,start:pos(e),orig:{...s}}; });
-const startRotate=(e)=>{ e.stopPropagation();
+const startRotate=(e)=>{ if (tool !== 'select') return; e.stopPropagation();
   const s=getEl(selected); if(!s) return;
   drag={mode:'rotate',id:selected,orig:{...s},
     center:{x:s.x+Math.abs(s.w)/2,y:s.y+Math.abs(s.h)/2}}; };
